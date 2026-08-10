@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -)",
+      "PowerShell(wsl -e bash -lc 'cd /home/sazzad/personal/smart-spend && echo \"--- real repo --check ---\" && node scripts/trace.mjs --check; echo \"EXIT=$?\"; echo \"--- empty dir, write mode ---\"; rm -rf ~/.cache/tracetest-empty && mkdir -p ~/.cache/tracetest-empty && node scripts/trace.mjs --root ~/.cache/tracetest-empty; echo \"EXIT=$?\"; echo \"--- generated file ---\"; cat ~/.cache/tracetest-empty/docs/06-quality/traceability.md; echo \"--- bad arg ---\"; node scripts/trace.mjs --nope; echo \"EXIT=$?\"')",
+      "PowerShell(wsl -e bash -lc 'cd /home/sazzad/personal/smart-spend && { echo \"### real repo --check\"; node scripts/trace.mjs --check; echo \"EXIT=$?\"; echo \"### empty root write\"; rm -rf ~/.cache/tt-empty; mkdir -p ~/.cache/tt-empty; node scripts/trace.mjs --root ~/.cache/tt-empty; echo \"EXIT=$?\"; echo \"### generated\"; cat ~/.cache/tt-empty/docs/06-quality/traceability.md; echo \"### bad arg\"; node scripts/trace.mjs --nope; echo \"EXIT=$?\"; } > /tmp/t2.txt 2>&1; cp /tmp/t2.txt \"/mnt/c/Users/sazzad/AppData/Local/Temp/claude/--wsl-localhost-Ubuntu-home-sazzad-personal-smart-spend/c44250f7-3960-413d-90ca-a772bb1151b5/scratchpad/t2.txt\"')",
+      "PowerShell(wsl -e bash -lc 'bash \"/mnt/c/Users/sazzad/AppData/Local/Temp/claude/--wsl-localhost-Ubuntu-home-sazzad-personal-smart-spend/c44250f7-3960-413d-90ca-a772bb1151b5/scratchpad/t2.sh\" > \"/mnt/c/Users/sazzad/AppData/Local/Temp/claude/--wsl-localhost-Ubuntu-home-sazzad-personal-smart-spend/c44250f7-3960-413d-90ca-a772bb1151b5/scratchpad/t2.out\" 2>&1')",
+      "Bash(cd \"//wsl.localhost/Ubuntu/home/sazzad/personal/smart-spend/docs/06-quality\" && ls -la && echo \"--- line counts ---\" && wc -l *.md)",
+      "Read(///wsl.localhost/Ubuntu/home/sazzad/personal/smart-spend/docs/**)",
+      "Bash(cd \"//wsl.localhost/Ubuntu/home/sazzad/personal/smart-spend\" && sed -n '70,135p' docs/02-requirements/non-functional.md)",
+      "Read(///wsl.localhost/Ubuntu/home/sazzad/personal/**)",
+      "Bash(cd \"//wsl.localhost/Ubuntu/home/sazzad/personal/smart-spend/docs/03-domain\" && wc -l *.md && echo \"---frontmatter---\" && head -8 domain-model.md data-dictionary.md taxonomy.md)",
+      "Bash(cd \"//wsl.localhost/Ubuntu/home/sazzad/personal/smart-spend/docs/02-requirements\" && \\\\ *)",
+      "Bash(cd \"//wsl.localhost/Ubuntu/home/sazzad/personal/smart-spend/docs/03-domain\" && echo \"== Android only ==\" && grep -in \"android only\\\\|android-only\\\\|iOS at GA\" *.md; echo \"== media_retention_days ==\" && grep -in \"media_retention_days\" *.md; echo \"== float ==\" && grep -in \"float\\\\|numeric\\(1[0-9]\" *.md | head -20; echo \"== TBD ==\" && grep -in \"<TBD\" *.md; echo \"== DM- id count ==\" && grep -o \"DM-0[0-9][0-9]\" *.md | sort -u | wc -l)",
+      "Bash(awk '/^id: FR-/{id=$2} /^priority: /{p=$2} /^area: /{a=$2; print a, p}' functional.md)"
+    ]
+  }
+}
