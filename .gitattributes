@@ -1,0 +1,25 @@
+# Normalise line endings. The repo lives on a WSL share accessed from Windows,
+# so without this every file churns between LF and CRLF depending on the tool.
+* text=auto eol=lf
+
+# Binary — never touch these.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.wav binary
+*.opus binary
+*.m4a binary
+*.mp3 binary
+*.apk binary
+*.aab binary
+*.ipa binary
+
+# Generated — collapse in diffs and exclude from language stats.
+pnpm-lock.yaml linguist-generated=true -diff
+docs/06-quality/traceability.md linguist-generated=true
+
+# The prototype is a read-only reference, not active source.
+prototypes/** linguist-vendored=true
