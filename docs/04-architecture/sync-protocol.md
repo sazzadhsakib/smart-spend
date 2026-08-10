@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 3-architecture
 ---
@@ -114,7 +114,7 @@ Runs on app start and on every foreground. Reconciles in both directions.
 |---|---|
 | Media file with no capture row, `mtime` older than 10 minutes | Delete the file |
 | Media file with no capture row, newer than 10 minutes | Leave it — a capture may be in flight |
-| Capture row whose `storage_path` has no local file **and** `upload_state != 'done'` | Mark `failed`, `last_error = 'orphan_blob_missing'`, surface in the review queue as a prefilled manual-entry draft |
+| Capture row whose `storage_path` has no local file **and** whose state precedes `processing` (media not yet durably uploaded) | Mark `failed`, `last_error = 'orphan_blob_missing'`, surface in the review queue as a prefilled manual-entry draft |
 | Outbox row referencing a missing entity | Drop the outbox row, log it as a defect signal |
 | Capture uploaded but never acknowledged, older than 24 h | Re-verify with a HEAD against Storage, then re-enqueue `capture_intake` |
 | Restored device with queue metadata but no media (backups exclude the queue dir) | Show "Pending captures couldn't be restored" once; do not brick, do not retry forever |
@@ -296,29 +296,43 @@ ledger showing the wrong total is worse than a spinner.
 
 ## 7. Lifecycle
 
+The capture state machine is owned by
+[`../02-requirements/capture-spec.md`](../02-requirements/capture-spec.md) §6.1 (ruling K-01); this
+section restates it from the sync layer's perspective. The ten canonical states are `captured`,
+`queued`, `uploading`, `processing`, `parsed`, `needs_review`, `confirmed`, `stalled`, `failed`,
+`discarded`. There is **no separate `upload_state`** — upload progress is expressed by
+`captured → queued → uploading → processing`.
+
 ```mermaid
 stateDiagram-v2
-  [*] --> local: capture committed to SQLite
-  local --> uploading: drain picks media_upload
+  [*] --> captured: media fsynced + row committed to SQLite
+  captured --> queued: enqueue, cloud_ai consent granted
+  captured --> needs_review: cloud_ai consent Off — manual-entry draft
+  queued --> uploading: drain picks media_upload
   uploading --> uploading: chunk retry, no accrual
-  uploading --> uploaded: TUS complete
-  uploaded --> queued: capture-intake 202
-  queued --> parsing: worker picks up
+  uploading --> queued: transport failure / timeout / 5xx / 429
+  uploading --> processing: TUS complete + capture-intake 202
+  processing --> queued: worker visibility timeout, job requeued
   queued --> queued: deferred on quota or cost cap
-  parsing --> parsed: extraction persisted
-  parsing --> queued: transport failure, back to pgmq
-  parsed --> [*]
-  local --> stalled: 8 server-acknowledged failures
+  processing --> parsed: extraction persisted
+  parsed --> confirmed: auto-commit predicate true
+  parsed --> needs_review: predicate false, or bound exhausted
+  processing --> failed: refused / unparseable after the bound, or 400/422
+  queued --> stalled: 8 server-acknowledged failures
   uploading --> stalled: 8 server-acknowledged failures
-  uploaded --> stalled: 8 server-acknowledged failures
   stalled --> queued: user taps retry
-  parsing --> needs_review: bound exhausted or refusal
-  needs_review --> parsed: user confirms
-  local --> discarded: explicit user discard only
+  needs_review --> confirmed: user accepts or edits and saves
+  stalled --> confirmed: user completes the prefilled manual entry
+  failed --> confirmed: user completes the prefilled manual entry
+  confirmed --> needs_review: user reopens or requests a re-parse
+  needs_review --> discarded: explicit user discard, confirmed
+  confirmed --> [*]
+  discarded --> [*]
 ```
 
-`discarded` is reachable **only** from an explicit user action. No timer, no sweep and no error path
-reaches it.
+`discarded` is reachable from **any** state (drawn once above for legibility), and **only** from an
+explicit user action. No timer, no sweep and no error path reaches it. The full transition table with
+guards is capture-spec §6.2 (FR-CAP-070).
 
 ---
 
@@ -332,7 +346,7 @@ The case the whole merge rule exists for. Amounts in minor units; ৳1 = 100.
 |---|---|---|---|
 | t0 | Worker | Tier A parse persists transaction `T`: `amount=45000 (model)`, `category=food.groceries (model)` | `rev=1`, `field_rev={amount:1, category:1}`, `source={amount:model, category:model}` |
 | t1 | Phone | Pulls `T` at `rev=1` | unchanged |
-| t2 | User | Opens the review card, corrects the amount to `52000` and the category to `food.restaurant`. **Device goes offline.** Outbox op `O1` queued with `base_rev=1`, `base_field_rev={amount:1, category:1}`, both fields `source=user` | unchanged |
+| t2 | User | Opens the review card, corrects the amount to `52000` and the category to `food.dining`. **Device goes offline.** Outbox op `O1` queued with `base_rev=1`, `base_field_rev={amount:1, category:1}`, both fields `source=user` | unchanged |
 | t3 | Worker | Nightly re-parse under a new `prompt_version` returns `amount=45500` with higher confidence. Stored source for `amount` is still `model`, so the write is legitimate. Category is unchanged, so its `field_rev` is not bumped | `rev=2`, `field_rev={amount:2, category:1}`, `source` unchanged |
 | t4 | Phone | Reconnects, pushes `O1` | see below |
 
@@ -346,7 +360,7 @@ field amount_minor:
 
 field category_id:
   (1) base_field_rev[category] = 1  >=  stored.field_rev[category] = 1 → TRUE
-  ⇒ ACCEPT.  category := food.restaurant, source := user, field_rev.category := 3
+  ⇒ ACCEPT.  category := food.dining, source := user, field_rev.category := 3
 
 row: rev := 3.  Response: 200, status "applied", new_rev 3, rejected [].
 ```
@@ -437,7 +451,8 @@ second.
 
 Constraints on the drain itself, from the market rather than the protocol:
 
-- Chunked resumable upload (TUS), 5 MB chunks, 30 s per-chunk timeout, resume from `upload_offset`.
+- Chunked resumable upload (TUS), engaged **after one transport failure or for any asset over
+  1 MB** (K-14): 512 KB chunks (5 MB on Wi-Fi), 30 s per-chunk timeout, resume from `upload_offset`.
   A 2G connection that drops at 90% must not restart from zero — mobile data is paid per MB here.
 - Optional `Upload on Wi-Fi only`. The queue survives either way; the setting changes when the drain
   runs, never whether the capture persists.
@@ -556,8 +571,9 @@ never degenerates.
 **Layer 3 — the wallet re-share key.**
 A user who shares the same bKash screenshot twice creates two captures with two different UUIDv7s —
 Layer 2 cannot help, because they are genuinely different captures of the same real event. A unique
-index on `(user_id, payment_method, counterparty_ref)` where `counterparty_ref` is non-null catches it
-at the transaction level. The second capture is retained as evidence and linked to the existing
+index `UNIQUE (user_id, wallet, trxid)` where `trxid` is non-null catches it at the transaction level
+(K-07); `trxid` is the HMAC of the wallet's TrxID produced by redaction step R3, so the key works
+without storing the raw TrxID. The second capture is retained as evidence and linked to the existing
 transaction rather than creating a duplicate row.
 
 **Layer 4 — push-op deduplication.**

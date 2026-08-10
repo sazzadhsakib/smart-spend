@@ -1,7 +1,7 @@
 ---
 status: approved
 owner: founder
-version: 0.1.0
+version: 0.1.1
 updated: 2026-08-10
 phase: all
 ---
@@ -77,7 +77,7 @@ Rules that matter more than the field list:
 | Status | Promise | Who may change it | May be cited as settled? |
 |---|---|---|---|
 | `stub` | The file exists so links resolve and the shape is agreed. Contents are not trustworthy | anyone | No |
-| `draft` | Being written. Numbers may be `<TBD-Qnnn>` / `<TBD-SPK-n>` placeholders | anyone | No |
+| `draft` | Being written. Numbers may be TBD placeholders in the canonical form (`<TBD-Q-002>` / `<TBD-SPK-4>`, per `CLAUDE.md`) | anyone | No |
 | `review` | Content complete, awaiting the gating reviewer(s) named for its phase | anyone | No |
 | `approved` | Cleared its gate. Other docs, code and tests may depend on it | founder only, after a PASS verdict | Yes |
 | `superseded` | Replaced. `superseded_by` names the replacement. Kept, never deleted | founder only | No |
@@ -88,9 +88,9 @@ replacement to exist first.
 
 A `<TBD-` marker is legal in a `draft` doc and illegal in an `approved` one, with one exception: a
 `<TBD-` in an NFR is legal only before the **G1.5** exit. After that gate, a `<TBD-` in
-`02-requirements/non-functional.md` is a blocker. Every `<TBD-Qnnn>` must have a matching entry in
-[open-questions.md](./open-questions.md); a marker without a question is a fabrication waiting to
-happen.
+`02-requirements/non-functional.md` is a blocker. Every `<TBD-Q-nnn>` marker must have a matching
+entry in [open-questions.md](./open-questions.md); a marker without a question is a fabrication
+waiting to happen.
 
 ---
 
@@ -192,7 +192,9 @@ belongs in a doc, not in `CLAUDE.md`.
 
 ## 6. Phase gates
 
-Eight phases, eight gates. A gate is not a ceremony: it is a named artifact set, a named reviewer
+Eight phases, nine gates — **G0 (bootstrap) precedes G1** and is mechanical: repo tooling green on
+an empty doc tree (`npm run trace:check`, `npm run docs:size`), no reviewer involved. A gate is not
+a ceremony: it is a named artifact set, a named reviewer
 agent, and an exit condition that is either true or false. Reviewers are read-only agents in
 `.claude/agents/`; the main session is the orchestrator and applies every fix. Per-gate token
 ceiling: **300k input tokens across all reviewers** — over that, split the artifact.
@@ -304,4 +306,5 @@ Time budget for the whole mechanism, per change: frontmatter bump ~10 s, Change 
 
 ```
 2026-08-10 | doc created at 0.1.0 | initial lifecycle contract, gate table G0–G7, review loop and stop rule | D-041
+2026-08-10 | 0.1.1 | §6 intro reconciled with the G0 bootstrap row (defect 52); TBD placeholder forms normalized to <TBD-Q-002> / <TBD-SPK-4> (K-18, defect 31) | seam-audit-2026-08-10
 ```

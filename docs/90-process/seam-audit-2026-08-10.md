@@ -8,11 +8,50 @@ phase: 2-requirements
 
 # Seam audit — 2026-08-10
 
+> ## STATUS AFTER SESSION 002 (fix wave applied and verified — read this, skip the checklist)
+>
+> Six fixer batches (D-043 cap) applied the 53 defects; a verifier then re-swept the tree.
+> **Result: 45 of 53 verified FIXED, `node scripts/trace.mjs --check` exits 0 (231 requirements),
+> `npm run docs:size` OK (CLAUDE.md 5529/6000 bytes).** The checklist below is now historical.
+> **Only the residuals here are still open:**
+>
+> 1. **(defect 1 partial)** `05-ux/design-system.md:249` — token `state.processing` maps to domain
+>    state `parsing`; rename to `processing` per K-01.
+> 2. **(defect 3 partial)** `cat.` category slugs survive in files no fixer owned for K-03:
+>    `glossary.md:54,90,106–119` · `review-correction-spec.md:272,335,357` (335 uses `cat.other`
+>    as fallback — also violates the uncategorized-only rule) · `ledger-dashboard-spec.md:159,172`
+>    · `personas-jtbd.md:27,129` · `positioning.md:148`. Strip per K-03.
+> 3. **(defect 5 partial)** two `≥30` redaction floors missed: `domain-model.md:717` (DM-INV-103)
+>    and `spikes/SPK-1.md:68` — set to 35 per K-04.
+> 4. **(defect 10 / K-09 partial)** the auto-commit predicate blocks in `capture-spec.md:824-827`
+>    and `ai-pipeline.md:509-512` differ in whitespace and the final line's spelling
+>    (`confidence(occurred_at)` vs `p_date`) while both claim byte-identity. Make them identical.
+> 5. **(out of scope of any batch)** `.claude/agents/ai-eval-reviewer.md:42` still defines
+>    wrong-amount as `|Δ| > ৳1`; K-10 made it exact inequality — update the reviewer checklist.
+> 6. **(new, fixer-introduced)** dedupe-key column naming: `sync-protocol.md` says
+>    `(user_id, wallet, trxid)` while `data-dictionary.md:768` DDL says
+>    `(user_id, wallet_slug, counterparty_ref)`. Same key, two spellings — pick the
+>    data-dictionary column names and align sync-protocol's prose.
+> 7. **(verifier flagged, text not fully captured)** two further minor notes — "new issue 2"
+>    (schema-adjacent) and "new issue 3" (a stale cross-reference around defect 40 / A-029) — live
+>    in the session-002 verify report; if the task output file is gone, re-derive by diffing
+>    `schemas/extraction-1.2.0.json` refs and the A-029/capture-spec §7.4 cross-reference.
+> 8. **(defect 30, informational)** the unreferenced-but-defined FR IDs remain; no action was
+>    prescribed — they surface as 0% coverage in traceability until implementation starts.
+>
+> Verification not independently re-read for items 20, 31 (open-questions half), 35 (eval-gates §4),
+> 36, 45 (ci-pipeline content), 46/47 (template contents), 52, 53 — batch reports claim them fixed;
+> spot-check during the next reviewer wave rather than re-auditing.
+>
+> When residuals 1–6 are done: tick everything, set this doc `status: closed`. The K-rulings stay
+> on the record here; git history preserves the rest.
+
 The M1 documentation set was authored by nine specialists working **in parallel**, so none of them
 saw the others' output. A read-only consistency auditor then swept the whole tree. It found **53
 defects**, listed below in the auditor's own severity order.
 
-**None of these are fixed yet.** This file is the work queue. Fix them in order, tick the checkbox,
+**Fix wave applied in session 002 — see the status block above.** This checklist is the historical
+work queue. Fix them in order, tick the checkbox,
 and delete this file once every box is ticked and `npm run trace:check` is green.
 
 The rulings in §0 were decided while triaging the audit — they resolve the cross-document conflicts
@@ -129,18 +168,17 @@ disagree, §0 wins.
 
 ## Suggested fix order
 
-Partition by **file ownership** so parallel fixers never collide on the same file:
+Partition by **file ownership** so parallel fixers never collide on the same file. **Six batches,
+one wave — D-043 caps concurrent agents at 6:**
 
 | Batch | Owns | Defects |
 |---|---|---|
 | A | `02-requirements/capture-spec.md`, `functional.md` | 1·3·9·10·11·12·13·16·24·28·37·40·41 |
 | B | `03-domain/*` | 1·2·3·21 |
 | C | `04-architecture/*` + `adr/*` | 1·3·7·8·10·11·16·17·18·19·20·36–39·42 |
-| D | `06-quality/*` | 4·5·6·11·14·17·32·35·36 |
-| E | `05-ux/*` | 15·26 |
-| F | `01-product/*` | 5·42·43 |
-| G | `90-process/*`, `02-requirements/non-functional.md`, `CLAUDE.md`, `00-INDEX.md` | 22·23·25·27·31·33·52 |
-| H | new dirs/files only | 45–51·53 |
+| D | `06-quality/*` edits (incl. text of `traceability.md`; do **not** run the generator mid-wave) | 4·5·6·11·14·17·32·35·36 |
+| E | `05-ux/*` + `01-product/*` | 5·15·26·42·43 + the `screens.md` SCR-inventory half of 46 |
+| F | `90-process/*`, `02-requirements/non-functional.md`, `CLAUDE.md`, `00-INDEX.md`, **plus all new dirs/files** (`docs/07-ops/`, `schemas/`, `config/`, `metrics/`, `fixtures/`, `session/log/TEMPLATE.md`, `docs/06-quality/reviews/TEMPLATE.md`) | 22·23·25·27·31·33·52 + 45·47–51·53 + the reviews-template half of 46 |
 
 Then run `npm run trace:check` (expect defect 28 to be the blocker until batch A lands) and
 `npm run docs:size`.

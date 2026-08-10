@@ -5,55 +5,54 @@ If it disagrees with the repo, the repo wins — fix this file.
 
 ```yaml
 updated: 2026-08-10
-session: 001
+session: 002
 phase: 2-requirements
 open_gate: G2
 gate_status: not-yet-run
 
 mid_way_through: >
-  The full M1 documentation set has been AUTHORED but NOT YET RECONCILED. Nine specialist agents
-  wrote docs/01-product through docs/90-process, the nine reviewer agents in .claude/agents/,
-  scripts/trace.mjs and package.json — all in parallel, so none of them saw each other's output.
-  A consistency auditor then swept the tree and found 53 defects, which are written up as a
-  checklist in docs/90-process/seam-audit-2026-08-10.md. NONE of those 53 are fixed yet.
-  That file also contains 20 rulings (K-01..K-20) that resolve every cross-document conflict —
-  they are decided, do not re-litigate them.
+  Session 002 applied the 53-defect seam audit: six fixer batches under the new 6-agent cap
+  (D-043), then one verifier. 45/53 verified FIXED. trace:check exits 0 (231 requirements),
+  docs:size OK (CLAUDE.md 5529/6000 bytes). Eight small residuals remain, itemised in the
+  STATUS block at the top of docs/90-process/seam-audit-2026-08-10.md — mostly stray 'cat.'
+  slugs and a broken byte-identity between the two auto-commit predicate blocks.
+  The reviewer wave (product-critic G1 + requirements-auditor G2) has NOT run yet.
+  Session was terminated by the founder mid-wrap; nothing else was in flight.
 
 next_action: >
-  Work docs/90-process/seam-audit-2026-08-10.md top to bottom. Use its "Suggested fix order"
-  table, which partitions the defects by file ownership (batches A-H) so parallel fixers never
-  collide on the same file. Start with the section F fabricated numbers (defects 35-43) — those
-  are the dangerous ones, because a later session will read the invented metrics/baseline.json in
-  eval-gates.md §5 as a real committed baseline. Then defect 28 (17 undefined FR IDs), which is
-  currently blocking `npm run trace:check`. After the checklist is clear, run the reviewer agents
-  (product-critic and requirements-auditor first) and triage their verdicts into open-questions.md.
+  1) Apply residuals 1-6 from the STATUS block of seam-audit-2026-08-10.md — they are small,
+     precisely located, and need no agents (do them in the main session).
+  2) Then run the first reviewer wave, max 2 agents: product-critic over docs/01-product (gate G1)
+     and requirements-auditor over docs/02-requirements (gate G2). Each adopts its
+     .claude/agents/*.md definition, is read-only, and returns the YAML verdict; write verdicts to
+     docs/06-quality/reviews/2026-08-XX-G1.md / -G2.md (TEMPLATE.md is in that dir) and triage
+     blockers into open-questions.md as Q-nnn per the loop rule.
+  3) Tick the audit checklist, set seam-audit status: closed.
+
+constraints_active:
+  - D-043  # MAX 6 CONCURRENT AGENTS, always — encoded in CLAUDE.md never-do list
 
 blocked_on:
-  - SEAM-AUDIT  # 53 defects in docs/90-process/seam-audit-2026-08-10.md — the active work queue
   - Q-001  # mobile stack — ADR-0003 open, needs SPK-4 evidence, due 2026-08-24
-  - EXP-02 # do bKash/Nagad/Rocket set FLAG_SECURE? one hour on a real device; gates 20-25% of modality mix
+  - EXP-02 # do bKash/Nagad/Rocket set FLAG_SECURE? one hour on a real device; founder to run
 
 not_yet_done:
-  - The 53 seam-audit defects (nothing applied).
-  - docs/07-ops/ does not exist, but 18 links point into it (audit defect 23/45).
-  - schemas/, config/, metrics/, fixtures/, session/log/ skeletons missing (defects 48-51).
-  - No reviewer agent has been run against any document yet. docs/06-quality/reviews/ is empty.
-  - scripts/trace.mjs is written and complete but has never been run successfully end to end.
-  - No SCR- screen IDs are defined anywhere, so gate G4 cannot yet be evaluated.
+  - Residuals 1-8 in the seam-audit STATUS block (1-6 actionable now, 7 needs re-derivation,
+    8 informational).
+  - Reviewer wave (G1 + G2) — never run; docs/06-quality/reviews/ has only TEMPLATE.md.
+  - Items 20/31/35/36/45/46/47/52/53 claimed fixed by batch reports but not independently
+    re-read — spot-check during the reviewer wave, do not re-audit.
+  - EXP-02 and SPK-1..5 all unexecuted; every <TBD-SPK-n>/<TBD-Q-nnn> marker awaits them.
 
 recent_decisions:
-  - D-001  # both iOS and Android in v1 (founder ruling, overrides the review panel)
-  - D-002  # widget de-scoped to P1; the in-app capture screen is P0 (founder ruling)
-  - D-003  # Supabase backend
-  - D-004  # hybrid offline-capture / cloud-parse
-  - D-005  # Bangladesh-first, i18n-ready
-  - D-006  # mobile stack deferred to ADR-0003 spike evidence
+  - D-043  # agent concurrency cap 6 (founder ruling, session 002)
 
 do_not:
+  - Never more than 6 concurrent agents (D-043).
   - Do not scaffold apps/mobile/ — ADR-0003 is open.
   - Do not modify prototypes/web-v0/.
-  - Do not trust any number in eval-gates.md §5 or ai-pipeline.md §10 until defects 35-39 are fixed.
-  - Do not invent accuracy, latency or cost numbers. Mark <TBD-Q-002> / <TBD-SPK-4> and file a Q-nnn.
+  - Do not re-run the full seam audit — only the residuals are open.
+  - Do not invent numbers; canonical markers <TBD-Q-002> / <TBD-SPK-4>.
 ```
 
 ## How to update this file

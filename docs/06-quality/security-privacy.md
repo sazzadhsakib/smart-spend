@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 6-qa
 ---
@@ -203,7 +203,7 @@ Conflating these into one key breaks either privacy hygiene or the ledger. `TC-N
 
 | Where | Mechanism |
 |---|---|
-| CI | ≥35 fixtures ([`golden-set.md`](./golden-set.md) §12). Fails on any unmasked match **and** on any over-masked negative control |
+| CI | ≥35 fixtures — the floor ([`golden-set.md`](./golden-set.md) §12). Fails on any unmasked match **and** on any over-masked negative control |
 | CI | the same detectors run over `fixtures/cassettes/**`, so a recorded response cannot smuggle a real value into the repo |
 | **Runtime** | a post-redaction assertion re-runs every detector on the **serialised outbound request** and throws before the network call if any pattern remains. Defence in depth, in production, not only in CI |
 | Boundary | the assertion runs at the `ParserPort` boundary on the exact bytes handed to the provider client, never on an intermediate string |
@@ -289,7 +289,7 @@ Any migration touching `pg_policies` requires a second reviewer (CODEOWNERS). So
 
 | Property | Value |
 |---|---|
-| Buckets | `captures-audio`, `captures-images`, `captures-derived`, `corpus-golden`, `corpus-improve-ai` — **all private**. CI asserts zero public buckets |
+| Buckets | `captures-audio`, `captures-images`, `captures-derived`, `exports`, `corpus-golden`, `corpus-improve-ai` — **all private**. CI asserts zero public buckets |
 | Path | `{user_id}/{YYYY}/{MM}/{capture_id}.{ext}` |
 | Object policy | `(storage.foldername(name))[1] = auth.uid()::text` |
 | **Signed read URL TTL** | **≤ 60 s**, minted by the `mint-signed-url` Edge Function **after an ownership check**. CI asserts the configured TTL ≤ 60 |
@@ -315,7 +315,7 @@ Any migration touching `pg_policies` requires a second reviewer (CODEOWNERS). So
 | **Step-up re-auth** | required for **export**, **account deletion**, and **email/phone change** |
 | Export lockout | export blocked for **10 minutes** after an email or phone change — the classic takeover-then-exfiltrate window |
 | TOTP | offered; adoption target applies only to users who have used export (≥40% within 90 days) |
-| Offline JWT expiry | a 401 during drain **never discards the outbox**. The row stays `local`, drain pauses, one non-blocking "sign in to sync" banner. Captures never require a valid session to be *created* |
+| Offline JWT expiry | a 401 during drain **never discards the outbox**. The row stays `captured`, drain pauses, one non-blocking "sign in to sync" banner. Captures never require a valid session to be *created* |
 
 ### 8.1 Device loss
 
@@ -461,7 +461,7 @@ was written.
 
 **Pre-permission card, four lines** (mic; the camera card is the same shape):
 
-1. What is recorded — only while recording, auto-stop after 2.5 s of silence, 60 s cap.
+1. What is recorded — only while recording, auto-stop after 2.5 s of silence, `{{audio_max_seconds}}` s cap (120 s in-app; the 60 s cap applies only to the P1 widget).
 2. Where it goes — this device first, then our server, then our AI provider in `{{ai_region}}`.
 3. How long we keep it — `{{audio_retention_days}}` days. Change this any time.
 4. A link to turn cloud AI off entirely.
@@ -583,17 +583,15 @@ tool that measures it.
 
 | NFR | Number | Measurement method | Tool |
 |---|---|---|---|
-| `NFR-SEC-001` | 0 cross-tenant reads or writes across every table | generated pgTAP suite, ≥11 assertions per table | pgTAP in PR CI |
-| `NFR-SEC-002` | 0 public buckets | `select count(*) from storage.buckets where public` | CI SQL assertion |
+| `NFR-SEC-001` | RLS completeness: 0 tables without `ENABLE` + `FORCE ROW LEVEL SECURITY`, 0 table/command pairs without a policy, 0 policies not referencing `auth.uid()`, 0 views without `security_invoker` | RLS/schema lint (§6.3 L1–L6) | CI SQL lint, merge-blocking |
+| `NFR-SEC-002` | 0 cross-tenant reads or writes across every table | generated pgTAP suite, ≥11 assertions per table | pgTAP in PR CI |
 | `NFR-SEC-003` | 0 `service_role` or provider keys in a shipped bundle | static scan of the release artifact | secret scanner in release CI |
-| `NFR-SEC-004` | signed read URL TTL ≤ 60 s; upload ≤ 15 min | config assertion + expiry integration test | CI + integration suite |
-| `NFR-SEC-005` | 0 auto-commits and 0 schema escapes on the 47-case injection corpus | corpus replay | PR CI (`FixtureParser`) + nightly (live) |
-| `NFR-PRIV-001` | 0 unmasked MSISDN / TrxID / PAN / balance in any outbound payload | detectors re-run on the serialised request at the `ParserPort` boundary | ≥35 CI fixtures + a runtime assertion |
-| `NFR-PRIV-002` | 0 over-masked negative controls | byte-identity check | CI fixtures |
-| `NFR-PRIV-003` | audio deleted at `max(parsed_at + TTL − paused, confirmed_at + 7 d)`, ±1 h | clock-controlled integration tests | integration suite |
-| `NFR-PRIV-004` | 0 unparsed captures auto-deleted, at any age | reaper query assertion + a 200-day simulation | integration suite |
+| `NFR-SEC-004` | 0 public buckets; signed read URL TTL ≤ 60 s; upload ≤ 15 min | `select count(*) from storage.buckets where public` + config assertion + expiry integration test | CI SQL assertion + integration suite |
+| `NFR-SEC-005` | 0 plaintext probe hits in the app data directory pulled off a rooted/jailbroken device; key accessibility class per §8.1 (`AfterFirstUnlockThisDeviceOnly` / device-bound Keystore) | seeded probe tokens + raw-byte scan + keychain attribute assertion | device test suite |
+| `NFR-SEC-006` | 0 auto-commits and 0 schema escapes on the `AC-v1` injection corpus (≥40 cases, currently 47) | corpus replay | PR CI (`FixtureParser`) + nightly (live) |
+| `NFR-PRIV-001` | 0 unmasked MSISDN / TrxID / PAN / balance in any outbound payload; 0 over-masked negative controls | detectors re-run on the serialised request at the `ParserPort` boundary; byte-identity check on negative controls | ≥35 CI fixtures (the floor) + a runtime assertion |
+| `NFR-PRIV-003` | 0 amounts, transcripts, merchants, or media in logs, analytics events, or crash payloads | sampled log and payload scan against the C2/C3/C4 detectors | telemetry schema validation in CI + nightly log audit |
+| `NFR-PRIV-004` | audio deleted at `max(parsed_at + TTL − paused, confirmed_at + 7 d)`, ±1 h; 0 unparsed captures auto-deleted, at any age; `objects_past_ttl` = 0 | clock-controlled integration tests + reaper query assertion + a 200-day simulation + hourly gauge from the reaper | integration suite + alerting (PAGE on 2 consecutive non-zero runs) |
 | `NFR-PRIV-005` | 0 Storage objects and 0 user rows after account deletion | generated assertions over every bucket and every `user_id` table | integration suite + monthly production canary |
-| `NFR-PRIV-006` | 0 mismatches between privacy copy and market config | render-and-compare over every `privacy.*` / `permission.*` key | CI copy check |
-| `NFR-PRIV-007` | `objects_past_ttl` = 0 | hourly gauge from the reaper | alerting; PAGE on 2 consecutive non-zero runs |
-| `NFR-SEC-006` | export blocked for ≥600 s after an email or phone change | integration test | integration suite |
-| `NFR-OBS-001` | 0 amounts, transcripts, or media in logs or analytics payloads | sampled log scan against the C2/C3/C4 detectors | nightly log audit |
+| NFR id: `<TBD-Q-008>` — needs a new NFR (export lockout) | export blocked for ≥600 s after an email or phone change | integration test | integration suite |
+| NFR id: `<TBD>` — needs a new NFR (privacy copy vs config) | 0 mismatches between privacy copy and market config | render-and-compare over every `privacy.*` / `permission.*` key | CI copy check |

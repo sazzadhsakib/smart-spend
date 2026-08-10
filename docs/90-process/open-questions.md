@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.1.1
 updated: 2026-08-10
 phase: all
 ---
@@ -18,9 +18,10 @@ closed by writing a `D-nnn` in [decision-log.md](./decision-log.md) and setting 
 with a link to that decision. Questions are never deleted.
 
 **TBD markers.** Any invented number is a defect. Where a value must come from a spike, an
-experiment or a vendor quote, docs carry `<TBD-Qn>` or `<TBD-SPK-n>` instead. Every such marker must
-resolve to an entry here. Short form `Q2` and canonical form `Q-002` mean the same question; the
-canonical form is what this register uses.
+experiment or a vendor quote, docs carry a TBD marker instead. **The canonical marker format is
+zero-padded and hyphenated: `<TBD-Q-002>`, `<TBD-SPK-4>`** (K-18; also stated in `CLAUDE.md`). No
+other spelling is valid — not short-form, not un-padded. Every such marker must resolve to an entry
+here; question IDs are always the zero-padded `Q-002` form.
 
 **Status values:** `open` (no recommendation yet) · `recommended` (a recommendation is on the table,
 awaiting the founder) · `deferred` (deliberately not answered yet, with a named trigger) ·
@@ -79,7 +80,7 @@ awaiting the founder) · `deferred` (deliberately not answered yet, with a named
 - **Owner:** founder (vendor contact directly).
 - **Decide by:** 2026-09-15, together with Q-008.
 - **Blocks:** `07-ops/cost-model.md` cannot state a per-capture number · the NFR-COST row stays
-  `<TBD-Q2>` · the ≤$0.006 target in D-025 cannot be committed to · G1.5 cannot exit while an NFR
+  `<TBD-Q-002>` · the ≤$0.006 target in D-025 cannot be committed to · G1.5 cannot exit while an NFR
   still carries a TBD marker.
 - **Status:** recommended.
 
@@ -251,4 +252,5 @@ see D-023 and D-039.
 
 ```
 2026-08-10 | doc created at 0.1.0 | seeded Q-001..Q-009 and the EXP-02 blocking experiment | D-041
+2026-08-10 | 0.1.1 | canonical TBD marker format stated (<TBD-Q-002> / <TBD-SPK-4>, zero-padded, hyphenated) and markers normalized | K-18, seam-audit defect 31
 ```

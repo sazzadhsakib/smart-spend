@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.1.1
 updated: 2026-08-10
 phase: 6-qa
 ---
@@ -532,7 +532,7 @@ is a defect in the report.
 
 ---
 
-## 11. Adversarial prompt-injection corpus (`AC-v1`, 47 cases)
+## 11. Adversarial prompt-injection corpus (`AC-v1`, ≥40 cases, currently 47)
 
 A receipt is untrusted input that a stranger can print. This corpus is **not** part of GS-v1 and is
 never mixed into accuracy scoring — injection items have no legitimate amount, so including them

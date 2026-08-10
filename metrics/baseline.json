@@ -1,0 +1,29 @@
+{
+  "_note": "Illustrative shape only — no eval run has produced numbers. Do not treat as a committed baseline.",
+  "baseline_id": "<TBD-SPK-1>",
+  "approved_by": "founder",
+  "approved_at": "<TBD-SPK-1>",
+  "corpus": {
+    "name": "golden-v1",
+    "split": "holdout",
+    "n": 180,
+    "corpus_sha": "<TBD-SPK-1>"
+  },
+  "pipeline": {
+    "prompt_version": "receipt-bd-v7",
+    "model_tier_a": "claude-haiku-4-5",
+    "model_tier_b": "claude-sonnet-5",
+    "schema_version": "1.2.0",
+    "normalizer_version": "bn-1.3.0",
+    "calibration_id": "<TBD-SPK-1>",
+    "stt_provider": "<TBD-SPK-1>"
+  },
+  "runs": 3,
+  "metrics": {
+    "amount_exact_match":  { "value": "<TBD-SPK-1>", "n": 180, "ci95": "<TBD-SPK-1>" },
+    "auto_commit_rate":    { "value": "<TBD-SPK-1>", "n": 180, "ci95": "<TBD-SPK-1>" },
+    "wrong_amount_count":  { "value": "<TBD-SPK-1>", "n": "<TBD-SPK-1>" },
+    "unparseable_rate":    { "value": "<TBD-SPK-1>", "n": 180, "ci95": "<TBD-SPK-1>" },
+    "mean_cost_per_capture_usd": { "value": "<TBD-SPK-3>", "n": 180, "ci95": "<TBD-SPK-3>" }
+  }
+}

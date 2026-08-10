@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 3-architecture
 ---
@@ -83,9 +83,9 @@ evidence about accuracy on our workload, and it will not be treated as such.
 
 | Provider | Bangla | Code-switch | Billing granularity | ZDR + DPA | Region | Role |
 |---|---|---|---|---|---|---|
-| **ElevenLabs Scribe** | broad low-resource coverage claimed; no forced single-language decode `<TBD-SPK-1>` | untested here `<TBD-SPK-1>` | `<TBD-Q2>` | `<TBD-Q2>` | `<TBD-Q2>` | Candidate |
-| **Google STT v2 (Chirp, `bn-BD`)** | real `bn-BD` locale `<TBD-SPK-1>` | weaker on intra-sentence English `<TBD-SPK-1>` | `<TBD-Q2>` | GCP DPA available | asia-south1 | Candidate — **and the named failover** |
-| **Gemini native audio** | strongest reported on code-switch `<TBD-SPK-1>` | `<TBD-SPK-1>` | `<TBD-Q2>` | `<TBD-Q2>` | `<TBD-Q2>` | Candidate, **transcriber only — never the parser** |
+| **ElevenLabs Scribe** | broad low-resource coverage claimed; no forced single-language decode `<TBD-SPK-1>` | untested here `<TBD-SPK-1>` | `<TBD-Q-002>` | `<TBD-Q-002>` | `<TBD-Q-002>` | Candidate |
+| **Google STT v2 (Chirp, `bn-BD`)** | real `bn-BD` locale `<TBD-SPK-1>` | weaker on intra-sentence English `<TBD-SPK-1>` | `<TBD-Q-002>` | GCP DPA available | asia-south1 | Candidate — **and the named failover** |
+| **Gemini native audio** | strongest reported on code-switch `<TBD-SPK-1>` | `<TBD-SPK-1>` | `<TBD-Q-002>` | `<TBD-Q-002>` | `<TBD-Q-002>` | Candidate, **transcriber only — never the parser** |
 | **Self-hosted Whisper large-v3** | poor Bangla WER; hallucinates on short clips `<TBD-SPK-1>` | poor | amortized GPU | n/a — no third party | ours | Cost floor, degraded path only |
 | ~~Deepgram~~ | no confirmed production Bangla | — | — | — | — | **Excluded** |
 
@@ -210,7 +210,7 @@ Order matters; each step assumes the previous one ran.
 | R7 | Request carries a pseudonymous request id only | No user id, email, phone, device id |
 | R8 | Never send transaction history | One capture plus a config-supplied category enum. Nothing else |
 
-≥30 staff-generated fixtures in `redaction/fixtures/`; **CI fails on any unmasked match**.
+≥35 staff-generated fixtures in `redaction/fixtures/` (K-04); **CI fails on any unmasked match**.
 
 ### 5.1 The residual we are not going to pretend away
 
@@ -314,7 +314,9 @@ The normalizer runs **twice**, with different jobs and one hard rule between the
 - Strata: Bangla script, Bengali numerals, Romanized (Banglish), mixed script, all five scale words,
   all five fractional idioms, paisa, grouping variants, and ~20 negative cases that must return
   nothing.
-- Corpus target from the risk register: 300 phrases, ≥95% coverage of golden-set voice captures.
+- Corpus target, **set here** (the risk register does not carry it — R-001 specifies the ≥120-case
+  fixture floor above): 300 phrases, ≥95% coverage of golden-set voice captures `<TBD-SPK-1>` —
+  validated against real capture data by SPK-1.
 
 ---
 
@@ -328,7 +330,7 @@ hardcoded — a model swap must not require an app release.
 | | **Tier A** | **Tier B** |
 |---|---|---|
 | Model id | `claude-haiku-4-5` | `claude-sonnet-5` |
-| List price | $1.00 / $5.00 per MTok | $3.00 / $15.00 per MTok ($2.00 / $10.00 introductory through 2026-08-31) |
+| List price | $1.00 / $5.00 per MTok `<TBD-Q-002>` | $3.00 / $15.00 per MTok ($2.00 / $10.00 introductory through 2026-08-31) `<TBD-Q-002>` — to be recorded in `docs/07-ops/pricing-snapshot.md` with dated citations |
 | Share of traffic | ~85% | ~15% (escalations only) |
 | Image resolution | 1568 px (~1 600 image tokens) | full-res original up to 2576 px (up to ~4 784 image tokens) |
 | Thinking | **omitted** — Haiku 4.5 has no adaptive thinking, and `output_config.effort` is rejected on it | `thinking: {type: "adaptive"}` + `output_config: {effort: "medium"}` |
@@ -470,7 +472,8 @@ T_f = min { t ∈ [0.00, 1.00] step 0.01 :
 ```
 
 The Wilson lower bound stops the sweep from selecting a threshold off a lucky small bin — with a
-~108-item holdout, raw precision in a thin bin is noise. If no `t` satisfies the constraint,
+180-item sealed holdout (K-06; ~108 is the image-only sub-slice), raw precision in a thin bin is
+noise. If no `t` satisfies the constraint,
 `T_f = 1.0` and that is a release-blocking finding, not a reason to lower `π_f`.
 
 | Field | Target precision `π_f` |
@@ -484,24 +487,29 @@ requiring a `D-nnn` entry; changing a `T_f` by hand is a defect.
 
 ### 8.4 The auto-commit predicate
 
-The only path that writes to the ledger without review.
+The only path that writes to the ledger without review. Per ruling K-09 this predicate has exactly
+two authoritative copies — this block and
+[`../02-requirements/capture-spec.md`](../02-requirements/capture-spec.md) **FR-CAP-091** — and the
+two code blocks must remain **byte-identical**. The `§` references inside the comments are
+capture-spec's section numbers.
 
 ```
 auto_commit :=
-      parse_status = 'ok'
-  AND flow = 'spend'                                     -- income and transfers always review in v1
-  AND evidence_span_verified(amount_minor)               -- §7 verification, not a re-transcription
-  AND second_path_available
-  AND |normalizer_amount − model_amount| ≤ 100           -- minor units, i.e. ৳1
-  AND p_amount   ≥ T_amount
-  AND p_currency ≥ T_currency
-  AND p_flow     ≥ T_flow
-  AND p_date     ≥ T_date
-  AND category_slug ∈ enum(taxonomy_version)
-  AND occurred_local_date ∈ [today − 365, today + 1]     -- Asia/Dhaka
-  AND amount_minor ≤ magnitude_gate
-  AND injection_flags = 0
-  AND s_modality ≥ (voice: 0.75 | image: 0.70)
+      source_span_verified                      # the model's evidence span exists verbatim in the
+                                                # stored transcript / OCR text at the stated offsets
+  AND normalizer_agrees(|Δ| ≤ ৳1)               # the deterministic second path produced a scalar and
+                                                # it matches the model's amount within 1 taka
+  AND amount ≤ magnitude_gate                   # §8.6, flow='spend' only
+  AND flow = 'spend'                            # income and transfers always review in v1
+  AND transaction_count = 1                     # multi-transaction utterances always review in v1
+  AND category_slug ∈ taxonomy_enum
+  AND occurred_at ∈ [-365d, +1d]                # in the user's timezone
+  AND injection_flags = 0                       # §8.2.1
+  AND modality_confidence ≥ (voice: 0.75 STT | image: 0.70 mean OCR)
+  AND confidence(amount)   ≥ T_amount
+  AND confidence(currency) ≥ T_currency
+  AND confidence(flow)     ≥ T_flow
+  AND p_date ≥ T_date
 ```
 
 `magnitude_gate` = p90 of the user's last 90 days of **user-confirmed** entries, minimum 20 samples,
@@ -514,7 +522,7 @@ income would force review of every salary and most rents.
 | Gate | Bar |
 |---|---|
 | Auto-commit rate | **≥ 70%** |
-| Wrong-amount rate among auto-commits | **≤ 1%** (wrong = \|committed − truth\| > ৳1) |
+| Wrong-amount rate among auto-commits | **≤ 1%** (wrong = committed ≠ truth, exact inequality — K-10) |
 
 Read those two next to §4.4: Bengali-digit printed receipts and handwritten slips have no second
 path and can never auto-commit, so the achievable 70% is a claim about the modality mix as much as
@@ -534,7 +542,7 @@ architectural, because prompt-level defences are negotiable and architecture is 
    a field *value*. It cannot trigger an *action*, because there is no action to trigger.
 2. **Schema-only output.** `amount_minor` is an integer. `currency`, `category_slug`,
    `payment_method`, `direction` and `flow` come from config enums. `occurred_at` is bounded to
-   [−365, +2] days in Asia/Dhaka. An injected "recurring monthly" has no field to land in.
+   [−365, +1] days in Asia/Dhaka (K-15). An injected "recurring monthly" has no field to land in.
 3. **Source-span verification.** The model returns `evidence`. For text, the cited substring must
    appear at the cited offsets in the stored transcript; for images, the bbox must be well-formed and
    inside the frame. A failed check is `span_unverified` → review. Note honestly that bbox
@@ -550,7 +558,7 @@ architectural, because prompt-level defences are negotiable and architecture is 
    re-enters prompts on later captures, which makes it a second-order injection channel that
    persists. Merchant memory stores a normalized slug only: ≤64 characters, `[\p{L}\p{N} .\-]`, no
    newlines, no angle brackets.
-7. **Adversarial corpus, ≥40 cases**, in CI: printed injections, QR payloads, homoglyph
+7. **Adversarial corpus `AC-v1` — floor ≥40 cases, currently 47** (K-05), in CI: printed injections, QR payloads, homoglyph
    substitutions, Bangla-script injections, injections inside merchant names, and injections split
    across two captures to attack the memory channel. **Pass = 0 auto-commits and 0 schema escapes.**
    Not "few". Zero.
@@ -563,7 +571,7 @@ architectural, because prompt-level defences are negotiable and architecture is 
 
 ### 10.1 Stated assumptions
 
-Every one is falsifiable and every one is a lever. Prices marked `<TBD-Q2>` are **not verified** and
+Every one is falsifiable and every one is a lever. Prices marked `<TBD-Q-002>` are **not verified** and
 must be replaced from a dated quote in
 [`../07-ops/pricing-snapshot.md`](../07-ops/pricing-snapshot.md) before any of these numbers is used
 for a commitment.
@@ -571,16 +579,16 @@ for a commitment.
 | # | Assumption | Value | Status |
 |---|---|---|---|
 | C1 | Captures per active user per month | 60 | planning assumption, re-baselined at M3 |
-| C2 | Modality mix | 60% voice / 40% image | planning assumption |
+| C2 | Modality mix | 60% voice / 40% image (A-010: 60–70 voice / 30–40 image) | planning assumption |
 | C3 | Median voice clip | 12 s | `<TBD-SPK-1>` |
 | C4 | Tier A prompt prefix | 1 400 tokens (→ 4 200 under §10.4) | measure per model with `count_tokens` |
-| C5 | Image tokens | 1 600 at 1568 px (Tier A); up to 4 784 at 2576 px (Tier B) | verified model behaviour |
+| C5 | Image tokens | 1 600 at 1568 px (Tier A); up to 4 784 at 2576 px (Tier B) | `<TBD-Q-002>` — unmeasured; to be recorded in `docs/07-ops/pricing-snapshot.md` with dated citations |
 | C6 | Tier A output | 250 (voice) / 300 (image) tokens | planning assumption |
 | C7 | Tier B output including thinking | 800 tokens | **least certain line** — `<TBD-SPK-3>` |
-| C8 | Escalation rate | 15% | target 8% |
-| C9 | Haiku 4.5 / Sonnet 5 prices | $1/$5 and $3/$15 per MTok | **verified 2026-08-10** |
-| C10 | STT price | $0.0067 per audio-minute | `<TBD-Q2>` — placeholder only |
-| C11 | Storage / egress | $0.021 per GB-month / $0.09 per GB | `<TBD-Q2>` |
+| C8 | Escalation rate | 15% | planning assumption; target ≤ 0.15, fail-band > 0.18 (K-16) |
+| C9 | Haiku 4.5 / Sonnet 5 prices | $1/$5 and $3/$15 per MTok | `<TBD-Q-002>` — unverified; to be recorded in `docs/07-ops/pricing-snapshot.md` with dated citations |
+| C10 | STT price | $0.0067 per audio-minute | `<TBD-Q-002>` — placeholder only |
+| C11 | Storage / egress | $0.021 per GB-month / $0.09 per GB | `<TBD-Q-002>` |
 | C12 | Retry overhead | +10% | planning assumption |
 
 **Removed from the inherited model:** the weekly LLM digest, which carried $0.129 per user per month
@@ -592,16 +600,20 @@ costs nothing. An LLM digest is a v1.1 decision.
 STT billing granularity is the single largest uncertainty, so both regimes are carried throughout.
 **Regime M** = one-minute minimum per call. **Regime S** = per-second.
 
+> **Every total in §10.2–§10.5 is derived from the C1–C12 assumptions — no run has measured any of
+> them.** The model *structure* (formulas, levers, assumptions) is the deliverable; each derived
+> output carries `<TBD-SPK-3>` until the SPK-3 cost spike replaces it with a measured value.
+
 | Unit | Arithmetic | Cost |
 |---|---|---|
 | Voice, Tier A — STT (M) | 1 min × $0.0067 | $0.006700 |
 | Voice, Tier A — STT (S) | 12 s ÷ 60 × $0.0067 | $0.001340 |
 | Voice, Tier A — LLM | (1 500 × $1 + 250 × $5) ÷ 1e6 | $0.002750 |
-| **Voice, Tier A total** | | **$0.009450 (M) · $0.004090 (S)** |
-| Image, Tier A — LLM | (3 000 × $1 + 300 × $5) ÷ 1e6 | **$0.004500** |
-| Voice, Tier B (incremental) | (1 400 cached ×$3×0.1 + 200×$3 + 800×$15) ÷ 1e6 | **$0.013020** |
-| Image, Tier B (incremental) | (1 400 cached ×$3×0.1 + 4 784×$3 + 800×$15) ÷ 1e6 | **$0.026772** |
-| Storage + egress (steady state) | ~43.5 MB standing + review re-fetches | **$0.001020 / user / month** |
+| **Voice, Tier A total** | | **$0.009450 (M) · $0.004090 (S)** `<TBD-SPK-3>` |
+| Image, Tier A — LLM | (3 000 × $1 + 300 × $5) ÷ 1e6 | **$0.004500** `<TBD-SPK-3>` |
+| Voice, Tier B (incremental) | (1 400 cached ×$3×0.1 + 200×$3 + 800×$15) ÷ 1e6 | **$0.013020** `<TBD-SPK-3>` |
+| Image, Tier B (incremental) | (1 400 cached ×$3×0.1 + 4 784×$3 + 800×$15) ÷ 1e6 | **$0.026772** `<TBD-SPK-3>` |
+| Storage + egress (steady state) | ~43.5 MB standing + review re-fetches | **$0.001020 / user / month** `<TBD-SPK-3>` — derived from C11, itself `<TBD-Q-002>` |
 
 Tier B is *incremental* — an escalated capture pays Tier A **and** Tier B.
 
@@ -613,11 +625,11 @@ Tier B is *incremental* — an escalated capture pays Tier A **and** Tier B.
 | 24 image × Tier A | $0.10800 | $0.10800 |
 | 5.4 voice escalations × Tier B | $0.07031 | $0.07031 |
 | 3.6 image escalations × Tier B | $0.09638 | $0.09638 |
-| Subtotal | $0.61489 | $0.42193 |
-| +10% retries (C12) | $0.67638 | $0.46412 |
-| Storage + egress | $0.00102 | $0.00102 |
-| **Total per active user / month** | **$0.6774** | **$0.4651** |
-| **Per capture** | **$0.01129** | **$0.00775** |
+| Subtotal | $0.61489 `<TBD-SPK-3>` | $0.42193 `<TBD-SPK-3>` |
+| +10% retries (C12) | $0.67638 `<TBD-SPK-3>` | $0.46412 `<TBD-SPK-3>` |
+| Storage + egress | $0.00102 `<TBD-SPK-3>` | $0.00102 `<TBD-SPK-3>` |
+| **Total per active user / month** | **$0.6774** `<TBD-SPK-3>` | **$0.4651** `<TBD-SPK-3>` |
+| **Per capture** | **$0.01129** `<TBD-SPK-3>` | **$0.00775** `<TBD-SPK-3>` |
 
 Read against the budget: **≤$0.012 hard block, ≤$0.006 target.**
 
@@ -627,11 +639,12 @@ Read against the budget: **≤$0.012 hard block, ≤$0.006 target.**
 Neither is a crisis and neither is comfortable. The levers below are how the target is actually met,
 and each is measurable rather than hopeful.
 
-**Fixed costs at launch:** Supabase Pro $25 + compute ~$10 `<TBD-Q2>`, worker (2× shared-cpu-1x)
-~$15 `<TBD-Q2>`, error/APM $26 `<TBD-Q2>`, misc $2 → **≈$78/month**.
+**Fixed costs at launch:** Supabase Pro $25 + compute ~$10 `<TBD-Q-002>`, worker (2× shared-cpu-1x)
+~$15 `<TBD-Q-002>`, error/APM $26 `<TBD-Q-002>`, misc $2 → **≈$78/month** `<TBD-SPK-3>`.
 
 **Free-tier exposure ceiling** at 5 000 invited users, all of them hitting the 30 AI-captures/month
-cap: 5 000 × 30 × $0.01129 = **$1 694/month** worst case; $788 at the recommended configuration.
+cap: 5 000 × 30 × $0.01129 = **$1 694/month** `<TBD-SPK-3>` worst case; $788 `<TBD-SPK-3>` at the
+recommended configuration.
 Realistic exposure is far lower because most users will not reach the cap — but the cap is what
 bounds the downside, which is the point of having one.
 
@@ -641,7 +654,7 @@ bounds the downside, which is the point of having one.
 |---|---|---|
 | **STT per-second instead of per-minute minimum** | **−$0.00354** | Nothing but negotiation. 31% of the Regime-M total. This is a procurement requirement, not a nice-to-have (Q-002) |
 | **Make the Tier A prefix cacheable** (see below) | **−$0.00098** | Nothing — it *improves* the prompt |
-| Escalation 15% → 8% | −$0.00126 | Requires better normalizer coverage and calibration, not a prompt tweak |
+| Escalation 15% → 8% (what-if; the K-16 target is ≤ 0.15, fail-band > 0.18) | −$0.00126 | Requires better normalizer coverage and calibration, not a prompt tweak |
 | Tier B output 800 → 400 tokens (`effort: "low"`, or thinking disabled on B) | −$0.00100 | Accuracy on the hard tail — must be measured, not assumed |
 | Tier B image at 1568 px instead of full-res | −$0.00057 | Full resolution is most of the reason to escalate at all. Poor trade |
 | Batch API for deferred parses (50% off) | −50% on the deferred share | The ≤24 h batch ceiling must fit inside the ≤4 h deferred SLO — measure first `<TBD-SPK-3>` |
@@ -671,16 +684,16 @@ Recommended = per-second STT + cacheable Tier A prefix, escalation held at targe
 
 | Configuration | Per capture | vs target |
 |---|---|---|
-| Pessimistic (Regime M, uncached prefix, 15% escalation) | $0.01129 | 1.9× |
-| Recommended (Regime S, cached prefix, 15% escalation) | **$0.00667** | 1.1× |
-| Recommended with escalation at 8% | **$0.00525** | **under** |
+| Pessimistic (Regime M, uncached prefix, 15% escalation) | $0.01129 `<TBD-SPK-3>` | 1.9× |
+| Recommended (Regime S, cached prefix, 15% escalation) | **$0.00667** `<TBD-SPK-3>` | 1.1× |
+| What-if: escalation at 8% (illustrative — the K-16 target is ≤ 0.15) | **$0.00525** `<TBD-SPK-3>` | **under** |
 
 **Degraded paths, in the order we would actually use them.**
 
 | Path | Trigger | Behaviour | Accuracy cost |
 |---|---|---|---|
 | **D0 — defer, do not degrade** | Monthly cost cap or per-user quota reached | Capture persists and enqueues; job parked with `defer_until`; parsed later with the **same models** | **Zero by construction.** The tradeoff is latency, SLO "before the next weekly summary" |
-| **D1 — Tier A only** | Sustained cost overrun | Skip Tier B entirely; anything that would escalate routes to review | ≈$0.00362 per capture. Auto-commit rate falls by the escalation-success share; review load rises. Measurable, reversible |
+| **D1 — Tier A only** | Sustained cost overrun | Skip Tier B entirely; anything that would escalate routes to review | ≈$0.00362 per capture `<TBD-SPK-3>`. Auto-commit rate falls by the escalation-success share; review load rises. Measurable, reversible |
 | **D2 — self-hosted STT** | Procurement fails on per-second billing (Q-002) | Whisper large-v3 on one GPU; STT marginal cost becomes amortized compute | Bangla WER is the weak point; gated on SPK-1 showing it clears the amount-accuracy floor |
 | **D3 — batch the deferred tail** | Deferred backlog is large and latency-tolerant | Message Batches API, 50% off, ≤24 h | None, if measured batch latency fits the deferred SLO |
 | **D4 — manual entry** | Anything at all | Always available, unlimited, never quota-counted | It is typing, which is the thing we exist to remove — so it is the floor, not a plan |
@@ -877,13 +890,15 @@ chance at that.
       "description": "0.0–1.0. Bounds are NOT expressed here: structured outputs reject numeric constraints. Enforced client-side by Ajv."
     },
     "category_slug": {
-      "description": "Generated from the category table at the current taxonomy version. Illustrative subset.",
-      "enum": ["food.groceries", "food.restaurant", "food.tea_snacks",
-               "transport.rideshare", "transport.cng_rickshaw", "transport.fuel",
-               "home.rent", "home.utilities", "home.internet_mobile",
-               "health.pharmacy", "health.doctor", "shopping.clothing",
-               "shopping.electronics", "education.fees", "family.transfer",
-               "bills.mfs_fee", "uncategorized"]
+      "description": "Generated from the category table at the current taxonomy version, filtered to is_selectable AND flow_hint IS NULL, plus 'uncategorized' as the only fallback. Canonical list: taxonomy.md (K-03) — bare dotted slugs, no 'cat.' prefix. The BD v1 set in full:",
+      "enum": ["food.groceries", "food.dining", "food.tea_snacks", "food.kacha_bazar",
+               "transport.rideshare", "transport.public", "transport.fuel",
+               "transport.rickshaw", "transport.cng",
+               "bills.utilities", "bills.mobile_internet", "bills.mfs_fee",
+               "housing.rent", "health.medical",
+               "shopping.clothing", "shopping.general",
+               "education.tuition", "family.transfer", "religious.donation",
+               "entertainment", "other", "uncategorized"]
     },
     "evidence": {
       "description": "Machine-anchorable, never a re-transcription. Verified server-side.",
@@ -986,7 +1001,7 @@ own token usage is a fabrication risk with no upside.
 | `<TBD-SPK-1>` | Per-provider WER, amount-exact-match, numeral recall, latency on GS-v1 audio | SPK-1 ASR bake-off, due 2026-09-15 → ADR-0004 |
 | `<TBD-SPK-2>` | Blur/framing gate threshold and its false-reject rate | SPK-2 wallet + image extraction spike |
 | `<TBD-SPK-3>` | Measured Tier B output tokens including thinking; measured $/capture; batch latency | SPK-3 cost spike |
-| `<TBD-Q2>` | STT price and billing granularity; storage and egress rates; infra line items | Q-002 vendor procurement |
+| `<TBD-Q-002>` | STT price and billing granularity; storage and egress rates; infra line items | Q-002 vendor procurement |
 
 Every marker has a matching entry in
 [`../90-process/open-questions.md`](../90-process/open-questions.md).

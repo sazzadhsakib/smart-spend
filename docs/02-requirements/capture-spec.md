@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 2-requirements
 ---
@@ -50,7 +50,7 @@ The capture path ends at the local commit. Everything after it is the pipeline.
 |---|---|
 | **In-app capture screen (voice + camera)** | The only surface that works identically on both platforms with no OS-imposed capability gap. Open the app, capture, dismiss. |
 | **Share-sheet target for `image/*`** | The only compliant way to ingest an MFS confirmation screenshot on either OS. No media permission required on Android (Photo Picker) or iOS (PHPicker/Share Extension). |
-| **Manual entry** | Mandatory. At 25–40% expected WER in market noise, and in offices, mosques and libraries where speaking is impossible, manual entry is a first-class path at Monefy/Money Manager parity — not a fallback. |
+| **Manual entry** | Mandatory. At 25–40% expected WER in market noise above ~65 dBA [A-007], and in offices, mosques and libraries where speaking is impossible, manual entry is a first-class path at Monefy/Money Manager parity — not a fallback. |
 
 The founder ruling is explicit: *"It doesn't have to be a widget — the user can just open up the app
 and record/capture the spending, it can be a screen as well."* The binding latency constraint is
@@ -191,11 +191,11 @@ asset. `occurred_at` and any user-confirmed field are never overwritten.
 
 | ID | Surface | What the user does | What appears | Time to done | Confirmation |
 |---|---|---|---|---|---|
-| **FR-CAP-020** | In-app capture — **voice** | Opens the app (or uses the OS long-press app shortcut) and taps the mic, which is the default action on the capture screen | Full-bleed recorder, **already armed**; live waveform and elapsed time; tap to stop, or 2.5 s of silence auto-stops | cold launch → armed **≤2.5 s p90** (warm ≤800 ms); stop → committed **≤400 ms**; observed tap→dismissable 4–6 s (speech-dominated, diagnostic only) | Haptic on arm and on stop; "Saved — parsing" toast; row inserted at the top of the ledger with a Processing chip |
-| **FR-CAP-021** | In-app capture — **camera** | Taps the receipt button on the same screen | Live preview with an on-device blur/framing gate; shutter, or auto-capture on stable-document detection | cold launch → preview **≤2.5 s p90**; shutter → durable write **≤150 ms p95**; observed 3–5 s | Shutter haptic, 250 ms thumbnail flash, surface auto-closes; row with Processing chip |
-| **FR-CAP-022** | Gallery import | Taps "from gallery"; selects up to 10 images in the system photo picker | System picker (no media permission requested); selected assets shown as a strip with per-asset progress | picker dismiss → durable write **≤150 ms p95 per asset**; observed ≤8 s for 10 assets | One row per asset (or one grouped row for a multi-page single receipt); count badge increments |
+| **FR-CAP-020** | In-app capture — **voice** | Opens the app (or uses the OS long-press app shortcut) and taps the mic, which is the default action on the capture screen | Full-bleed recorder, **already armed**; live waveform and elapsed time; tap to stop, or 2.5 s of silence auto-stops | cold launch → armed **≤2.5 s p90** (warm ≤800 ms); stop → committed **≤400 ms**; observed tap→dismissable `<TBD-SPK-4>` (speech-dominated, diagnostic only) | Haptic on arm and on stop; "Saved — parsing" toast; row inserted at the top of the ledger with a Processing chip |
+| **FR-CAP-021** | In-app capture — **camera** | Taps the receipt button on the same screen | Live preview with an on-device blur/framing gate; shutter, or auto-capture on stable-document detection | cold launch → preview **≤2.5 s p90**; shutter → durable write **≤150 ms p95**; observed `<TBD-SPK-4>` | Shutter haptic, 250 ms thumbnail flash, surface auto-closes; row with Processing chip |
+| **FR-CAP-022** | Gallery import | Taps "from gallery"; selects up to 10 images in the system photo picker | System picker (no media permission requested); selected assets shown as a strip with per-asset progress | picker dismiss → durable write **≤150 ms p95 per asset**; observed `<TBD-SPK-4>` for 10 assets | One row per asset (or one grouped row for a multi-page single receipt); count badge increments |
 | **FR-CAP-023** | Share-sheet target for `image/*` | In bKash / Nagad / Photos / WhatsApp, taps Share → SmartSpend | Non-blocking sheet: thumbnail plus a default-focused **Save**; no parse result is shown and none is awaited | share tap → sheet visible ≤1.2 s p90 `<TBD-SPK-4>`; Save → durable write **≤150 ms p95** | Sheet dismisses back to the source app; in-app badge increments on next foreground |
-| **FR-CAP-024** | Manual entry | Taps the manual option (≤2 taps from the capture screen, and from any failed or `needs_review` row) | Numeric keypad focused on open; amount, category, date (defaults today), merchant, payment method, note — all optional except amount | screen → keypad focused ≤400 ms; **amount-only save in 3 taps + keypad**; observed p95 ≤5.0 s for amount + category | Row commits directly at `confirmed`, bypassing parse entirely; works fully offline |
+| **FR-CAP-024** | Manual entry | Taps the manual option (≤2 taps from the capture screen, and from any failed or `needs_review` row) | Numeric keypad focused on open; amount, category, date (defaults today), merchant, payment method, note — all optional except amount | screen → keypad focused ≤400 ms; **amount-only save in 3 taps + keypad**; observed p95 `<TBD-SPK-4>` for amount + category | Row commits directly at `confirmed`, bypassing parse entirely; works fully offline |
 
 **FR-CAP-025 — Income and transfers are capturable.** `flow ∈ {spend, income, transfer, refund}` is
 settable in manual entry and inferable from voice ("beton pelam trish hajar" → income). Income and
@@ -241,7 +241,7 @@ with STT stubbed to return empty, 10/10 captures land in the review queue with r
 Every voice capture yields one or more transaction candidates. The parser must return each field
 below with a value (or explicit `null`), a per-field confidence, and a machine-anchorable evidence
 span into the stored transcript (`{kind:"text", char_start, char_end, quote}`). The full JSON Schema
-is `contracts/extraction-1.2.0.json`, `additionalProperties: false`, named in CI.
+is `schemas/extraction-1.2.0.json`, `additionalProperties: false`, named in CI.
 
 | Field | Type | Null allowed | Rule |
 |---|---|---|---|
@@ -249,7 +249,7 @@ is `contracts/extraction-1.2.0.json`, `additionalProperties: false`, named in CI
 | `currency` | ISO-4217 | no | From an explicit token (৳ / Tk / TK / BDT / টাকা / টা) when present; otherwise the market config default. Never inferred from the amount's magnitude. |
 | `merchant_raw` | text | yes | Verbatim as spoken/printed. |
 | `merchant_id` | uuid | yes | Gazetteer match; NFC → casefold → strip legal suffixes and punctuation → collapse whitespace → deterministic Bangla↔Latin transliteration. Accept ≥0.82; 0.70–0.82 → disambiguation chip; <0.70 → keep `merchant_raw` verbatim and leave `merchant_id` null. |
-| `category_slug` | enum | no (`cat.other` fallback) | An ID from the versioned taxonomy, **never free text**. Unknown → `cat.other`, never invented. |
+| `category_slug` | enum | no (`uncategorized` fallback) | A bare dotted slug from the versioned taxonomy ([taxonomy.md §3](../03-domain/taxonomy.md)), **never free text**. Unknown → `uncategorized`, never invented. |
 | `payment_method` | enum | yes | `{cash, card, bkash, nagad, rocket, upay, bank_transfer, other}`. Inferred from an explicit token ("card e", "bKash e", "নগদে"); no default is guessed. |
 | `occurred_at` + `tz_offset_minutes` | timestamptz + smallint | no | Resolved in **device timezone at capture time**, stored as UTC plus the offset. `occurred_local_date` is derived from the two and drives every period boundary. Relative terms per §4.7. |
 | `flow` | enum | no | `{spend, income, transfer, refund}`. §4.8. |
@@ -307,27 +307,27 @@ day, `D-1` the day before. Blank fields are expected `null`.
 
 | # | Utterance | Mix | Expected extraction | Expected routing |
 |---|---|---|---|---|
-| V-01 | `lunch 350 taka` | en | amt 35000 · BDT · cat.food.dining · D0 · spend | auto-commit |
-| V-02 | `Uber e dui sho taka` | banglish | amt 20000 · merchant Uber · cat.transport.rideshare · D0 · spend | auto-commit |
-| V-03 | `kalke bazar korlam pnach sho taka` | banglish | amt 50000 · cat.food.kacha_bazar · **D-1** · spend | auto-commit |
+| V-01 | `lunch 350 taka` | en | amt 35000 · BDT · food.dining · D0 · spend | auto-commit |
+| V-02 | `Uber e dui sho taka` | banglish | amt 20000 · merchant Uber · transport.rideshare · D0 · spend | auto-commit |
+| V-03 | `kalke bazar korlam pnach sho taka` | banglish | amt 50000 · food.kacha_bazar · **D-1** · spend | auto-commit |
 | V-04 | `bKash e ma ke pathalam dui hajar` | banglish | amt 200000 · pm bkash · **flow transfer** · note "ma" · D0 | **needs_review** — transfers always review in v1 |
-| V-05 | `সাড়ে তিন হাজার টাকা বাড়ি ভাড়া দিলাম` | bn | amt 350000 · cat.housing.rent · D0 · spend | needs_review — over magnitude gate |
-| V-06 | `উবার ৩২০ টাকা` | bn + Bengali numerals | amt 32000 · merchant Uber · cat.transport.rideshare · D0 | auto-commit |
-| V-07 | `deŗ hajar er bazar korechi Shwapno te` | banglish | amt 150000 · merchant Shwapno · cat.food.groceries · D0 | needs_review — over magnitude gate |
-| V-08 | `আড়াই লাখ টাকা গাড়ির ডাউন পেমেন্ট` | bn | amt 25000000 · cat.shopping.general · D0 · spend | needs_review — hard ceiling ৳10,000 |
-| V-09 | `grocery 1200 and rickshaw 60` | en, **multi** | txn 1: amt 120000 · cat.food.groceries · txn 2: amt 6000 · cat.transport.rickshaw · one `capture_id` | needs_review — multi-transaction always reviewed in v1 |
-| V-10 | `office e lunch 220, tea 30, ar rickshaw 40` | banglish, **multi** | 3 txns: 22000 cat.food.dining · 3000 cat.food.tea_snacks · 4000 cat.transport.rickshaw | needs_review |
-| V-11 | `petrol thousand taka card e` | en colloquial | amt 100000 · pm card · cat.transport.fuel · D0 | needs_review — over magnitude gate |
-| V-12 | `sharey tin sho taka chai nasta` | banglish | amt 35000 · cat.food.tea_snacks · D0 | auto-commit |
-| V-13 | `chal kinlam char sho taka, na na, char sho pnachash` | banglish, **self-correction** | amt 45000 · note "(corrected from 400)" · cat.food.groceries | auto-commit if the corrected span verifies |
-| V-14 | `yesterday dinner at Sultan's Dine 1850 for four people` | en | amt 185000 · merchant Sultan's Dine · cat.food.dining · **D-1** · note "for four people" | needs_review — over magnitude gate |
-| V-15 | `medicine 640 taka Lazz Pharma, kal` | banglish, **ambiguous date** | amt 64000 · merchant Lazz Pharma · cat.health.medical · D-1 with `occurred_at.confidence ≤ 0.70` | needs_review — date below its bar |
-| V-16 | `রিচার্জ তিনশো টাকা গ্রামীণফোন` | bn, sho in script | amt 30000 · merchant Grameenphone · cat.bills.mobile_internet · D0 | auto-commit |
-| V-17 | `beton pelam trish hajar` | banglish, **income** | amt 3000000 · **flow income** · cat.income.salary · D0 | needs_review — income always reviews in v1 |
-| V-18 | `চাল আর ডিম, দেড় হাজার` | bn — the wedge phrase | amt 150000 · cat.food.groceries · note "চাল আর ডিম" · **one** transaction, not two | needs_review — over magnitude gate |
-| V-19 | `৫,৫০০ টাকা কারেন্ট বিল` | bn + grouped Bengali numerals | amt 550000 · cat.bills.utilities · D0 | needs_review — over magnitude gate |
-| V-20 | `সোয়া দুই হাজার টাকা ইন্টারনেট বিল` | bn, soya | amt 225000 · cat.bills.mobile_internet · D0 | needs_review — over magnitude gate |
-| V-21 | `CNG te ashi taka` | banglish | amt 8000 · cat.transport.cng · D0 | auto-commit |
+| V-05 | `সাড়ে তিন হাজার টাকা বাড়ি ভাড়া দিলাম` | bn | amt 350000 · housing.rent · D0 · spend | needs_review — over magnitude gate |
+| V-06 | `উবার ৩২০ টাকা` | bn + Bengali numerals | amt 32000 · merchant Uber · transport.rideshare · D0 | auto-commit |
+| V-07 | `deŗ hajar er bazar korechi Shwapno te` | banglish | amt 150000 · merchant Shwapno · food.groceries · D0 | needs_review — over magnitude gate |
+| V-08 | `আড়াই লাখ টাকা গাড়ির ডাউন পেমেন্ট` | bn | amt 25000000 · shopping.general · D0 · spend | needs_review — hard ceiling ৳10,000 |
+| V-09 | `grocery 1200 and rickshaw 60` | en, **multi** | txn 1: amt 120000 · food.groceries · txn 2: amt 6000 · transport.rickshaw · one `capture_id` | needs_review — multi-transaction always reviewed in v1 |
+| V-10 | `office e lunch 220, tea 30, ar rickshaw 40` | banglish, **multi** | 3 txns: 22000 food.dining · 3000 food.tea_snacks · 4000 transport.rickshaw | needs_review |
+| V-11 | `petrol thousand taka card e` | en colloquial | amt 100000 · pm card · transport.fuel · D0 | needs_review — over magnitude gate |
+| V-12 | `sharey tin sho taka chai nasta` | banglish | amt 35000 · food.tea_snacks · D0 | auto-commit |
+| V-13 | `chal kinlam char sho taka, na na, char sho pnachash` | banglish, **self-correction** | amt 45000 · note "(corrected from 400)" · food.groceries | auto-commit if the corrected span verifies |
+| V-14 | `yesterday dinner at Sultan's Dine 1850 for four people` | en | amt 185000 · merchant Sultan's Dine · food.dining · **D-1** · note "for four people" | needs_review — over magnitude gate |
+| V-15 | `medicine 640 taka Lazz Pharma, kal` | banglish, **ambiguous date** | amt 64000 · merchant Lazz Pharma · health.medical · D-1 with `occurred_at.confidence ≤ 0.70` | needs_review — date below its bar |
+| V-16 | `রিচার্জ তিনশো টাকা গ্রামীণফোন` | bn, sho in script | amt 30000 · merchant Grameenphone · bills.mobile_internet · D0 | auto-commit |
+| V-17 | `beton pelam trish hajar` | banglish, **income** | amt 3000000 · **flow income** · income.salary · D0 | needs_review — income always reviews in v1 |
+| V-18 | `চাল আর ডিম, দেড় হাজার` | bn — the wedge phrase | amt 150000 · food.groceries · note "চাল আর ডিম" · **one** transaction, not two | needs_review — over magnitude gate |
+| V-19 | `৫,৫০০ টাকা কারেন্ট বিল` | bn + grouped Bengali numerals | amt 550000 · bills.utilities · D0 | needs_review — over magnitude gate |
+| V-20 | `সোয়া দুই হাজার টাকা ইন্টারনেট বিল` | bn, soya | amt 225000 · bills.mobile_internet · D0 | needs_review — over magnitude gate |
+| V-21 | `CNG te ashi taka` | banglish | amt 8000 · transport.cng · D0 | auto-commit |
 | V-22 | `chal ar dim tin pnach shunno taka` | banglish, **known failure mode** | normalizer yields no scalar (digit-sequence speech) → no second path | **needs_review**, never auto-commit |
 
 *AC: all 22 fixtures live in `fixtures/voice/reference.jsonl` with their expected extraction and their
@@ -489,7 +489,7 @@ Privacy handling is not optional and happens **before any vendor call**:
 | Counterparty personal name | Replaced with `[NAME]` in any vendor payload |
 | Card numbers (13–19 digits passing Luhn) | Masked to last 4 |
 
-*AC: ≥90% extraction for amount, trxid and timestamp on the corpus; ≥30 redaction fixtures in
+*AC: ≥90% extraction for amount, trxid and timestamp on the corpus; ≥35 redaction fixtures in
 `redaction/fixtures/`, and CI fails on any unmasked match in an outbound payload.*
 
 **FR-CAP-057 — Economic semantics per MFS transaction type.**
@@ -642,8 +642,8 @@ move the row to `stalled`.
 *AC: a fault-injection harness that returns each row of this table produces the stated action and
 accrual; 100 consecutive transport failures never reach `stalled`; 8 consecutive 400s do.*
 
-**FR-CAP-080 — Resumable upload.** TUS resumable upload for any asset >6 MB or after one transport
-failure; chunk size 512 KB (5 MB for large assets on Wi-Fi); per-chunk timeout 30 s; resume across
+**FR-CAP-080 — Resumable upload.** TUS resumable upload for any asset >1 MB or after one transport
+failure; chunk size 512 KB (5 MB on Wi-Fi); per-chunk timeout 30 s; resume across
 process death using the stored `upload_offset`.
 *AC: killing the process at 40%, 70% and 95% of an upload resumes from the stored offset in all 3
 cases and produces exactly 1 server-side object.*
@@ -661,13 +661,17 @@ path.
 *AC: with the parse worker stopped, a row shows "Still processing" at 120 s ±5 s and appears in the
 inbox at 10 min ±30 s.*
 
-**FR-CAP-076 — Quiet failure surfacing.** Failures are surfaced by a persistent count badge plus an
-inbox entry — never by a toast when the user is elsewhere in the app, and never by a dialog. At most
-**one push per 24 h**, and only when ≥3 items have failed or any failed item is older than 6 h.
-Android 13+ `POST_NOTIFICATIONS` is requested at the first failure, never at first launch; if
-permission is denied the badge is the sole mechanism and nothing degrades.
-*AC: 10 failures in one hour produce at most 1 push and exactly 1 badge count of 10; with
-notifications denied, the badge still reports 10.*
+**FR-CAP-076 — Quiet failure surfacing.** Failures surface **in-app first**: a persistent
+review-queue count badge plus an inbox entry — never a toast when the user is elsewhere in the app,
+and never a dialog. Push is secondary: at most **one push per 24 h**, only when ≥3 items have failed
+or any failed item is older than 6 h, and only if notification permission has already been granted.
+Notification permission (Android 13+ `POST_NOTIFICATIONS`; iOS notification authorization) is
+requested on **day 7, immediately after the first weekly summary** — never at first launch and never
+at a failure. Until it is granted, and whenever it is denied, the badge is the sole mechanism and
+nothing degrades.
+*AC: 10 failures in one hour produce at most 1 push and exactly 1 badge count of 10; a failure before
+day 7 triggers no permission prompt and still increments the badge; with notifications denied, the
+badge still reports 10.*
 
 **FR-CAP-077 — Evidence is always available for review.** Every review card carries its evidence: an
 image thumbnail, or one-tap audio replay plus the transcript. Confirmed evidence is cached on device
@@ -729,15 +733,23 @@ disqualified regardless of any other property.
 
 ### 7.2 Diagnostic metrics — measured, never gated
 
-**FR-CAP-113 — Observed user time is diagnostic.** Tap → dismissable is ~4–6 s for voice and ~3–5 s
-for photo. It is dominated by how long the user speaks or aims and therefore gates nothing; it is
-tracked to detect regressions in the parts we control.
+**FR-CAP-113 — Observed user time is diagnostic.** Tap → dismissable is `<TBD-SPK-4>` for voice and
+`<TBD-SPK-4>` for photo — unmeasured until SPK-4 lands. It is expected to be dominated by how long
+the user speaks or aims and therefore gates nothing; it is tracked to detect regressions in the
+parts we control.
 *AC: reported per release alongside the three canonical metrics, with the system-controlled portion
 broken out.*
 
 ### 7.3 Parse latency SLO
 
-Capture → `parsed`, measured client-side from commit:
+Two distinctly named metrics. They measure different spans and neither substitutes for the other:
+
+| Metric | Span | Where measured | Target |
+|---|---|---|---|
+| **Server-side `enqueue → extraction persisted`** | parse job enqueued → `extraction_result` persisted | server, per job | **p95 ≤ 6 s** |
+| **Client-observed `capture → parsed`** | local commit → the row leaves `processing` and shows its parse | client, per capture | **p95 ≤ 30 s online** |
+
+Client-observed breakdown by network, measured from commit:
 
 | Network | p50 | p90 |
 |---|---|---|
@@ -745,7 +757,7 @@ Capture → `parsed`, measured client-side from commit:
 | 3G | ≤20 s | ≤60 s |
 | Deferred (quota or cost cap) | — | before the next weekly summary |
 
-Server-side: parse p95 ≤30 s online. After 120 s the row says "Still processing"; after 10 minutes it
+After 120 s the row says "Still processing"; after 10 minutes it
 surfaces in the inbox (FR-CAP-075). Missing the SLO is never a data-loss event.
 
 ### 7.4 Media budget
@@ -758,9 +770,10 @@ surfaces in the inbox (FR-CAP-075). Missing the SLO is never a data-loss event.
 | **Full-res original** | device-only | not uploaded unless Tier-B escalation is requested | retained per the retention policy |
 | **Local media cache** | — | LRU **200 MB** | confirmed evidence, so replay never needs the network |
 
-At 60 captures/month this is roughly 5 MB/user/month of upload — about Tk 0.75 of mobile data at
-Tk 150/GB. A Wi-Fi-only upload toggle exists (default off); capture is local-first either way, and
-per-capture bytes are shown in Settings.
+At 60 captures/month this is roughly 5 MB/user/month of upload. The cost of that to the user in
+mobile data depends on the BD per-GB tariff, which is unsourced: `<TBD>` — to be registered as an
+assumption (proposed A-029) before any user-cost claim is made. A Wi-Fi-only upload toggle exists
+(default off); capture is local-first either way, and per-capture bytes are shown in Settings.
 
 *AC: a 60-capture week on the reference mix uploads ≤6 MB total, asserted in an integration test that
 counts bytes on the wire.*
@@ -772,17 +785,9 @@ counts bytes on the wire.*
 ### 8.1 Confidence is computed, not reported
 
 **FR-CAP-090 — Computed confidence.** A model's self-reported score is not a probability and never
-gates anything on its own. Per-field confidence is computed from three inputs and then
-**isotonic-calibrated** on the sealed holdout:
-
-```
-raw_confidence(field) =
-      0.40 · norm(modality_score)      # ASR average logprob, or mean OCR confidence for images
-    + 0.35 · normalizer_determinism    # 1.0 exact lexicon hit · 0.5 partial · 0.0 fallback
-    + 0.25 · model_score               # the model's own per-field confidence
-
-confidence(field) = isotonic_calibration[field](raw_confidence(field))
-```
+gates anything on its own. The confidence computation — a fitted logistic combination followed by
+isotonic calibration — is owned by [ai-pipeline.md §8.1–8.3](../04-architecture/ai-pipeline.md#81-confidence-is-computed-never-reported)
+and is not restated here (hand-weighted composites are rejected by D-014).
 
 Independently of the score, four **deterministic validators** run as hard gates. A field failing its
 validator cannot be treated as confident at any score:
@@ -816,10 +821,14 @@ auto_commit :=
   AND occurred_at ∈ [-365d, +1d]                # in the user's timezone
   AND injection_flags = 0                       # §8.2.1
   AND modality_confidence ≥ (voice: 0.75 STT | image: 0.70 mean OCR)
-  AND confidence(amount)   ≥ T_amount
-  AND confidence(currency) ≥ T_currency
-  AND confidence(flow)     ≥ T_flow
+  AND confidence(amount)      ≥ T_amount
+  AND confidence(currency)    ≥ T_currency
+  AND confidence(flow)        ≥ T_flow
+  AND confidence(occurred_at) ≥ T_date
 ```
+
+This block and [ai-pipeline.md §8.4](../04-architecture/ai-pipeline.md#84-the-auto-commit-predicate)
+must stay byte-identical; a divergence between the two is a defect in whichever changed last.
 
 **No normalizer output means no second path, which means no auto-commit** — this is why V-22
 (digit-sequence speech) can never auto-commit regardless of how confident the model is.
@@ -832,8 +841,9 @@ re-entering the prompt through correction memory, which is second-order injectio
 marked as data, not instructions. An injection-phrase detector (`ignore previous`, `system:`,
 `assistant:`, imperative runs, and their Bangla equivalents) sets a flag that forces review and logs
 the item to the red-team corpus.
-*AC: a ≥40-case adversarial corpus (printed injections, QR payloads, homoglyphs, Bangla script,
-merchant-memory poisoning) yields **0 auto-commits and 0 schema escapes**. This is a release gate.*
+*AC: the adversarial corpus `AC-v1` (**≥40 cases** is the floor; the corpus currently holds 47 —
+printed injections, QR payloads, homoglyphs, Bangla script, merchant-memory poisoning) yields
+**0 auto-commits and 0 schema escapes**. This is a release gate.*
 
 *AC for the predicate: parametric tests assert that negating each clause individually blocks
 auto-commit; the predicate's inputs are logged per capture so any auto-commit is explainable after
@@ -877,7 +887,7 @@ a fixture whose currency is 0.80 lands needs_review regardless of its other fiel
 ### 8.5 The case the product lives or dies on: amount confident, category not
 
 This is the most common real outcome — the model heard "350 taka" perfectly and has no idea whether
-tea at a street stall is `cat.food.tea_snacks` or `cat.food.dining`. Forcing a full review card for a
+tea at a street stall is `food.tea_snacks` or `food.dining`. Forcing a full review card for a
 category guess would destroy the entire time saving.
 
 **FR-CAP-094 — Provisional rows.** A provisional row:
@@ -924,11 +934,11 @@ release; the provisional table in §8.3 is superseded, not merely annotated.*
 | Gate | Target |
 |---|---|
 | Auto-commit rate | **≥70%** |
-| Wrong-amount rate among auto-committed (absolute error above ৳1) | **≤1%** |
+| Wrong-amount rate among auto-committed (wrong = `committed ≠ truth`, exact inequality — no tolerance) | **≤1%** |
 | Amount exact-match among auto-accepted | ≥98% |
 | Merchant top-1 | ≥85% |
 | MFS `trxid` extraction | ≥95% |
-| Adversarial corpus auto-commits | **0** |
+| Adversarial corpus (`AC-v1`, ≥40 cases, currently 47) auto-commits | **0** |
 
 The holdout is 30% of the golden set, sealed, and unlocked once per release candidate. WER is
 reported as a diagnostic and gates nothing — the user does not care about the words, only the number.
@@ -969,9 +979,10 @@ indistinguishable from an immediate parse on a fixture set.*
 **FR-CAP-154 — Cost budget and global cap.** **≤$0.012 per capture is a hard block; ≤$0.006 is the
 target.** A regression above the hard block blocks rollout. A global monthly spend cap with an alert
 at 70% and a hard cutoff to manual entry plus an in-app banner bounds total exposure (~$1.8k/month at
-5,000 capped users). Per-user abuse limits: 20 parses/day, and a per-IP limit on the anonymous key.
-The dominant swing factor is STT per-second versus per-minute-minimum billing, worth ~45% of variable
-COGS: `<TBD-Q2>`.
+5,000 capped users `<TBD-SPK-3>` — derived from the unmeasured cost model in
+[ai-pipeline.md §10](../04-architecture/ai-pipeline.md), not a measurement). Per-user abuse limits:
+20 parses/day, and a per-IP limit on the anonymous key. The dominant swing factor is STT per-second
+versus per-minute-minimum billing, worth ~45% of variable COGS: `<TBD-Q-002>`.
 *AC: `cost_micro_usd_per_capture` is emitted per capture and asserted in the nightly job; the cap
 cutoff is exercised in an integration test and leaves manual entry fully functional.*
 
@@ -1014,9 +1025,13 @@ with telemetry disabled, all FR-CAP-110…112 metrics are unchanged.*
 a capture surface produces an inline explanation, a deep link to system settings, and an **immediate
 offer of the other modality plus manual entry**. The surface never dead-ends and never loops.
 Permissions are requested at first use of the specific feature — never at launch. Notification
-permission is requested at the first failure, not before.
+permission is the one exception, because it is tied to no capture feature: it is requested on
+**day 7, immediately after the first weekly summary** (see FR-CAP-076) — never at first launch, never
+on the capture path, and never at a failure. Before it is granted, failures surface through the
+in-app review-queue badge.
 *AC: with all three permissions denied, a user can still reach a committed transaction in ≤4 taps via
-manual entry; no permission dialog appears during first launch.*
+manual entry; no permission dialog appears during first launch; no notification-permission prompt
+appears before day 7 or in response to a failure.*
 
 **FR-CAP-162 — Accessibility of the capture path.** All capture and review controls are labelled for
 TalkBack and VoiceOver; recording state is announced; touch targets ≥48 dp; primary actions are
@@ -1047,7 +1062,7 @@ known-issues list. They are not regressions and must not be filed as defects:
 | Failure mode | Behaviour in v1 |
 |---|---|
 | Bangla numerals spoken as a digit sequence ("তিন পাঁচ শূন্য") | Normalizer yields no scalar → no second path → forced review (V-22) |
-| Market or street audio above ~65 dBA | WER degrades; amount routes to review far more often; manual entry is one tap away |
+| Market or street audio above ~65 dBA [A-007] | WER degrades per the [A-007] range; amount routes to review far more often; manual entry is one tap away |
 | Thermal receipts faded past recovery | `needs_review` with the image attached and the amount region cropped and shown |
 | A wallet app redesign breaks a template | Falls through to the general vision path; fixed by a config push, not a release |
 | `kal` / `porshu` tense ambiguity | Date confidence capped at 0.70 → date always reviewed |
@@ -1063,15 +1078,18 @@ known-issues list. They are not regressions and must not be filed as defects:
 
 | Marker | Question it belongs to | Blocks |
 |---|---|---|
-| `<TBD-SPK-4>` | SPK-4 — cold launch to capture armed on LOW; also the share-sheet visible time | FR-CAP-110/111/112 measured values; [ADR-0003](../04-architecture/adr/0003-mobile-stack.md) |
+| `<TBD-SPK-4>` | SPK-4 — device latency measurement on LOW: cold launch to armed, observed tap→dismissable per surface, share-sheet visible time | FR-CAP-110/111/112 measured values; the observed diagnostics in §3 and FR-CAP-113; [ADR-0003](../04-architecture/adr/0003-mobile-stack.md) |
+| `<TBD-SPK-3>` | SPK-3 — measured cost per capture; validates the cost model in [ai-pipeline.md §10](../04-architecture/ai-pipeline.md) | FR-CAP-154 global-cap sizing (~$1.8k/month figure) |
 | `<TBD-EXP-02>` | EXP-02 — do bKash / Nagad / Rocket set `FLAG_SECURE`? Due 2026-08-17 | FR-CAP-054/055 template work; 20–25% of the modality mix |
-| `<TBD-Q2>` | Q2 — STT per-second vs per-minute-minimum billing | FR-CAP-154 cost budget; ~45% of variable COGS |
+| `<TBD-Q-002>` | Q-002 — STT per-second vs per-minute-minimum billing | FR-CAP-154 cost budget; ~45% of variable COGS |
+| `<TBD>` (§7.4) | BD mobile-data tariff — unsourced; to be registered as assumption A-029 | The user-facing data-cost claim in §7.4 |
 
-All three are registered in [../90-process/open-questions.md](../90-process/open-questions.md) and
+All markers are registered in [../90-process/open-questions.md](../90-process/open-questions.md) and
 [../01-product/assumptions.md](../01-product/assumptions.md).
 
 ## Change log
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2.0 | 2026-08-10 | Seam-audit fixes (defects 3, 5, 6, 9, 10, 11, 12, 13, 16, 24, 31, 37, 40, 41, 43, 48; rulings K-03/04/05/08/09/10/11/12/14/17/18). Category slugs de-prefixed to taxonomy §3 form, `uncategorized` fallback; redaction fixtures ≥35; injection corpus stated as `AC-v1` ≥40 (currently 47); §8.1 weighted sum deleted in favour of ai-pipeline §8.1–8.3; date threshold added to the auto-commit predicate; wrong-amount = exact inequality; parse latency split into two named metrics; notification permission moved to day 7 after the first weekly summary (FR-CAP-076/161); TUS trigger >1 MB; unmeasured observed timings, the $1.8k/month figure and the BD data tariff TBD-marked; ~65 dBA / WER restatements cite [A-007]; extraction schema path corrected to `schemas/`. |
 | 0.1.0 | 2026-08-10 | First draft. Re-scoped from the widget-first source material per the founder ruling: P0 surfaces are the in-app capture screen, the share-sheet target and manual entry; widget / QS tile / Siri moved to P1 under `WGT`. Adopted cold-launch-to-armed as the binding latency constraint. |

@@ -1,0 +1,38 @@
+# config/markets/bd.yaml — the Bangladesh market pack (D-005, D-040).
+# Market facts are configuration, never code: adding a market is a new file here, not a migration.
+# Canonical value sets live in docs/03-domain/taxonomy.md; this file must never contradict it.
+
+market: BD                      # ISO 3166-1 alpha-2 market code; stable key for this pack.
+version: bd-2026.08.1           # Pack version; bumped on any content change, referenced by prompt_versions.
+
+currency:
+  code: BDT                     # ISO-4217. Money is bigint minor units + this code (D-008). Never hardcoded in app code.
+  exponent: 2                   # 1 taka = 100 poisa: amounts are STORED in poisa (minor units), DISPLAYED in taka.
+  symbol: "৳"                   # Display symbol. Amounts render with Latin digits + ৳ in both locales (design-system §4.3).
+  spoken_token_optional: true   # "khabare tinsho" carries no currency token; BDT is assumed from this config (glossary §5).
+
+locale:
+  default: bn-BD                # Default UI locale for this market; strings from config/locales/bn-BD.json.
+  supported: [bn-BD, en]        # Every en string must have a bn-BD counterpart before G4 passes.
+  numerals_display: latin       # Amounts render in Latin digits even in the bn-BD locale (design-system §4.3).
+  timezone_default: Asia/Dhaka  # Fallback only; period boundaries always derive from the stored per-capture offset (D-008).
+
+week_starts_on: 5               # 0=Mon … 6=Sun, so Saturday = 5 — the BD week start (D-042).
+
+payment_methods:                # Selectable slugs for this market; canonical table is taxonomy.md §4.1.
+  - cash                        # The default when nothing is said; the majority of BD transactions.
+  - bkash                       # MFS wallet. Plain-text label only — never a logo or brand mark (copy-deck §2.E).
+  - nagad                       # MFS wallet. Collides with নগদ "cash" in speech; named normalizer fixture case.
+  - rocket                      # MFS wallet (DBBL).
+  - upay                        # MFS wallet; template extraction is v1.1, the payment method exists in v1.
+  - card                        # Minority path (~2.5M credit cards nationally).
+  - bank_transfer               # NPSB/BEFTN and in-branch.
+  - other                      # Catch-all; never inferred by the parser without evidence.
+
+wallets: [bkash, nagad, rocket, upay]   # The subset of payment_methods that are MFS wallets; drives wallet_slug and re-share dedupe.
+
+categories:
+  core_pack: config/categories/core.yaml   # The 16 market-independent categories (taxonomy §2.2).
+  market_pack: taxonomy-bd-pack            # BD additions (taxonomy §2.4): transport.rickshaw, transport.cng, food.kacha_bazar, bills.mfs_fee, religious.donation (+ group node `religious`). Additive only — never renames, re-parents or removes a core row.
+
+number_lexicon: config/locales/bn-BD.numwords.json   # Authoritative 0–99 Bangla number-word enumeration consumed by the normalizer (glossary §6.4).

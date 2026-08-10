@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 3-architecture
 ---
@@ -164,45 +164,73 @@ transaction row with an unknown amount.
 
 ### 4.1 `capture_state` — where the evidence is in the pipeline
 
+The capture state machine is **owned by [capture-spec.md](../02-requirements/capture-spec.md) §6**
+(FR-CAP-070); this section restates it for the schema. Ten states, one axis — there is no separate
+`upload_state`.
+
 ```sql
 CREATE TYPE capture_state AS ENUM
-  ('local','uploaded','queued','parsing','parsed','failed','discarded');
+  ('captured','queued','uploading','processing','parsed','needs_review',
+   'confirmed','stalled','failed','discarded');
 ```
 
 | Value | Meaning | Terminal | Media present |
 |---|---|---|---|
-| `local` | Committed to encrypted local SQLite. Not yet acknowledged by the server. The only state a capture is guaranteed to reach — it is reached with the network off, the app force-stopped and the user signed out. | no | device only |
-| `uploaded` | Media object exists in Storage and its sha256 matches. Row acknowledged by `capture-intake`. | no | device + Storage |
-| `queued` | Enqueued on `pgmq`. May carry `defer_until` (quota, cost cap, Wi-Fi-only) or `blocked_reason`. | no | Storage |
-| `parsing` | A worker holds the pgmq visibility lease. | no | Storage |
-| `parsed` | The pipeline completed. Includes `parse_status ∈ {ok, partial, unparseable, refused}` — "parsed" means the pipeline finished, not that a transaction exists. | **yes** | Storage until TTL |
-| `failed` | Parked after 8 server-acknowledged failures, or an orphan blob, or a permanent 4xx. Surfaced in the review queue as a prefilled manual-entry draft. **Retryable — nothing is deleted.** | no | Storage |
-| `discarded` | The user explicitly discarded it. The only path to this state is a user action. | **yes** | scheduled for purge |
+| `captured` | Media fsynced and row committed to encrypted local SQLite. Entry state for every capture on every surface, and the only state a capture is guaranteed to reach — it is reached with the network off, the app force-stopped and the user signed out. | no | device only |
+| `queued` | Eligible for the next pipeline step; waiting on connectivity, the Wi-Fi-only preference, a quota window, a `defer_until` (may carry `blocked_reason`), or a requeued parse job. | no | device; also Storage after a completed upload |
+| `uploading` | Bytes in flight; a resumable (TUS) session is open with a stored `upload_offset`. | no | device (partial in Storage) |
+| `processing` | The server holds the media; the parse job is enqueued on `pgmq` or a worker holds the visibility lease. | no | device + Storage |
+| `parsed` | Extraction JSON persisted, `parse_status ∈ {ok, partial, unparseable, refused}` — "parsed" means the pipeline finished, not that a transaction exists. The routing decision of capture-spec §8 has not yet been applied. Transient, milliseconds. | no | Storage until TTL |
+| `needs_review` | Routed to the review queue. A transaction row exists (draft or committed) and the user is the next actor. | no | Storage until TTL |
+| `confirmed` | User accepted, user entered manually, or the auto-commit predicate passed. The happy terminal state. | yes* | Storage until TTL |
+| `stalled` | **Parked after 8 server-acknowledged failures**, or upload cannot proceed. User-visible, retryable, and surfaced in the review queue as a prefilled manual-entry draft. **Nothing is deleted.** | no | device (partial in Storage if an upload had begun) |
+| `failed` | **Permanent**: 400/422 after retry, `parse_status: refused`, or `orphan_blob_missing`. Offered as a prefilled manual entry. Nothing is deleted. | no | device and/or Storage |
+| `discarded` | Reached **only** by explicit user discard with confirmation. The only state from which data is deleted. | **yes** | scheduled for purge |
+
+\* `confirmed` is re-openable: a user edit or a re-parse request moves the row back to
+`needs_review` (T17).
 
 ```mermaid
 stateDiagram-v2
-    [*] --> local: durable local write, 150 ms p95
-    local --> uploaded: media upload acked
-    local --> queued: kind='manual' (no media)
-    local --> local: consent off / offline / stalled upload
-    uploaded --> queued: enqueue in same commit
-    queued --> parsing: worker leases
-    queued --> queued: defer_until (quota / cost cap)
-    parsing --> parsed: parse_status ok|partial|unparseable|refused
-    parsing --> failed: 8 server-acked failures | permanent 4xx
-    parsing --> queued: retryable failure, backoff
-    failed --> queued: user retry | new attempt
-    local --> discarded: user discard
-    queued --> discarded: user discard
-    failed --> discarded: user discard
-    parsed --> [*]
+    [*] --> captured: T1 media fsync + row insert commits
+    captured --> queued: T2 enqueue in same local txn (cloud_ai consent granted) | T19 drain sweep
+    captured --> needs_review: T3 commit with cloud_ai consent off (manual draft, media local-only)
+    queued --> uploading: T4 connectivity + Wi-Fi pref satisfied, no defer_until
+    uploading --> queued: T5 transport failure / timeout / 5xx / 429 (never accrues)
+    uploading --> processing: T6 upload finalised, capture-intake acks
+    processing --> queued: T7 worker visibility timeout, job requeued
+    processing --> parsed: T8 extraction_result persisted
+    parsed --> confirmed: T9 auto-commit predicate true
+    parsed --> needs_review: T10 predicate false
+    processing --> failed: T11 refused | unparseable after 1 escalation + 1 retry, or 400/422
+    parsed --> failed: T11 same
+    queued --> stalled: T12 8 server-acknowledged failures
+    uploading --> stalled: T12 8 server-acknowledged failures
+    stalled --> queued: T13 user retry, or connectivity change >= 6 h after last attempt
+    queued --> queued: T14 defer_until (quota / cost cap) | T19 drain sweep
+    needs_review --> confirmed: T15 user accepts or edits and saves
+    failed --> confirmed: T16 user completes prefilled manual entry
+    stalled --> confirmed: T16 user completes prefilled manual entry
+    confirmed --> needs_review: T17 user reopens or requests re-parse
+    captured --> discarded: T18 explicit user discard
+    confirmed --> [*]
     discarded --> [*]
+    note right of discarded
+        T18 — reachable from any state,
+        only by explicit, confirmed user discard.
+    end note
 ```
 
-`upload_state` is an orthogonal axis, not part of `capture_state`:
-`pending → uploading → uploaded`, or `→ stalled` after 8 server-acknowledged upload failures.
-Transport failures and time spent offline never accrue toward that count. A stalled upload leaves
-`capture_state = 'local'`; it does not fail the capture.
+Transition numbers (T1–T19), triggers and guards are normative in capture-spec §6.2; the diagram
+above is a redraw, not a second definition.
+
+**Upload progress is part of this one machine, not an orthogonal axis.** The former `upload_state`
+column is deleted: its information lives in the states themselves (`queued → uploading →
+processing`), in `upload_offset` (the TUS resume position) and in `upload_attempts` (the count of
+**server-acknowledged** failures). Transport failures and time spent offline never accrue toward
+that count; 8 server-acknowledged failures park the row at `stalled`, which deletes nothing and is
+always retryable — while `failed` is reserved for the permanent outcomes (400/422 after retry,
+`refused`, `orphan_blob_missing`).
 
 ### 4.2 `txn_state` — where the ledger row is in the trust pipeline
 
@@ -301,7 +329,7 @@ raises on any change to the **evidence columns**:
 transcript does not exist until STT returns); overwriting a non-NULL one is not.
 
 The **pipeline columns** are mutable by design, because that is what a queue row is:
-`state`, `upload_state`, `upload_offset`, `attempt_count`, `defer_until`, `blocked_reason`,
+`state`, `upload_offset`, `upload_attempts`, `attempt_count`, `defer_until`, `blocked_reason`,
 `last_error`, `parsed_at`, `updated_at`, `rev`, `field_rev`, `deleted_at`.
 
 `local_transcript` (the on-device Latin-digit preview) is mutable until `transcript` is set, then
@@ -545,7 +573,7 @@ Retention is a property of the media blob, never of the ledger row or the derive
 | Floor | never expires sooner than **7 days after confirmation**, regardless of the setting |
 | Audio default | **7 days**; user-settable 7 / 30 / Off (`Off` = delete on successful parse) |
 | Image default | **180 days**; user-settable 30 / 180 / Off |
-| Unparsed capture (`state ∈ {local, uploaded, queued, parsing, failed}`) | **never auto-deleted**; in-app warning at 14 days; user-confirmed discard offered at 90 days |
+| Unparsed capture (`state ∈ {captured, queued, uploading, processing, stalled, failed}`) | **never auto-deleted**; in-app warning at 14 days; user-confirmed discard offered at 90 days |
 | Derived data (`transcript`, cropped amount region, `extraction_result.payload`, `prov_*`) | lives for the life of the entry — a review card is never evidence-less |
 | After expiry | the review card falls back to transcript + extracted fields with an explicit "original expired" label |
 
@@ -608,7 +636,7 @@ test, `JOB` = scheduled job with an alert, `CI` = build-blocking check.
 
 | ID | Invariant | Enforced by |
 |---|---|---|
-| DM-INV-035 | A capture reaches `local` with the network unavailable, the app force-stopped and no valid session. Capture never blocks on auth, sync, quota or config fetch. | APP + E2E (20/20 in airplane mode with the backend DNS-blackholed) |
+| DM-INV-035 | A capture reaches `captured` with the network unavailable, the app force-stopped and no valid session. Capture never blocks on auth, sync, quota or config fetch. | APP + E2E (20/20 in airplane mode with the backend DNS-blackholed) |
 | DM-INV-036 | Write order is: media to `tmp/{capture_id}.part` → `fsync(file)` → `fsync(dir)` → atomic `rename()` → `INSERT` capture row in a transaction → commit → **then** any success signal to the user. Nothing lives only in memory. | APP + E2E (process kill at each step) |
 | DM-INV-037 | `capture.id` is a UUIDv7 minted on-device before any network call, and is the `Idempotency-Key` for its upload. | APP + unit test |
 | DM-INV-038 | An evidence column of `capture` (§5.1) never changes once non-NULL. | DB `BEFORE UPDATE` trigger |
@@ -640,7 +668,7 @@ test, `JOB` = scheduled job with an alert, `CI` = build-blocking check.
 | DM-INV-061 | `transaction.needs_review` is a generated column over `state`; it is never written independently. | DB `GENERATED ALWAYS ... STORED` |
 | DM-INV-062 | `state='void'` and `deleted_at IS NOT NULL` are set together, always, in one statement. | DB `CHECK ((state='void') = (deleted_at IS NOT NULL))` |
 | DM-INV-063 | A re-parse of a `confirmed` row changes no user-sourced field and does not change `state`. | APP + unit test |
-| DM-INV-064 | `failed` is not terminal and deletes nothing. Only explicit user discard reaches a terminal delete. | APP |
+| DM-INV-064 | Neither `failed` nor `stalled` is terminal, and neither deletes anything. Only explicit user discard reaches a terminal delete. | APP |
 | DM-INV-065 | Transport failures and offline time never accrue toward the 8-failure abandonment count; only server-acknowledged failures do. | APP + unit test |
 | DM-INV-066 | A `transfer` has either two legs sharing one `transfer_group_id`, or one leg and an explicit `transfer_group_id IS NULL` (a one-sided transfer out of tracked accounts). | APP + JOB assertion |
 

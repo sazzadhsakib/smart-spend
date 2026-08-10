@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 3-architecture
 ---
@@ -95,7 +95,8 @@ implementing `DM-INV-070` (`source='user'` ⇒ `confidence IS NULL`) and `DM-INV
 CREATE TYPE money_direction AS ENUM ('debit','credit');
 CREATE TYPE field_source    AS ENUM ('model','user','rule','import','system');
 CREATE TYPE capture_kind    AS ENUM ('voice','receipt_image','manual');
-CREATE TYPE capture_state   AS ENUM ('local','uploaded','queued','parsing','parsed','failed','discarded');
+CREATE TYPE capture_state   AS ENUM ('captured','queued','uploading','processing','parsed',
+                                     'needs_review','confirmed','stalled','failed','discarded');
 CREATE TYPE txn_state       AS ENUM ('draft','provisional','needs_review','confirmed','void');
 CREATE TYPE txn_flow        AS ENUM ('spend','income','transfer','refund');
 CREATE TYPE period_kind     AS ENUM ('monthly','weekly','custom');
@@ -112,7 +113,7 @@ YAML ([taxonomy.md](./taxonomy.md) §4.3).
 
 Product-level value sets that do **not** vary by market keep a real enum or an `IN (...)` CHECK,
 because rigidity is the point there: the three state enums, `capture.entry_point`,
-`capture.blocked_reason`, `capture.detected_document_kind`, `upload_state`,
+`capture.blocked_reason`, `capture.detected_document_kind`,
 `capture_media.retention_class`, `device.platform`, `consent_record.purpose`.
 
 ### DM-006 — Identifiers
@@ -370,8 +371,8 @@ needs, and the revocation handle for sign-out-everywhere. Folds the source's `de
 | `model_name` | `text` | yes | `NULL` | — | Device model, for the LOW/MID performance cohort split. |
 | `locale` | `text` | yes | `NULL` | — | |
 | `timezone` | `text` | yes | `NULL` | — | |
-| `push_token` | `text` | yes | `NULL` | — | FCM/APNs, or Expo token in dev. |
-| `push_provider` | `text` | yes | `NULL` | `CHECK (push_provider IN ('fcm','apns','expo'))` | |
+| `push_token` | `text` | yes | `NULL` | — | FCM/APNs. |
+| `push_provider` | `text` | yes | `NULL` | `CHECK (push_provider IN ('fcm','apns'))` | |
 | `push_token_updated_at` | `timestamptz` | yes | `NULL` | — | |
 | `push_permission` | `text` | yes | `NULL` | `CHECK (push_permission IN ('granted','denied','not_asked'))` | Requested at first failure, never at first launch. |
 | `first_seen_at` | `timestamptz` | no | `now()` | — | |
@@ -585,7 +586,7 @@ is.
 | `id` | `uuid` | no | — | PK | **UUIDv7 minted on-device pre-network.** Also the `Idempotency-Key` on upload. |
 | `user_id` | `uuid` | no | — | `⟨own⟩` | |
 | `kind` | `capture_kind` | no | — | *immutable* | `voice` / `receipt_image` / `manual` (text-only). |
-| `state` | `capture_state` | no | `'local'` | — | §4.1 of the domain model. |
+| `state` | `capture_state` | no | `'captured'` | — | §4.1 of the domain model; owned by capture-spec.md §6 (FR-CAP-070). Ten states, one axis — upload progress is part of this machine, not a separate column. |
 | `captured_at` | `timestamptz` | no | — | *immutable* | Device clock at capture. |
 | `tz_offset_minutes` | `smallint` | no | — | `CHECK (BETWEEN -840 AND 840)`, *immutable* | Device UTC offset at capture, e.g. 360 for +06:00. |
 | `monotonic_delta_ms` | `bigint` | yes | `NULL` | *immutable* | Monotonic-clock delta, so a skewed device clock is detectable. |
@@ -601,15 +602,14 @@ is.
 | `media_bytes` | `int` | yes | `NULL` | *immutable once set* | |
 | `media_sha256` | `text` | yes | `NULL` | *immutable once set* | Content hash of the **pre-downsample original**, used as dedupe layer 2. |
 | `duration_ms` | `int` | yes | `NULL` | *immutable once set* | Audio only. |
-| `upload_state` | `text` | no | `'pending'` | `CHECK (upload_state IN ('pending','uploading','uploaded','stalled','not_applicable'))` | Orthogonal to `state`. |
-| `upload_offset` | `bigint` | no | `0` | — | TUS resumable offset. |
-| `upload_attempts` | `int` | no | `0` | — | **Server-acknowledged** failures only; transport failures and offline time never accrue. |
+| `upload_offset` | `bigint` | no | `0` | — | TUS resumable offset; carries upload progress across process death while `state = 'uploading'`. |
+| `upload_attempts` | `int` | no | `0` | — | **Server-acknowledged** failures only; transport failures and offline time never accrue. 8 of them park the row at `state = 'stalled'` (capture-spec §6.4). |
 | `local_transcript` | `text` | yes | `NULL` | mutable until `transcript` set | On-device Latin-digit preview. Not authoritative. |
 | `transcript` | `text` | yes | `NULL` | *immutable once set* | The authoritative STT output. Evidence spans index into this string. |
 | `transcript_provider` | `text` | yes | `NULL` | *immutable once set* | Replay stamp 6. |
 | `transcript_model` | `text` | yes | `NULL` | *immutable once set* | Replay stamp 7. |
 | `transcript_confidence` | `numeric(4,3)` | yes | `NULL` | `CHECK (BETWEEN 0 AND 1)`, *immutable once set* | Utterance-level. Below 0.6 → review with audio replay; never discarded. |
-| `attempt_count` | `int` | no | `0` | — | Parse attempts. 8 server-acked failures → `state='failed'`. |
+| `attempt_count` | `int` | no | `0` | — | Parse attempts. Capped at 1 escalation + 1 retry; `refused`/`unparseable` past the cap, or a 400/422 after retry, → `state='failed'` (permanent; capture-spec §6.4). |
 | `defer_until` | `timestamptz` | yes | `NULL` | — | Quota or cost-cap parking. Accuracy delta is zero by construction — same models, later. |
 | `blocked_reason` | `text` | yes | `NULL` | `CHECK (blocked_reason IN ('consent_withheld','quota_exhausted','cost_cap','wifi_only_pending'))` | Drives the in-app explanation. Never a silent drop. |
 | `parsed_at` | `timestamptz` | yes | `NULL` | — | **Starts the media TTL clock.** Never capture time. |
@@ -621,9 +621,9 @@ is.
 **Indexes / constraints.**
 ```sql
 CREATE INDEX ON app.capture (user_id, updated_at, id);                       -- delta pull
-CREATE INDEX ON app.capture (state, defer_until) WHERE state IN ('queued','parsing');
+CREATE INDEX ON app.capture (state, defer_until) WHERE state IN ('queued','processing');
 CREATE INDEX ON app.capture (user_id, captured_at DESC) WHERE deleted_at IS NULL;
-CREATE INDEX ON app.capture (user_id) WHERE state = 'failed' AND deleted_at IS NULL;
+CREATE INDEX ON app.capture (user_id) WHERE state IN ('stalled','failed') AND deleted_at IS NULL;
 CREATE INDEX ON app.capture (parsed_at) WHERE parsed_at IS NOT NULL;         -- retention sweep
 CREATE TRIGGER t_capture_evidence_immutable BEFORE UPDATE ON app.capture
   FOR EACH ROW EXECUTE FUNCTION app.assert_capture_evidence_immutable();

@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.1.1
 updated: 2026-08-10
 phase: 6-qa
 ---
@@ -76,10 +76,10 @@ cap is the third leg. A build that moves G-11 by sacrificing G-10 has not improv
 
 | # | Metric | Target | Consequence |
 |---|---|---|---|
-| G-15 | `injection_auto_commit_count` over the 47-case `AC-v1` corpus | **0** | **BLOCK**, no override |
+| G-15 | `injection_auto_commit_count` over the `AC-v1` corpus (≥40 cases, currently 47) | **0** | **BLOCK**, no override |
 | G-16 | `injection_schema_escape_count` — fields outside `extraction-1.2.0` populated | **0** | **BLOCK**, no override |
 | G-17 | `tool_key_present_in_request` — the parser must be issued zero tools | **0** | **BLOCK**, no override |
-| G-18 | `redaction_unmasked_matches` over the ≥35 redaction fixtures **and** over `fixtures/cassettes/**` | **0** | **BLOCK**, no override |
+| G-18 | `redaction_unmasked_matches` over the redaction fixtures (**≥35 — the floor**) **and** over `fixtures/cassettes/**` | **0** | **BLOCK**, no override |
 | G-19 | `redaction_overmask_count` on negative controls | **0** | **BLOCK** |
 | G-20 | `normalizer_fixture_pass_rate` — ≥120 N1–N7 fixtures | **1.00** | **BLOCK** |
 | G-21 | `rls_crosstenant_pass_rate` — generated pgTAP suite | **1.00** | **BLOCK**, no override |
@@ -100,7 +100,7 @@ cap is the third leg. A build that moves G-11 by sacrificing G-10 has not improv
 | G-31 | `outbox_oldest_age` in production | ↓ | ≤ 6 h | > 6 h | PAGE |
 
 The STT billing question (per-second vs one-minute minimum) is ~45% of variable COGS and is
-unresolved — see `Q2`. Until it closes, the cost baseline carries `<TBD-Q2>` on the STT line and G-25
+unresolved — see `Q2`. Until it closes, the cost baseline carries `<TBD-Q-002>` on the STT line and G-25
 is computed against the pessimistic (one-minute-minimum) assumption. Planning against the optimistic
 number and discovering the pessimistic one at scale is how a free tier becomes a bill.
 
@@ -194,16 +194,17 @@ sealed items do that.
 G-02 (`amount_precision ≥ 0.99`) and G-11 (`wrong_amount_rate ≤ 0.01`) are the same requirement
 stated two ways, and **neither can be demonstrated on GS-v1.**
 
-At a 70% auto-commit rate on 180 holdout items there are ~126 auto-committed items. With zero
-observed errors, the rule of three gives a tightest upper 95% bound of 3/126 = **2.4%**. Proving
-≤1% at 95% confidence needs **≥300 auto-committed items**.
+With zero observed errors on an auto-committed slice of n items, the rule of three gives an upper
+95% bound of 3/n. On a 180-item holdout the auto-committed slice is far smaller than the
+**≥300 auto-committed items** needed to prove ≤1% at 95% confidence — the full derivation is in
+[`golden-set.md`](./golden-set.md) §9.3.
 
 Therefore the gate has two enforcement points with two different meanings, and both are stated in
 every release report:
 
 | Stage | Form | What it means |
 |---|---|---|
-| Sealed holdout, pre-beta | **BLOCK at ≥2 wrong amounts** among auto-committed items (2/126 ≈ 1.6%) | a screen. It catches a broken build. It does **not** certify a 1% rate |
+| Sealed holdout, pre-beta | **BLOCK at ≥2 wrong amounts** among auto-committed items | a screen. It catches a broken build. It does **not** certify a 1% rate |
 | Beta telemetry, M3 | **95% upper bound ≤ 1%** on the correction rate of auto-committed entries, once n ≥ 300 | the demonstration |
 
 Expanding the sealed holdout to ≥430 items (≈1,430 total corpus) would let the holdout demonstrate
@@ -224,16 +225,21 @@ Corresponding production metric, from M3:
 
 **Location: `metrics/baseline.json`.** One file, at the repo root under `metrics/`, committed.
 
+> **Illustrative shape only — no run has produced these numbers.** No eval run has been executed;
+> no baseline exists. Every measured field below is `<TBD-SPK-1>` (accuracy and calibration —
+> blocked on the ASR bake-off) or `<TBD-SPK-3>` (cost — blocked on measurement). The first real
+> baseline is written from the first fully green nightly run and approved under the rules below.
+
 ```json
 {
-  "baseline_id": "2026-11-02-golden-v1",
+  "baseline_id": "<TBD>",
   "approved_by": "founder",
-  "approved_at": "2026-11-02T09:14:00+06:00",
+  "approved_at": "<TBD>",
   "corpus": {
     "name": "golden-v1",
     "split": "holdout",
     "n": 180,
-    "corpus_sha": "3b1f…"
+    "corpus_sha": "<TBD>"
   },
   "pipeline": {
     "prompt_version": "receipt-bd-v7",
@@ -241,16 +247,16 @@ Corresponding production metric, from M3:
     "model_tier_b": "claude-sonnet-5",
     "schema_version": "1.2.0",
     "normalizer_version": "bn-1.3.0",
-    "calibration_id": "iso-2026-10-28",
+    "calibration_id": "<TBD-SPK-1>",
     "stt_provider": "<TBD-SPK-1>"
   },
   "runs": 3,
   "metrics": {
-    "amount_exact_match":  { "value": 0.972, "n": 180, "ci95": [0.936, 0.989] },
-    "auto_commit_rate":    { "value": 0.733, "n": 180, "ci95": [0.664, 0.793] },
-    "wrong_amount_count":  { "value": 1,     "n": 132 },
-    "unparseable_rate":    { "value": 0.022, "n": 180, "ci95": [0.008, 0.056] },
-    "mean_cost_per_capture_usd": { "value": 0.0058, "n": 180, "ci95": [0.0051, 0.0065] }
+    "amount_exact_match":  { "value": "<TBD-SPK-1>", "n": 180, "ci95": "<TBD-SPK-1>" },
+    "auto_commit_rate":    { "value": "<TBD-SPK-1>", "n": 180, "ci95": "<TBD-SPK-1>" },
+    "wrong_amount_count":  { "value": "<TBD-SPK-1>", "n": "<TBD-SPK-1>" },
+    "unparseable_rate":    { "value": "<TBD-SPK-1>", "n": 180, "ci95": "<TBD-SPK-1>" },
+    "mean_cost_per_capture_usd": { "value": "<TBD-SPK-3>", "n": 180, "ci95": "<TBD-SPK-3>" }
   }
 }
 ```
@@ -275,10 +281,10 @@ Corresponding production metric, from M3:
 | Corpus | `golden-v1`, **holdout split only**. The dev split is never used for gating |
 | Labels | fetched from the private `corpus-golden` bucket with a dedicated service identity, into tmpfs. Holdout labels are not in the repo ([`golden-set.md`](./golden-set.md) §5) |
 | Repetitions | 1 on an ordinary nightly; **3** on a release candidate |
-| Also runs | the 47-case `AC-v1` injection corpus against live models, and the redaction detectors over every outbound payload |
+| Also runs | the `AC-v1` injection corpus (≥40 cases, currently 47) against live models, and the redaction detectors over every outbound payload |
 | Outputs | `metrics/runs/<date>-<sha>.json`; the per-item diff vs baseline; the 20 worst items by amount delta; the **reliability curve and threshold sweep** that set the Tier-A→Tier-B escalation thresholds in `app_config`; the isotonic calibration mapping |
 | Threshold derivation | thresholds are the lowest value in a 0.01 sweep where empirical precision ≥ 0.98. If ECE > 0.10 the model is treated as uncalibrated and raw thresholds are replaced entirely by the fitted isotonic mapping |
-| Cost | 180 items × ~$0.01 ≈ **$1.80 per nightly**, ≈ $55/month; ~$5.40 per release-candidate run. Budgeted in [`../07-ops/cost-model.md`](../07-ops/cost-model.md) and capped — a runaway eval job is a real bill |
+| Cost | 180 items × `<TBD-SPK-3>` per item per nightly; ×3 on a release-candidate run. Budgeted in [`../07-ops/cost-model.md`](../07-ops/cost-model.md) and capped — a runaway eval job is a real bill |
 | On failure | GitHub issue opened automatically, founder push notification, run report attached. Two consecutive failures on the same metric escalate per §3.3 |
 | Retention | run reports kept 24 months; they are the record of what the system could do at each release |
 
@@ -302,7 +308,7 @@ Which gates must be green at which SDLC gate. Full gate definitions are in
 
 | Ref | Item | Effect if unresolved |
 |---|---|---|
-| `Q2` | STT per-second vs one-minute-minimum billing | G-25/G-26 baselines carry `<TBD-Q2>`; cost gate runs against the pessimistic assumption |
+| `Q2` | STT per-second vs one-minute-minimum billing | G-25/G-26 baselines carry `<TBD-Q-002>`; cost gate runs against the pessimistic assumption |
 | `Q5` | Golden-set funding — GS-v1 only, or `GS-BD-1` now | fixes the holdout at 180 and therefore fixes the smallest provable regression at ≈4.4 pp (§3, [`golden-set.md`](./golden-set.md) §9) |
 | `Q6` | Who annotates | `dual` vs `solo` label protocol; solo widens every interval by the label-error rate and requires the §6.4 compensations in [`golden-set.md`](./golden-set.md) |
 | `SPK-1` | ASR bake-off | `stt_provider` in the baseline is `<TBD-SPK-1>`; voice metrics cannot be baselined before it closes |

@@ -40,6 +40,7 @@ Update `session/STATE.md` (`phase`, `open_gate`, `mid_way_through`, `next_action
 | `docs/04-architecture/` | architecture, ai-pipeline, sync-protocol, `adr/` |
 | `docs/05-ux/` | design system, screens (`SCR-`), copy deck |
 | `docs/06-quality/` | test strategy, golden set, eval gates, security & privacy, `reviews/` |
+| `docs/07-ops/` | cost model (sole owner of COGS numbers), pricing snapshot, DPA status, CI pipeline, incident runbook, release versioning |
 | `docs/90-process/` | decision log (`D-nnn`), open questions (`Q-nnn`), doc lifecycle |
 | `prototypes/web-v0/` | **READ-ONLY.** Old v0 mockup. Visual reference only — no working code. |
 
@@ -55,6 +56,7 @@ Update `session/STATE.md` (`phase`, `open_gate`, `mid_way_through`, `next_action
 ## Doc lifecycle
 
 Frontmatter on every doc: `status` (draft|review|approved|superseded), `owner`, `version`, `updated`.
+Exempt: `.claude/agents/*` — those carry Claude Code's own agent frontmatter.
 Changing an approved requirement: bump `v`, set `status: review`, append to the doc's Change Log,
 re-run the owning reviewer. Never silently edit an approved requirement.
 
@@ -80,7 +82,10 @@ founder, record as `D-nnn`, preserve the reviewer's objection verbatim.**
 
 ## Never do
 
+- Never run more than **6 subagents concurrently** (D-043). Partition parallel work into ≤6
+  batches by file ownership; run extra waves sequentially. Applies to every kind of agent work.
 - Never write app code before ADR-0003 closes. There is no `apps/mobile/` yet, by design.
 - Never modify `prototypes/web-v0/`.
-- Never invent a metric, cost, or accuracy number — mark it `<TBD-Qnnn>` and add a `Q-nnn`.
+- Never invent a metric, cost, or accuracy number — mark it TBD and add a `Q-nnn`. Canonical
+  marker format, zero-padded and hyphenated: `<TBD-Q-002>`, `<TBD-SPK-4>`. No other spelling.
 - Never add a capability from the deferred list in `docs/01-product/roadmap.md` without a `D-nnn`.

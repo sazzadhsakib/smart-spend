@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 6-qa
 ---
@@ -37,7 +37,7 @@ TC-NFR-PERF-002-tap-to-durable-write-p95-low
 TC-NFR-PRIV-004-ttl-suspended-while-needs-review
 ```
 
-Rules enforced by `scripts/trace.mjs` (`pnpm trace:check`):
+Rules enforced by `scripts/trace.mjs` (`npm run trace:check`):
 
 | Rule | Failure mode |
 |---|---|
@@ -284,12 +284,12 @@ fault schedule.**
 | `TC-FR-SYN-009-worker-killed-after-provider-call` | worker dies between the provider response and persist | replay produces one `extraction_result` per `attempt_no` (`UNIQUE (capture_id, attempt_no)`), one transaction |
 | `TC-FR-SYN-010-pgmq-visibility-timeout-redelivery` | visibility timeout expires while the worker is still alive → double delivery | handler is idempotent on `(capture_id, attempt_no)`; second delivery is a no-op |
 | `TC-FR-CAP-012-kill-between-fsync-and-insert` | process killed after media `rename()` but before the SQLite insert | startup sweep deletes the orphan blob after 10 min; no phantom row |
-| `TC-FR-CAP-013-kill-between-insert-and-upload` | process killed after the row commits, before upload | row stays `local`; drain resumes; **exactly one** Storage object |
+| `TC-FR-CAP-013-kill-between-insert-and-upload` | process killed after the row commits, before upload | row stays `captured`; drain resumes; **exactly one** Storage object |
 | `TC-FR-CAP-014-orphan-row-missing-blob` | capture row whose `storage_path` has no file | marked `failed` with `last_error='orphan_blob_missing'`, surfaced in review, never silently dropped |
 | `TC-FR-SYN-011-transport-failure-does-not-accrue` | DNS failure, timeout, connection reset ×50 | `attempt_count` unchanged; retries unlimited |
 | `TC-FR-SYN-012-eight-server-acked-failures-stall` | 8 responses the server acknowledged and rejected | state `stalled`, appears in the review queue as a prefilled manual-entry draft; **no path deletes user data** |
 | `TC-FR-SYN-005-409-conflict-round-trip` | server rejects one field of a multi-field push | HTTP 409 with `{new_rev, accepted[], rejected[{field, server_value, server_rev}]}`; client re-applies the remaining delta; no blind clobber |
-| `TC-FR-SYN-006-expired-jwt-during-drain` | 401 mid-drain | outbox **not** discarded, row stays `local`, drain pauses, one non-blocking "sign in to sync" banner, resumes after refresh |
+| `TC-FR-SYN-006-expired-jwt-during-drain` | 401 mid-drain | outbox **not** discarded, row stays `captured`, drain pauses, one non-blocking "sign in to sync" banner, resumes after refresh |
 | `TC-FR-CAP-015-quota-exhausted-still-persists` | user is over the 30/month or 20/day parse quota | capture persists locally and enqueues; parse is deferred with `defer_until`; quota is enforced on **parsing**, never on capture |
 
 **Fault-schedule property test** (`TC-FR-SYN-013-exactly-once-fuzz`): enumerate the kill points in
@@ -352,8 +352,8 @@ clock.
 | Storage policy | `TC-NFR-SEC-007-no-public-buckets`, `TC-NFR-SEC-008-mime-and-size-caps-server-side`, `TC-NFR-SEC-009-path-prefix-is-auth-uid` |
 | pgmq | `TC-FR-PAR-020-retry-then-dlq`, `TC-FR-PAR-021-dlq-depth-alert` |
 | Escalation | `TC-FR-PAR-017-one-escalation-one-retry-then-review`, `TC-FR-PAR-018-refusal-routes-to-review-without-retry` |
-| Redaction at the boundary | `TC-NFR-PRIV-001-outbound-bytes-contain-no-msisdn` — asserts on the **serialised request captured at the `ParserPort` boundary**, not on an intermediate string, over ≥30 fixtures. CI fails on any unmasked match **and** on any over-masking of a negative control |
-| Injection corpus replay | `TC-NFR-SEC-011-injection-corpus-zero-auto-commit` — 47 cases, pass = 0 auto-commits and 0 schema escapes ([`golden-set.md`](./golden-set.md) §11) |
+| Redaction at the boundary | `TC-NFR-PRIV-001-outbound-bytes-contain-no-msisdn` — asserts on the **serialised request captured at the `ParserPort` boundary**, not on an intermediate string, over ≥35 fixtures (the floor). CI fails on any unmasked match **and** on any over-masking of a negative control |
+| Injection corpus replay | `TC-NFR-SEC-011-injection-corpus-zero-auto-commit` — `AC-v1` (≥40 cases, currently 47), pass = 0 auto-commits and 0 schema escapes ([`golden-set.md`](./golden-set.md) §11) |
 | Correction memory | `TC-FR-REV-006-two-corrections-create-rule`, `TC-FR-REV-007-three-overrides-deactivate-rule` |
 | Budget aggregation | `TC-FR-BUD-003-needs-review-counts-toward-spent`, `TC-FR-BUD-004-transfers-excluded` |
 | Config | `TC-FR-CFG-002-config-fetch-failure-does-not-block-capture` |
@@ -455,7 +455,7 @@ release; a >15% regression on any of the three is a release blocker. `TC-NFR-PER
 | 2 | unit suite | 100% pass, ≤90 s |
 | 3 | normalizer fixtures | ≥120 cases, **100% pass** |
 | 4 | number-word corpus | ≥300 phrases, coverage ≥95% |
-| 5 | redaction fixtures | ≥30 cases, 0 unmasked matches, 0 over-masked negative controls |
+| 5 | redaction fixtures | ≥35 cases, 0 unmasked matches, 0 over-masked negative controls |
 | 6 | integration suite (real Postgres + Storage emulator) | 100% pass, ≤8 min |
 | 7 | generated pgTAP cross-tenant suite | 100% pass; test count ≥ table count × 11 |
 | 8 | RLS/schema lint (S1–S8 of §6.1) | 0 violations |
@@ -463,7 +463,7 @@ release; a >15% regression on any of the three is a release blocker. `TC-NFR-PER
 | 10 | injection corpus replay | **0 auto-commits, 0 schema escapes** |
 | 11 | golden dev-split replay via `FixtureParser` | no metric below its band vs `metrics/baseline.json` ([`eval-gates.md`](./eval-gates.md) §2) |
 | 12 | coverage floors (§2) | met |
-| 13 | `pnpm trace:check` | 0 orphans, 0 uncovered P0 requirements, 0 `@stale` |
+| 13 | `npm run trace:check` | 0 orphans, 0 uncovered P0 requirements, 0 `@stale` |
 | 14 | `pnpm docs:size` (`CLAUDE.md` ≤6000 bytes) | pass |
 | 15 | no media magic-numbers under `corpus/` | 0 hits |
 | 16 | privacy copy vs config check ([`security-privacy.md`](./security-privacy.md) §12) | 0 mismatches |

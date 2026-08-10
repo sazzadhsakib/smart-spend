@@ -1,7 +1,7 @@
 ---
 status: approved
 owner: founder
-version: 0.1.0
+version: 0.1.1
 updated: 2026-08-10
 phase: discovery
 ---
@@ -67,7 +67,7 @@ one of these is a store-review, trademark or regulatory problem, not a tone prob
 
 | Banned | Why it is false or dangerous | Say instead |
 |---|---|---|
-| "You will never type again" | Word error rate on code-switched Bangla in market noise is materially non-zero; the review queue exists precisely because the model will be wrong. | "Speak it. Fix it in one tap if we got it wrong." |
+| "You will never type again" | Word error rate on code-switched Bangla in market noise is materially non-zero ([A-007](./assumptions.md)); the review queue exists precisely because the model will be wrong. | "Speak it. Fix it in one tap if we got it wrong." |
 | "No typing" / "Zero typing" | Same. Manual entry is a shipped, first-class path — we recommend it in noisy or public settings. | "Typing is the fallback, not the default." |
 | "100% accurate" / "never wrong" / "perfect Bangla" | No accuracy number may be published unless it is measured on the sealed holdout and dated. | Publish the measured number with its date and its conditions, or say nothing. |
 | "Understands any accent / any dialect" | Regional coverage in the golden set is stratified but finite. | "Built for how people actually say amounts in Bangla." |
@@ -162,3 +162,4 @@ subtitle carries the category words, never a competitor or provider mark.
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-08-10 | First draft. Wedge and positioning statement carried from the market section with the "never type" claim removed; adds the enforceable banned-claims list, the MFS trademark rules and the naming rules. |
+| 0.1.1 | 2026-08-10 | Seam-audit defect 43 (K-17): [A-007] cited at the WER restatement in §4.1. |

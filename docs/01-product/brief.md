@@ -1,7 +1,7 @@
 ---
 status: approved
 owner: founder
-version: 0.1.0
+version: 0.1.1
 updated: 2026-08-10
 phase: discovery
 ---
@@ -61,9 +61,10 @@ record it in the moment, it is gone.
 2. **Manual entry is the abandonment mechanism.** Typing amount + category + merchant + date costs
    more attention than the transaction did. Best-in-class manual entry (Monefy) is about four
    seconds and a lot of taps; it still loses to not bothering.
-3. **The moment of capture is hostile.** Standing at a tea stall, in a rickshaw, in a market at
-   >75 dBA, on a 2 GB phone, on an indoor 4G cell that is not actually delivering 4G. Any product
-   that needs the network at the moment of capture fails here.
+3. **The moment of capture is hostile.** Standing at a tea stall, in a rickshaw, in a market or
+   street above ~65 dBA — the ambient-noise threshold past which STT accuracy degrades
+   ([A-007](./assumptions.md)) — on a 2 GB phone, on an indoor 4G cell that is not actually
+   delivering 4G. Any product that needs the network at the moment of capture fails here.
 4. **Language is not a rendering problem.** Amounts arrive as colloquial Bangla number words
    (`dedh hajar` = 1500, `arai sho` = 250), often code-switched with English (`Uber e 250 gelo`),
    with `taka` usually omitted, and numerals in Bengali ০–৯ or ASCII. One phoneme slip between
@@ -98,7 +99,8 @@ weakens them:
   The product's honest claim is *cheap correction*, not *no correction*.
 
 Manual entry is a first-class capture path, at parity with the AI paths, not a fallback. At
-market-noise word error rates, and in offices, mosques and libraries, speaking is not available.
+market-noise word error rates ([A-007](./assumptions.md)), and in offices, mosques and libraries,
+speaking is not available.
 
 ## 5. What "seamless" concretely means
 
@@ -188,3 +190,4 @@ The beta measures the following and the numbers, not this document, decide:
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-08-10 | First draft. Re-weights the original dashboard-first brief to capture-first; records the three latency metrics; records v1 non-goals under the founder rulings (both platforms in v1, widget P1). |
+| 0.1.1 | 2026-08-10 | Seam-audit defect 43 (K-17): ambient-noise threshold reconciled to ~65 dBA (was >75 dBA) and [A-007] cited at both WER restatements (§3, §4). |

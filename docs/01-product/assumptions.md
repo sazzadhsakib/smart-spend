@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: discovery
 ---
@@ -65,6 +65,7 @@ capability that must be hired first. Hats: `Founder`, `Eng lead`, `AI`, `PM`, `O
 | **A-026** | Bangla-language ASO has near-zero competition, making organic discovery viable without paid installs. | med | Keyword-difficulty check on the Bangla intent terms plus monthly rank tracking after launch. Falsified if a funded competitor occupies the top results before we rank. | Founder | 2026-10-01 | open |
 | **A-027** | Paid installs are uneconomic at every realistic conversion rate; distribution must be organic ("demo is the ad", community seeding, Bangla content, referral). | low | Recompute LTV:CAC once a price and a measured conversion rate exist. **Do not buy installs before conversion and M3 retention are measured.** | Founder | v1.1 | parked — no monetization in v1 |
 | **A-028** | Per-user mobile data cost is negligible under the media budget (1568 px / q80 / ≤300 KB images; Opus 24 kbps audio). | med | Measure actual bytes-per-capture in beta telemetry against the budget; surface per-capture bytes in Settings so the claim is user-verifiable. | Eng lead | beta+30d | open |
+| **A-029** | BD mobile-data tariff is ~Tk 150/GB for the target segment's typical prepaid data packs. Backs the "~Tk 0.75 of mobile data per capture" figure in [capture-spec.md §7.4](../02-requirements/capture-spec.md). | low | Check current data-pack pricing from the major operators (Grameenphone, Robi, Banglalink, Teletalk) and recompute the per-capture cost; re-check at beta against measured bytes-per-capture ([A-028]). | Ops | 2026-09-25 | open |
 
 ## Assumptions that were promoted out of this register
 
@@ -95,3 +96,4 @@ Recorded so nobody re-opens them. These are settled decisions, not assumptions, 
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-08-10 | First draft. 28 rows seeded from the market section's `[A-]` and `M-nn` items plus the founder rulings; A-001 seeded as the cash-and-MFS/voice-primary claim; monetization-dependent rows parked because v1 is free. |
+| 0.2.0 | 2026-08-10 | Seam-audit defects 40/43: added A-029 (BD mobile-data tariff ~Tk 150/GB, low confidence) backing the capture-spec §7.4 data-cost figure. |

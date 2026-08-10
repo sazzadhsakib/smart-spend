@@ -1,0 +1,14 @@
+{
+  "_note": "Seed string set only. Full deck arrives with copy-deck.md phase-4 authoring. Keys follow copy-deck §1 principles: app is wrong never the user; evidence adjacent; one-tap undo; no hedging words on amounts. Placeholders are {{double_braced}} and are filled from computed aggregates only (copy-deck §2.F).",
+  "capture.saved_offline": "Saved on your phone. I'll read it when you're back online.",
+  "capture.pending_count": "Still trying — {{count}} waiting to send.",
+  "capture.stalled_prompt": "I've tried this one 8 times. Want to type it in? Your recording is still here.",
+  "review.amount_check": "I read ৳{{amount}} — check?",
+  "review.amount_question": "Is this ৳{{a}} or ৳{{b}}?",
+  "review.saved_undo": "Saved to {{category}}. Undo",
+  "review.changed_undo": "Changed to ৳{{amount}}. Undo",
+  "review.evidence_expired_image": "Original photo expired (you keep photos {{image_retention_days}} days). Here's what we read from it.",
+  "review.evidence_audio_off": "You keep recordings off — here's what we heard.",
+  "review.correction_ack": "Got it. Next time I'll put {{merchant}} in {{category}}.",
+  "quota.monthly_reached": "You've used your {{monthly_ai_quota}} AI captures this month. Typing them in is unlimited — and it's free."
+}

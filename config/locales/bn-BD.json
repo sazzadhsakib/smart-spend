@@ -1,0 +1,14 @@
+{
+  "_note": "Seed only. Bengali is AUTHORED, not translated (copy-deck authoring rules); every non-TODO string below is a copy-deck first draft carrying status needs-native-review — nothing ships without a native BD reviewer's sign-off, and G4 does not pass on machine-translated Bengali. TODO entries await the phase-4 authoring pass. Amounts render with Latin digits and ৳ in this locale too (design-system §4.3).",
+  "capture.saved_offline": "ফোনে সেভ হয়ে আছে। নেট ফিরলে পড়ে নেব।",
+  "capture.pending_count": "TODO(bn-BD): needs native authoring",
+  "capture.stalled_prompt": "TODO(bn-BD): needs native authoring",
+  "review.amount_check": "৳{{amount}} পড়েছি — একটু দেখে নেবেন?",
+  "review.amount_question": "TODO(bn-BD): needs native authoring",
+  "review.saved_undo": "{{category}}-এ সেভ হয়েছে। ফিরিয়ে আনুন",
+  "review.changed_undo": "TODO(bn-BD): needs native authoring",
+  "review.evidence_expired_image": "TODO(bn-BD): needs native authoring",
+  "review.evidence_audio_off": "TODO(bn-BD): needs native authoring",
+  "review.correction_ack": "TODO(bn-BD): needs native authoring",
+  "quota.monthly_reached": "TODO(bn-BD): needs native authoring"
+}

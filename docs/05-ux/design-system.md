@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.1.1
 updated: 2026-08-10
 phase: 4-ux
 ---
@@ -217,7 +217,7 @@ Rules:
   avatar chip is decoration, the initial inside it is the information, and the initial clears 4.5:1
   against its own fill.
 - **Never render a merchant's real logo**, and never use bKash / Nagad / Rocket / Upay marks anywhere
-  in the UI. Trademark exposure plus a reliable store rejection ([risk-register.md](../01-product/risk-register.md), R-13).
+  in the UI. Trademark exposure plus a reliable store rejection ([risk-register.md](../01-product/risk-register.md), R-013).
 
 ### 2.6 Non-text and exempt cases
 

@@ -1,7 +1,7 @@
 ---
 status: approved
 owner: founder
-version: 0.1.0
+version: 0.1.1
 updated: 2026-08-10
 phase: discovery
 ---
@@ -117,7 +117,7 @@ using the product? And is the ledger half good enough to be worth capturing into
 | 5 | Export opens in a spreadsheet with currency code and exponent intact, evidence references present, no floats | Fixture-based test + manual open |
 | 6 | pgTAP cross-tenant suite **green**, and **zero tables exist without policies** (the suite fails the build if one appears) | CI |
 | 7 | Adversarial injection corpus (≥40 cases): **0 auto-commits** | CI |
-| 8 | Redaction fixtures (≥30): **0 unmasked matches** | CI |
+| 8 | Redaction fixtures (≥35): **0 unmasked matches** | CI |
 | 9 | OEM matrix green across the named Android skins; drain never depends on `BOOT_COMPLETED` | Device lab protocol |
 | 10 | **No amount, merchant, balance or date is rendered before unlock** on any surface, either platform | Screenshot test |
 | 11 | G4 (UX) and G5 (Implementation) **PASS** | Reviewer verdicts |
@@ -258,3 +258,4 @@ Written down so that "we should just add…" has an answer.
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-08-10 | First draft. M1/M2/M3 sequencing carried from the merged specification and re-scoped: iOS moved into v1 with per-platform exit criteria; widget, QS tile, App Intents and Siri moved to v1.1; cold-launch-to-armed replaces widget-tap as the binding latency criterion; SPK-4 named as the ADR-0003 closer. |
+| 0.1.1 | 2026-08-10 | Seam-audit defect 5 (K-04): M2 exit criterion 8 redaction fixtures ≥30 → ≥35. |

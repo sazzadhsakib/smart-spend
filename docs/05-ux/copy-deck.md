@@ -1,7 +1,7 @@
 ---
 status: stub
 owner: founder
-version: 0.1.0
+version: 0.1.1
 updated: 2026-08-10
 phase: 4-ux
 ---
@@ -16,7 +16,7 @@ short, and downstream documents already depend on them:
   [review-correction-spec.md](../02-requirements/review-correction-spec.md) and by principle P4 in
   [design-system.md](./design-system.md).
 - **§2 Banned-verb and banned-claim lexicon** — a machine-checkable list. It is the copy-lint input
-  and the mitigation for R-12 (insight reads as regulated advice) and R-13 (store rejection).
+  and the mitigation for R-012 (insight reads as regulated advice) and R-013 (store rejection).
 
 Both sections are **normative and complete**. Everything else in this file is outline (§3).
 
@@ -67,7 +67,7 @@ its retention setting, the derived evidence is still shown, with an explicit lab
 
 | | |
 |---|---|
-| **Do** | "Original photo expired (you keep photos 30 days). Here's what we read from it." |
+| **Do** | "Original photo expired (you keep photos {{image_retention_days}} days). Here's what we read from it." |
 | **Do** | "You keep recordings off — here's what we heard." |
 | **Don't** | Silently showing a card with no evidence. |
 | **Don't** | "Evidence unavailable." |
@@ -181,7 +181,7 @@ advice-pattern classifier runs over any non-templated sentence at generation tim
 | please correct, please fix, please re-enter | Commands the user to repair our output | "Tap to change" |
 | bn-BD: ভুল, অবৈধ, ব্যর্থ, আপনি ভুল করেছেন | Same | "একটু দেখে নিন" |
 
-### 2.B Banned — constitutes financial advice (regulatory, R-12)
+### 2.B Banned — constitutes financial advice (regulatory, R-012)
 
 We are not licensed and give no advice. Anything containing a number is templated from computed
 aggregates; free-form text is a framing sentence only and must pass the classifier.
@@ -231,7 +231,7 @@ Allowed factual alternatives: "You're ৳2,300 over your Food budget." · "Food 
 | "Unlimited AI captures" | 30/month, 20/day burst |
 | Any accuracy or WER figure in user-facing copy | Gate metrics are internal; a published figure becomes a promise |
 
-### 2.E Banned — trademark and naming (R-13, store rejection)
+### 2.E Banned — trademark and naming (R-013, store rejection)
 
 - **Never** use bKash, Nagad, Rocket or Upay logos, marks, colours, or brand typography anywhere in
   the product, the icon, screenshots, or the store listing.
@@ -286,4 +286,4 @@ Everything below is outline only.
 - [review-correction-spec.md](../02-requirements/review-correction-spec.md) — the 10 s undo and evidence contracts
 - [security-privacy.md](../06-quality/security-privacy.md) — retention numbers the permission strings commit to
 - [positioning.md](../01-product/positioning.md) — claims we will not make
-- [risk-register.md](../01-product/risk-register.md) — R-12, R-13
+- [risk-register.md](../01-product/risk-register.md) — R-012, R-013

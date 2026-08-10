@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 2-requirements
 ---
@@ -56,7 +56,8 @@ only and never for a gate number.
 - Server-side percentiles are computed over a rolling 7-day window on the production or beta cohort.
 - `verify:` names the test case ID that enforces the requirement. `gate:` names the phase gate that
   blocks on it.
-- A value that must come from a spike or a vendor quote appears as `<TBD-SPK-n>` or `<TBD-Qn>` and is
+- A value that must come from a spike or a vendor quote appears as a TBD marker in the canonical
+  zero-padded, hyphenated form — `<TBD-SPK-4>`, `<TBD-Q-002>` (see `CLAUDE.md`) — and is
   listed in §9. Gate **G1.5** does not pass while any `<TBD-` remains in this file.
 
 ---
@@ -821,7 +822,7 @@ verify: TC-NFR-SEC-004-signed-urls
 
 ```yaml
 id: NFR-SEC-005
-v: 1
+v: 2
 priority: P0
 status: draft
 area: SEC
@@ -839,7 +840,7 @@ method: >
   Seed the ledger with 20 unique probe tokens (amounts, merchant names, transcript fragments), pull
   the app data directory off a rooted/jailbroken device and grep the raw bytes for each probe.
   Assert the iOS keychain item's accessibility attribute programmatically in a device test.
-tool: `adb pull` + `strings`/`grep` probe script; iOS keychain attribute assertion in an XCTest device test; SQLCipher cipher-version assertion
+tool: `adb pull` + `strings`/`grep` probe script; iOS keychain attribute assertion in an XCTest device test; encrypted-SQLite cipher-version assertion
 conditions:
   device: rooted DEV-LOW and jailbroken DEV-MID-I equivalent
   network: n/a
@@ -850,7 +851,7 @@ verify: TC-NFR-SEC-005-at-rest
 
 ```yaml
 id: NFR-SEC-006
-v: 1
+v: 2
 priority: P0
 status: draft
 area: SEC
@@ -859,7 +860,7 @@ statement: >
   receipt) or second-order (poisoned merchant memory fed back into a prompt).
 metric: auto-commits and schema escapes on the adversarial corpus
 target:
-  corpus_cases_min: 40
+  corpus_cases_min: 40   # floor; the AC-v1 corpus instance currently holds 47 cases (K-05)
   second_order_cases_min: 10
   auto_commits: 0
   schema_escapes: 0
@@ -1038,7 +1039,7 @@ verify: TC-NFR-SEC-012-rate-limits
 
 ```yaml
 id: NFR-PRIV-001
-v: 1
+v: 2
 priority: P0
 status: draft
 area: PRIV
@@ -1047,7 +1048,7 @@ statement: >
   extracted text, in a fixed order.
 metric: unmasked matches across the redaction fixture corpus
 target:
-  fixtures_min: 30
+  fixtures_min: 35
   unmasked_msisdn: 0
   unmasked_trxid: 0
   unmasked_card: 0
@@ -1833,7 +1834,7 @@ statement: >
 metric: effective STT cost per capture under the contracted billing unit
 target:
   billing_unit_required: per-second
-  usd_per_capture_stt_max: <TBD-Q2>
+  usd_per_capture_stt_max: <TBD-Q-002>
   fallback_if_no_vendor_grants_per_second: self-host, not a price rise
 method: >
   Compute the STT line under both billing models against the measured audio-duration distribution
@@ -1846,7 +1847,7 @@ conditions:
   state: measured duration distribution, not an assumed mean
 gate: G3
 verify: TC-NFR-COST-002-stt-billing
-question: Q2
+question: Q-002
 ```
 
 ```yaml
@@ -2157,7 +2158,7 @@ this file.
 | `<TBD-SPK-1>` | NFR-PERF-011 (STT span p95) | SPK-1 ASR bake-off | Eng lead | 2026-09-15 |
 | `<TBD-SPK-3>` | NFR-COST-001 (baseline), NFR-COST-006 (fixed floor) | SPK-3 $/capture measurement | Eng lead | 2026-09-15 |
 | `<TBD-SPK-5>` | NFR-PERF-010 (drain time on 3G and 2G) | SPK-5 2G queue drain | Eng lead | 2026-09-05 |
-| `<TBD-Q2>` | NFR-COST-002 (STT $/capture under the contracted billing unit) | Q2 STT procurement | Founder | M1 exit |
+| `<TBD-Q-002>` | NFR-COST-002 (STT $/capture under the contracted billing unit) | Q-002 STT procurement | Founder | M1 exit |
 
 ## 10. What this document deliberately does not constrain
 
@@ -2168,3 +2169,10 @@ this file.
   measurement point moves to the surface tap rather than the launcher tap; the number does not move.
 - **Insights, goals, recurring detection and any LLM-authored copy.** Out of v1 scope; see
   [ledger-dashboard-spec.md](./ledger-dashboard-spec.md) §8.
+
+## Change Log
+
+```
+2026-08-10 | doc created at 0.1.0 | initial NFR set | D-041
+2026-08-10 | 0.2.0 | NFR-PRIV-001 fixtures_min 30→35 (K-04, defect 5); NFR-SEC-006 corpus wording "≥40, currently 47" (K-05, defect 6); NFR-SEC-005 tool de-branded to encrypted-SQLite cipher-version assertion (defect 22); TBD markers normalized to <TBD-Q-002> form (K-18, defect 31) | seam-audit-2026-08-10
+```

@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartspend.app/schemas/extraction-1.2.0.json",
+  "title": "SmartSpend extraction result",
+  "description": "Wire schema for the two-tier parser (ai-pipeline.md §11). additionalProperties:false everywhere; every property required; optionality only via an explicit null branch in anyOf. Numeric bounds (confidence, bbox, date window) are enforced client-side by Ajv against the stricter validation schema, not here — structured outputs reject numeric constraints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "capture_id", "parse_status", "overall_confidence",
+               "multiple_total_candidates", "detected_language", "fields", "warnings"],
+  "properties": {
+    "schema_version": { "const": "1.2.0" },
+    "capture_id": { "type": "string", "format": "uuid" },
+    "parse_status": { "enum": ["ok", "partial", "unparseable", "refused"] },
+    "overall_confidence": { "$ref": "#/$defs/confidence" },
+    "multiple_total_candidates": { "type": "boolean" },
+    "detected_language": {
+      "type": "array",
+      "items": { "enum": ["bn", "en", "other"] }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "enum": ["line_items_partial", "ambiguous_grouping", "idiom_hundreds_shorthand",
+                 "normalizer_disagrees", "span_unverified", "low_ocr_quality",
+                 "injection_phrase_detected", "multiple_currencies", "date_out_of_window"]
+      }
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount_minor", "currency", "direction", "flow", "occurred_at",
+                   "merchant_raw", "category_slug", "payment_method", "counterparty_ref",
+                   "note", "line_items"],
+      "properties": {
+        "amount_minor": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": { "anyOf": [{ "type": "integer" }, { "type": "null" }] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "currency": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": { "anyOf": [{ "enum": ["BDT", "USD", "EUR", "GBP", "INR", "SAR", "AED"] },
+                                 { "type": "null" }] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "direction": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": { "anyOf": [{ "enum": ["debit", "credit"] }, { "type": "null" }] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "flow": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": { "anyOf": [{ "enum": ["spend", "income", "transfer", "refund"] },
+                                 { "type": "null" }] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "occurred_at": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": {
+              "description": "Validated server-side to the [-365, +1] day window around capture time (K-15); outside it the `date_out_of_window` warning is raised and the field cannot auto-commit.",
+              "anyOf": [{ "type": "string", "format": "date-time" },
+                        { "type": "null" }]
+            },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "merchant_raw": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "category_slug": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": { "anyOf": [{ "$ref": "#/$defs/category_slug" }, { "type": "null" }] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "payment_method": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": { "anyOf": [{ "enum": ["cash", "bkash", "nagad", "rocket", "upay",
+                                            "card", "bank_transfer", "other"] },
+                                 { "type": "null" }] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "counterparty_ref": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "note": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        },
+        "line_items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["value", "confidence", "evidence"],
+          "properties": {
+            "value": {
+              "anyOf": [
+                { "type": "array",
+                  "items": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["label", "amount_minor"],
+                    "properties": {
+                      "label": { "type": "string" },
+                      "amount_minor": { "anyOf": [{ "type": "integer" }, { "type": "null" }] }
+                    }
+                  }
+                },
+                { "type": "null" }
+              ]
+            },
+            "confidence": { "$ref": "#/$defs/confidence" },
+            "evidence": { "$ref": "#/$defs/evidence" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "confidence": {
+      "type": "number",
+      "description": "0.0-1.0. Bounds are NOT expressed here: structured outputs reject numeric constraints. Enforced client-side by Ajv."
+    },
+    "category_slug": {
+      "description": "Generated from the category table at the current taxonomy version (docs/03-domain/taxonomy.md: core-2026.08.1 + BD pack + reserved income rows). Bare dotted slugs only — no cat. prefix (K-03). `uncategorized` is the only fallback. `transfer.internal` is server-applied to transfer legs and never model-emitted.",
+      "enum": ["food.groceries", "food.dining", "food.tea_snacks", "food.kacha_bazar",
+               "transport.rideshare", "transport.public", "transport.fuel",
+               "transport.rickshaw", "transport.cng",
+               "bills.utilities", "bills.mobile_internet", "bills.mfs_fee",
+               "housing.rent", "health.medical",
+               "shopping.clothing", "shopping.general",
+               "education.tuition", "family.transfer",
+               "entertainment", "religious.donation", "other",
+               "income.salary", "income.business", "income.other",
+               "uncategorized"]
+    },
+    "evidence": {
+      "description": "Machine-anchorable, never a re-transcription. Verified server-side.",
+      "anyOf": [
+        { "type": "object", "additionalProperties": false,
+          "required": ["kind", "char_start", "char_end", "quote"],
+          "properties": {
+            "kind": { "const": "text" },
+            "char_start": { "type": "integer" },
+            "char_end": { "type": "integer" },
+            "quote": { "type": "string" }
+          }
+        },
+        { "type": "object", "additionalProperties": false,
+          "required": ["kind", "rect"],
+          "properties": {
+            "kind": { "const": "bbox" },
+            "rect": { "type": "array", "items": { "type": "number" } }
+          }
+        },
+        { "type": "object", "additionalProperties": false,
+          "required": ["kind"],
+          "properties": { "kind": { "const": "none" } }
+        }
+      ]
+    }
+  }
+}

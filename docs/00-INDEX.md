@@ -1,7 +1,7 @@
 ---
 status: approved
 owner: founder
-version: 1.0.0
+version: 1.1.0
 updated: 2026-08-10
 ---
 
@@ -23,7 +23,7 @@ Do not bulk-read this tree. Read `session/STATE.md`, then this index, then only 
 | 3 | writing or changing requirements | `02-requirements/capture-spec.md` → `functional.md` → `non-functional.md` |
 | 4 | building or reviewing architecture | `04-architecture/architecture.md` → `ai-pipeline.md` → `adr/` |
 | 5 | touching the data model | `03-domain/domain-model.md` → `data-dictionary.md` |
-| 6 | doing UI work | `05-ux/design-system.md` → `05-ux/screens/` |
+| 6 | doing UI work | `05-ux/design-system.md` → `05-ux/screens.md` |
 | 7 | doing anything security-adjacent | `06-quality/security-privacy.md` |
 
 ## 01 — product
@@ -90,6 +90,18 @@ Do not bulk-read this tree. Read `session/STATE.md`, then this index, then only 
 | `06-quality/threat-model.md` | Attacker view | stub |
 | `06-quality/traceability.md` | AUTOGEN by `scripts/trace.mjs`. Never hand-edit | stub |
 | `06-quality/reviews/` | One file per reviewer run, YAML verdict header | — |
+
+## 07 — ops
+
+| File | Purpose | Status |
+|---|---|---|
+| `07-ops/cost-model.md` | **Sole owner of every COGS number.** Per-capture and per-user cost, exposure ceiling | stub |
+| `07-ops/pricing-snapshot.md` | Dated per-line vendor prices; every line needs a source URL + date | stub |
+| `07-ops/dpa-status.md` | Vendor DPA/ZDR/no-training table — the hard gate before real user audio reaches a vendor | stub |
+| `07-ops/ci-pipeline.md` | The ordered CI pipeline: every automated check, its trigger, command, owner doc and gate | draft |
+| `07-ops/incident-runbook.md` | Sev levels, first hour, user notice, postmortem | stub |
+| `07-ops/incident-notice-template.md` | The pre-written user-facing incident notice | stub |
+| `07-ops/release-versioning.md` | Version scheme, tagging, store submission, rollback | stub |
 
 ## 90 — process
 

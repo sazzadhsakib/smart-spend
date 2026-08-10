@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 3-architecture
 ---
@@ -213,7 +213,7 @@ sequenceDiagram
   D->>MU: request upload URL {capture_id, kind, bytes, sha256}
   MU->>PG: verify ownership + quota headroom
   MU-->>D: signed upload URL (15 min TTL)
-  D->>S: TUS resumable PUT, 5 MB chunks, Idempotency-Key = capture_id
+  D->>S: upload PUT — TUS resumable after one transport failure or any asset over 1 MB, 512 KB chunks (5 MB on Wi-Fi), Idempotency-Key = capture_id
   D->>CI: POST capture-intake {capture_id, storage_path, sha256, kind, captured_at, tz_offset}
   CI->>PG: BEGIN; upsert capture row; pgmq.send(parse_job); COMMIT
   CI-->>D: 202 {request_id}
@@ -233,7 +233,7 @@ sequenceDiagram
 
 | Stage | Owner | Trigger | Timeout | On failure |
 |---|---|---|---|---|
-| Upload | Device | Drain, connectivity present | 30 s per 5 MB chunk | Resume from `upload_offset`; unlimited transport retries |
+| Upload | Device | Drain, connectivity present. TUS resumable after one transport failure or for any asset over 1 MB (K-14) | 30 s per chunk — 512 KB chunks, 5 MB on Wi-Fi | Resume from `upload_offset`; unlimited transport retries |
 | Intake | `capture-intake` | Upload complete | 10 s | Device retries with same `capture_id`; insert is idempotent |
 | Enqueue | Postgres | Same transaction as the capture upsert | — | Cannot partially fail — `pgmq.send` is transactional with the row insert |
 | Pickup | Worker | `pgmq.read_with_poll` | Visibility 180 s | Message reappears after visibility expiry; `attempt_count` increments |
@@ -388,11 +388,17 @@ pass `user_id` explicitly on every statement.
 
 ### 5.3 Storage layout and signed-URL policy
 
+Six buckets — the complete inventory, kept in union with
+[`../06-quality/security-privacy.md`](../06-quality/security-privacy.md) §7:
+
 | Bucket | Contents | Public | Path |
 |---|---|---|---|
 | `captures-audio` | Opus voice notes | no | `{user_id}/{YYYY}/{MM}/{capture_id}.opus` |
 | `captures-images` | Downscaled receipt / wallet images | no | `{user_id}/{YYYY}/{MM}/{capture_id}.jpg` |
+| `captures-derived` | Derived artifacts that outlive the original — the cropped amount region (≤64 KB), so a review card survives media expiry | no | `{user_id}/{YYYY}/{MM}/{capture_id}.{ext}` |
 | `exports` | Generated export ZIPs | no | `{user_id}/{export_id}.zip` |
+| `corpus-golden` | Sealed golden-set media (GS-v1) for the eval pipeline | no | corpus-managed, not user-pathed |
+| `corpus-improve-ai` | Per-capture "Improve AI" opt-in donations; revocable, own 365-day TTL (ADR-0008) | no | `{user_id}/{YYYY}/{MM}/{capture_id}.{ext}` |
 
 `storage.objects` RLS: `(storage.foldername(name))[1] = auth.uid()::text`. MIME type and size caps
 are enforced server-side, not trusted from the client.
@@ -449,7 +455,7 @@ sufficient.
 | Constraint | Value | Why a vision parse cannot live inside it |
 |---|---|---|
 | CPU time per invocation | ~2 s | Image handling, hashing and JSON-Schema validation alone approach it; the wall-clock waiting for a vendor is not the binding limit, the CPU is |
-| Wall clock per invocation | ~150 s request, up to ~400 s with background tasks `<TBD-Q2>` | A Tier-B vision call is budgeted at 90 s and may be preceded by a 60 s STT call and followed by a retry. The worst legal path exceeds the ceiling |
+| Wall clock per invocation | ~150 s request, up to ~400 s with background tasks `<TBD-Q-002>` | A Tier-B vision call is budgeted at 90 s and may be preceded by a 60 s STT call and followed by a retry. The worst legal path exceeds the ceiling |
 | Request body | 10 MB | Not fatal by itself, but it forbids ever proxying media through a function — which removes the main reason one might want a function here |
 | Cold start | 200–500 ms | Paid per job, on every job, for a workload that is inherently batched |
 
@@ -546,7 +552,7 @@ Vendor-documented values as of 2026-08-10. Re-verified at gate G3 and recorded w
 | # | Limit | Where it bites | Mitigation |
 |---|---|---|---|
 | 1 | Edge Function CPU ~2 s per invocation | Any image decode, hash or re-encode in a function | No media work in functions. Downscale on device, re-encode in the worker |
-| 2 | Edge Function wall clock ~150 s / ~400 s with background tasks `<TBD-Q2>` | Cannot hold STT + Tier A + escalation + retry | Parse runs in the containerized worker off `pgmq` (§5.5) |
+| 2 | Edge Function wall clock ~150 s / ~400 s with background tasks `<TBD-Q-002>` | Cannot hold STT + Tier A + escalation + retry | Parse runs in the containerized worker off `pgmq` (§5.5) |
 | 3 | Edge Function request body 10 MB | Proxying media through a function | Direct-to-Storage TUS upload with a signed URL; functions see metadata only |
 | 4 | Edge Function cold start 200–500 ms | Latency budget, if a function were ever on the capture path | Capture is local-only; intake tolerates cold start because it is post-commit |
 | 5 | **Storage has no lifecycle rules** | Retention promises in the permission strings are a legal commitment with no platform mechanism behind them | `retention-reaper` `pg_cron` job (§5.7), alerting on `objects_past_ttl > 0` |
@@ -588,7 +594,7 @@ Vendor-documented values as of 2026-08-10. Re-verified at gate G3 and recorded w
 
 | Marker | Question | Closed by |
 |---|---|---|
-| `<TBD-Q2>` | Exact Edge Function wall-clock ceiling and background-task semantics on the current plan | Re-read of vendor docs at G3, recorded in `../07-ops/pricing-snapshot.md` |
+| `<TBD-Q-002>` | Exact Edge Function wall-clock ceiling and background-task semantics on the current plan | Re-read of vendor docs at G3, recorded in `../07-ops/pricing-snapshot.md` |
 | — | Data residency region | [`adr/0008-media-residency-retention.md`](./adr/0008-media-residency-retention.md), Q-003 |
 | — | Mobile stack, which decides how much of §2 is native | [`adr/0003-mobile-stack.md`](./adr/0003-mobile-stack.md), SPK-4, Q-001 |
 

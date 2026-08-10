@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 2-requirements
 ---
@@ -54,19 +54,21 @@ and Siri App Intents are documented so the work is not re-derived, and are out o
 
 | Area | Count | P0 | P1 | P2 |
 |---|---|---|---|---|
-| CAP — capture | 76 | 75 | 1 | 0 |
-| PAR — parsing and extraction | 12 | 10 | 2 | 0 |
+| CAP — capture | 79 | 78 | 1 | 0 |
+| PAR — parsing and extraction | 19 | 16 | 3 | 0 |
 | REV — review and correction | 9 | 8 | 1 | 0 |
-| TXN — ledger | 8 | 7 | 1 | 0 |
+| TXN — ledger | 9 | 8 | 1 | 0 |
 | BUD — budget | 6 | 5 | 1 | 0 |
-| SYN — sync | 7 | 7 | 0 | 0 |
+| SYN — sync | 13 | 13 | 0 | 0 |
 | CFG — config and i18n | 7 | 6 | 1 | 0 |
 | ACC — account, auth, export, deletion | 9 | 9 | 0 | 0 |
 | WGT — widget and OS shortcuts | 8 | 0 | 8 | 0 |
-| **Total** | **142** | **127** | **15** | **0** |
+| **Total** | **159** | **143** | **16** | **0** |
 
-395 acceptance criteria in total. Every requirement carries at least one, and no requirement is
+439 acceptance criteria in total. Every requirement carries at least one, and no requirement is
 stated in terms that cannot be observed — an untestable requirement is a defect, not a requirement.
+Numbering gaps (`FR-PAR-013`, `FR-PAR-019`, `FR-TXN-009`, `FR-TXN-010`) are unassigned, not deleted:
+ids are stable and never reused.
 
 ---
 
@@ -120,7 +122,7 @@ acceptance:
 
 ```yaml
 id: FR-CAP-003
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
@@ -134,7 +136,7 @@ acceptance:
     then: the capture arms, commits and dismisses with no connectivity interstitial
   - given: the same captive portal
     when: the upload queue attempts an upload
-    then: the 302 response signature is rejected as a failure and the row is not marked uploaded
+    then: the 302 response signature is rejected as a failure and the upload is not treated as acknowledged, so the row stays queued
 ```
 
 ```yaml
@@ -328,6 +330,70 @@ acceptance:
     then: exactly the in-app capture screen, the share-sheet target and manual entry are present
 ```
 
+## Durability and quota edge cases
+
+```yaml
+id: FR-CAP-013
+v: 1
+priority: P0
+status: draft
+area: CAP
+spec: capture-spec.md#2-cross-cutting-invariants
+statement: >-
+  A process kill after the local row commits and before upload completes loses nothing: the capture
+  stays in its queued state, the drain resumes on the next app foreground, and the resumed upload
+  produces exactly one server-side storage object.
+acceptance:
+  - given: the process is killed after the capture row commits and before the upload starts
+    when: the app is relaunched and foregrounded
+    then: the row is still present in state queued and the drain resumes it with no user action
+  - given: the process is killed mid-upload and the upload is later retried
+    when: the drain completes
+    then: exactly one server-side storage object exists for the capture, verified against the capture_id
+```
+
+```yaml
+id: FR-CAP-014
+v: 1
+priority: P0
+status: draft
+area: CAP
+spec: capture-spec.md#2-cross-cutting-invariants
+statement: >-
+  A capture row whose media path has no file is marked failed with last_error orphan_blob_missing,
+  surfaced in the review queue as a prefilled manual-entry draft, and never silently dropped.
+acceptance:
+  - given: a capture row whose storage path points at a missing file
+    when: the startup sweep runs
+    then: the row is marked failed with last_error orphan_blob_missing
+  - given: the same row
+    when: the review queue renders
+    then: it appears as a prefilled manual-entry draft with whatever was extracted, and no automated path deletes it
+```
+
+```yaml
+id: FR-CAP-015
+v: 1
+priority: P0
+status: draft
+area: CAP
+spec: capture-spec.md#9-quota-and-cost-policy
+statement: >-
+  A capture made while the user is over the 30-per-month or 20-per-day parse quota persists locally
+  and enqueues normally; only the parse is deferred, with defer_until set to the next quota window
+  and the reason stated in plain language.
+acceptance:
+  - given: a user over the monthly or daily parse quota
+    when: they capture
+    then: the capture persists locally, enqueues, and is never dropped, blocked or silently degraded
+  - given: the deferred capture
+    when: its row is inspected
+    then: defer_until is set to the next quota window and a "Will parse on {date}" chip is shown
+  - given: the quota window resets
+    when: the drain next runs
+    then: the deferred parse proceeds with no user action and with accuracy identical to an immediate parse
+```
+
 ## Modality contract
 
 ```yaml
@@ -458,7 +524,7 @@ acceptance:
 
 ```yaml
 id: FR-CAP-025
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
@@ -469,7 +535,7 @@ statement: >-
 acceptance:
   - given: the utterance "beton pelam trish hajar"
     when: it is parsed
-    then: flow is income, category is cat.income.salary and total spend is unchanged
+    then: flow is income, category is income.salary and total spend is unchanged
   - given: a Send Money confirmation screenshot with a fee
     when: it is parsed
     then: only the fee is added to spend and the principal is recorded as a transfer
@@ -550,7 +616,7 @@ acceptance:
 
 ```yaml
 id: FR-CAP-032
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
@@ -566,7 +632,7 @@ acceptance:
   - given: any persisted transaction produced by the parser
     when: its extraction record is inspected
     then: amount_minor carries a non-null evidence span that resolves inside the stored transcript or OCR text
-  - given: the schema file in contracts/
+  - given: the schema file schemas/extraction-1.2.0.json
     when: CI runs
     then: the schema is validated, its version is asserted, and every fixture response validates against it
 ```
@@ -871,7 +937,7 @@ acceptance:
 
 ```yaml
 id: FR-CAP-056
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
@@ -881,7 +947,7 @@ statement: >-
   timestamp, wallet and type, with MSISDN masked to last 4, trxid HMAC-hashed, balance dropped and
   personal names replaced before any vendor call.
 acceptance:
-  - given: the redaction fixture set of at least 30 staff-generated wallet texts
+  - given: the redaction fixture set of at least 35 staff-generated wallet texts
     when: outbound payloads are scanned in CI
     then: zero unmasked MSISDNs, plaintext TrxIDs, balances or personal names are found and any match fails the build
   - given: a parsed wallet screenshot
@@ -1103,46 +1169,54 @@ acceptance:
 
 ```yaml
 id: FR-CAP-075
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
 spec: capture-spec.md#65-what-the-user-sees-in-each-state
 statement: >-
   A pending row shows "Still processing" after 120 seconds and surfaces in the review inbox after 10
-  minutes; capture to parsed targets p50 8 s and p90 25 s on 4G, and p50 20 s and p90 60 s on 3G.
+  minutes; parse latency is governed by two distinctly named metrics — client-observed capture to
+  parsed (p95 at most 30 s online; p50 8 s and p90 25 s on 4G, p50 20 s and p90 60 s on 3G) and
+  server-side enqueue to extraction persisted (p95 at most 6 s).
 acceptance:
   - given: the parse worker is stopped
     when: a capture is committed
     then: the row shows "Still processing" at 120 s plus or minus 5 s and appears in the inbox at 10 minutes plus or minus 30 s
   - given: the E2E network matrix on 4G and 3G profiles
     when: 50 captures are parsed on each
-    then: the measured p50 and p90 meet the stated SLO and any breach is reported, never treated as data loss
+    then: the measured client-observed p50, p90 and p95 meet the stated SLO and any breach is reported, never treated as data loss
+  - given: the server-side pipeline under nominal load
+    when: enqueue to extraction-persisted latency is measured per job
+    then: the p95 is at most 6 s, reported under its own metric name and never conflated with the client-observed metric
 ```
 
 ```yaml
 id: FR-CAP-076
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
 os: both
 spec: capture-spec.md#65-what-the-user-sees-in-each-state
 statement: >-
-  Failures surface through a persistent count badge and an inbox entry, with at most one push per 24
-  hours and only when at least 3 items have failed or any failed item is older than 6 hours; never a
-  toast when the user is elsewhere and never a dialog.
+  Failures surface in-app first through a persistent review-queue count badge and an inbox entry, with
+  push secondary — at most one push per 24 hours, only when at least 3 items have failed or any failed
+  item is older than 6 hours, and only once notification permission has been granted on day 7 after
+  the first weekly summary; never a toast when the user is elsewhere and never a dialog.
 acceptance:
   - given: 10 failures within one hour
     when: surfacing runs
     then: at most 1 push is sent and the badge reads exactly 10
-  - given: notification permission is denied
+  - given: notification permission is denied or not yet requested
     when: failures occur
     then: the badge still reports them and no functionality is degraded
-  - given: a first failure on Android 13 or later
-    when: the app requests POST_NOTIFICATIONS
-    then: the request occurs at that moment and never at first launch
-    os: android
+  - given: a failure occurring before day 7
+    when: surfacing runs
+    then: no notification-permission prompt is shown and the failure is carried by the badge and inbox alone
+  - given: the first weekly summary has just been delivered on day 7
+    when: the notification permission request is made
+    then: it is the first notification-permission prompt the user has seen, and on Android 13 or later it is the POST_NOTIFICATIONS request
   - given: the user is on the budget screen when a failure occurs
     when: surfacing runs
     then: no toast is shown on that screen
@@ -1219,14 +1293,15 @@ acceptance:
 
 ```yaml
 id: FR-CAP-080
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
 spec: capture-spec.md#64-retry-backoff-stalled-and-failed
 statement: >-
-  Uploads are resumable for any asset over 6 MB or after one transport failure, with 512 KB chunks, a
-  30 s per-chunk timeout, and resume across process death using the stored upload offset.
+  Uploads are resumable for any asset over 1 MB or after one transport failure, with 512 KB chunks
+  (5 MB on Wi-Fi), a 30 s per-chunk timeout, and resume across process death using the stored upload
+  offset.
 acceptance:
   - given: an upload killed at 40, 70 and 95 percent completion
     when: the app relaunches
@@ -1300,14 +1375,15 @@ acceptance:
 
 ```yaml
 id: FR-CAP-113
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
 spec: capture-spec.md#72-diagnostic-metrics--measured-never-gated
 statement: >-
-  Observed user time (tap to dismissable, roughly 4 to 6 s for voice and 3 to 5 s for photo) is
-  reported as a diagnostic with the system-controlled portion broken out, and gates nothing.
+  Observed user time (tap to dismissable; unmeasured until SPK-4, <TBD-SPK-4>, and expected to be
+  dominated by speaking or aiming time) is reported as a diagnostic with the system-controlled portion
+  broken out, and gates nothing.
 acceptance:
   - given: a release candidate
     when: the metric suite runs
@@ -1321,15 +1397,16 @@ acceptance:
 
 ```yaml
 id: FR-CAP-090
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
 spec: capture-spec.md#81-confidence-is-computed-not-reported
 statement: >-
-  Per-field confidence is computed from the modality score, normalizer determinism and the model
-  score, then isotonic-calibrated; four deterministic validators run as hard gates independent of any
-  score.
+  Per-field confidence is the fitted logistic combination of the model score, the modality score and
+  the deterministic validators defined in ai-pipeline.md sections 8.1 to 8.3, then
+  isotonic-calibrated; a raw model score never gates alone, and four deterministic validators run as
+  hard gates independent of any score.
 acceptance:
   - given: a fixture whose amount fails the normalizer round-trip while the model reports 0.99 on every field
     when: routing is applied
@@ -1344,7 +1421,7 @@ acceptance:
 
 ```yaml
 id: FR-CAP-091
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
@@ -1352,8 +1429,8 @@ spec: capture-spec.md#82-the-auto-commit-predicate
 statement: >-
   The auto-commit predicate is the only path that writes to the ledger without review, and requires
   source-span verification, normalizer agreement within 1 taka, the magnitude gate, flow spend, a
-  single transaction, an enum category, an in-window date, zero injection flags, modality confidence
-  and all three top-tier field thresholds.
+  single transaction, an enum category, an in-window date, zero injection flags, modality confidence,
+  all three top-tier field thresholds and the date confidence threshold.
 acceptance:
   - given: the predicate implementation
     when: each clause is negated individually in a parametric test
@@ -1492,23 +1569,28 @@ acceptance:
 
 ```yaml
 id: FR-CAP-097
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
 spec: capture-spec.md#87-calibration-and-release-gates
 statement: >-
   Release is blocked unless the sealed holdout shows auto-commit at least 70 percent, wrong-amount
-  among auto-committed at most 1 percent, amount exact-match among auto-accepted at least 98 percent,
-  merchant top-1 at least 85 percent, MFS trxid at least 95 percent, and zero adversarial auto-commits.
+  among auto-committed at most 1 percent — where wrong means the committed amount differs from ground
+  truth at all, exact inequality with no tolerance — amount exact-match among auto-accepted at least
+  98 percent, merchant top-1 at least 85 percent, MFS trxid at least 95 percent, and zero adversarial
+  auto-commits.
 acceptance:
   - given: the nightly evaluation job on the sealed holdout
     when: it runs
     then: all six metrics are computed and any breach fails the build with a two-proportion z-test against the committed baseline
+  - given: an auto-committed amount differing from ground truth by exactly 1 taka
+    when: the wrong-amount metric is computed
+    then: it counts as wrong, because the definition is exact inequality
   - given: a release candidate
     when: the holdout is unlocked
     then: it is used once for that candidate and never for prompt or rule iteration
-  - given: the adversarial corpus of at least 40 cases
+  - given: the adversarial corpus AC-v1, floor 40 cases, currently 47
     when: it is evaluated
     then: zero auto-commits and zero schema escapes occur
 ```
@@ -1714,7 +1796,7 @@ acceptance:
 
 ```yaml
 id: FR-CAP-161
-v: 1
+v: 2
 priority: P0
 status: draft
 area: CAP
@@ -1722,7 +1804,8 @@ spec: capture-spec.md#10-telemetry-permissions-and-accessibility-on-the-capture-
 statement: >-
   A denied microphone, camera or photo permission produces an inline explanation, a deep link to
   system settings and an immediate offer of the other modality plus manual entry; permissions are
-  requested at first use of the specific feature and never at launch.
+  requested at first use of the specific feature and never at launch, except notification permission,
+  which is requested on day 7 after the first weekly summary and never at a failure.
 acceptance:
   - given: microphone, camera and photo permissions are all denied
     when: the user attempts to record a spend
@@ -1730,6 +1813,9 @@ acceptance:
   - given: a fresh install
     when: the app is launched for the first time
     then: no permission dialog is shown before the user taps a feature that needs it
+  - given: a capture failure occurring before day 7
+    when: it is surfaced
+    then: no notification-permission prompt appears and the review-queue badge carries the failure
   - given: a permission-denied state
     when: the user returns from system settings having granted it
     then: the surface recovers in place without a loop or a dead end
@@ -1918,7 +2004,7 @@ acceptance:
 
 ```yaml
 id: FR-PAR-006
-v: 1
+v: 2
 priority: P0
 status: draft
 area: PAR
@@ -1928,7 +2014,7 @@ statement: >-
   HMAC-hashed, balance dropped, personal names replaced, card numbers masked — and only zero-retention
   endpoints are used.
 acceptance:
-  - given: the redaction fixture set of at least 30 wallet texts
+  - given: the redaction fixture set of at least 35 wallet texts
     when: CI scans outbound payloads
     then: any unmasked match fails the build
   - given: the provider inventory
@@ -1941,7 +2027,7 @@ acceptance:
 
 ```yaml
 id: FR-PAR-007
-v: 1
+v: 2
 priority: P0
 status: draft
 area: PAR
@@ -1951,8 +2037,8 @@ statement: >-
   schema-only output with unknown fields dropped, and wraps all untrusted content including stored
   merchant strings that re-enter prompts through correction memory.
 acceptance:
-  - given: the adversarial corpus of at least 40 cases covering printed injections, QR payloads,
-      homoglyphs, Bangla-script injections and merchant-memory poisoning
+  - given: the adversarial corpus AC-v1 (floor 40 cases, currently 47) covering printed injections,
+      QR payloads, homoglyphs, Bangla-script injections and merchant-memory poisoning
     when: it is evaluated
     then: zero auto-commits and zero schema escapes occur
   - given: a stored merchant string containing instruction-like text
@@ -1965,7 +2051,7 @@ acceptance:
 
 ```yaml
 id: FR-PAR-008
-v: 1
+v: 2
 priority: P0
 status: draft
 area: PAR
@@ -1976,7 +2062,7 @@ statement: >-
 acceptance:
   - given: a model response containing a category not in the enum
     when: it is validated
-    then: the category resolves to cat.other and the field is marked low confidence
+    then: the category resolves to uncategorized and the field is marked low confidence
   - given: the taxonomy table
     when: the parser enum is generated
     then: the enum matches the table exactly and a drift between them fails the build
@@ -2062,6 +2148,154 @@ acceptance:
   - given: a capture whose media has expired
     when: the user opens the card
     then: re-parse is not offered and the derived data is shown with an original-expired label
+```
+
+```yaml
+id: FR-PAR-014
+v: 1
+priority: P0
+status: draft
+area: PAR
+spec: ../04-architecture/ai-pipeline.md
+statement: >-
+  Per-field confidence in the pipeline is the fitted logistic combination of the model score, the
+  modality score and the deterministic validators, mapped through isotonic calibration fitted on the
+  sealed holdout; a raw model self-reported score never gates routing on its own.
+acceptance:
+  - given: a fixture where the model reports 0.99 on every field but a deterministic validator fails
+    when: confidence is computed
+    then: the affected field cannot clear its threshold, so the raw model score alone decides nothing
+  - given: the nightly calibration job on the sealed holdout
+    when: it runs
+    then: it emits a per-field reliability curve and expected calibration error, and an ECE above 0.10 sets that field's threshold to 1.0 as a release-blocking finding
+  - given: the confidence unit suite of at least 35 cases
+    when: it runs
+    then: every computed confidence matches the fitted logistic plus isotonic mapping exactly, with no hand-weighted composite anywhere in the code path
+```
+
+```yaml
+id: FR-PAR-015
+v: 1
+priority: P0
+status: draft
+area: PAR
+spec: ../04-architecture/ai-pipeline.md
+statement: >-
+  The parse worker evaluates the auto-commit predicate exactly as committed in capture-spec.md
+  section 8.2 at a single decision point before any unattended ledger write, and each conjunct can
+  independently block auto-commit.
+acceptance:
+  - given: a parse whose model amount disagrees with the deterministic normalizer amount
+    when: the predicate is evaluated
+    then: auto-commit is blocked and the capture routes to needs_review
+  - given: a parametric suite that negates each predicate conjunct individually
+    when: it runs
+    then: every negation blocks auto-commit on its own
+  - given: any auto-committed capture
+    when: its audit record is read
+    then: every predicate input is logged so the decision is explainable after the fact
+```
+
+```yaml
+id: FR-PAR-016
+v: 1
+priority: P0
+status: draft
+area: PAR
+spec: ../04-architecture/ai-pipeline.md
+statement: >-
+  The pipeline enforces the magnitude gate — the p90 of the user's last 90 days of user-confirmed
+  entries with at least 20 samples, else the 1500 taka fallback, hard ceiling 10000 taka, applied to
+  flow spend only — and income and transfer captures never auto-commit in v1.
+acceptance:
+  - given: an income or transfer capture of any amount and any confidence
+    when: routing is applied
+    then: it never auto-commits and routes to needs_review
+  - given: a spend capture above the user's computed gate
+    when: routing is applied
+    then: it routes to needs_review
+  - given: any user history
+    when: the gate is computed
+    then: only user-confirmed entries feed the p90 and the result never exceeds 10000 taka
+```
+
+```yaml
+id: FR-PAR-017
+v: 1
+priority: P0
+status: draft
+area: PAR
+spec: ../04-architecture/ai-pipeline.md
+statement: >-
+  Tier escalation is bounded: at most one escalation from the cheap tier to the strong tier per
+  capture and at most one retry per tier, for transport failures only; a strong-tier result that
+  would itself escalate routes to needs_review with every attempt retained in extraction_result.
+acceptance:
+  - given: a capture that trips the escalation predicate on both tiers
+    when: it is parsed
+    then: at most one escalation and one retry per tier occur, the capture routes to needs_review, and every attempt is retained in extraction_result
+  - given: a low-confidence or schema-failed result
+    when: the retry policy is applied
+    then: no retry occurs, because retries are reserved for transport failures
+```
+
+```yaml
+id: FR-PAR-018
+v: 1
+priority: P0
+status: draft
+area: PAR
+spec: ../04-architecture/ai-pipeline.md
+statement: >-
+  A model refusal stop reason sets parse_status refused and routes the capture straight to
+  needs_review with no retry and no escalation; the worker branches on stop_reason before reading
+  content and treats stop_details as informational only.
+acceptance:
+  - given: a response with stop_reason refusal
+    when: the worker handles it
+    then: parse_status is refused, no retry and no escalation occur, and the capture reaches needs_review with its media attached
+  - given: a refusal whose stop_details is null
+    when: the worker handles it
+    then: handling branches on stop_reason alone and never depends on stop_details being present
+```
+
+```yaml
+id: FR-PAR-020
+v: 1
+priority: P0
+status: draft
+area: PAR
+spec: ../04-architecture/ai-pipeline.md
+statement: >-
+  A parse job that exhausts its permitted delivery attempts moves to the dead-letter queue rather
+  than being lost, and its capture transitions to a user-visible failed or stalled state; no job
+  outcome is ever silently dropped.
+acceptance:
+  - given: a parse job that fails every permitted delivery attempt
+    when: the queue processes the final failure
+    then: the job lands in the dead-letter queue and the capture reaches a visible failed or stalled state with a review card carrying its evidence
+  - given: a job in the dead-letter queue
+    when: an operator replays it
+    then: idempotency on capture_id and attempt_no prevents any duplicate extraction result or transaction
+```
+
+```yaml
+id: FR-PAR-021
+v: 1
+priority: P1
+status: deferred-v1
+area: PAR
+spec: ../04-architecture/observability.md
+statement: >-
+  Dead-letter queue depth is monitored and an alert fires when dlq_depth exceeds its configured
+  threshold, so a stuck pipeline is noticed by operators before it is noticed by users.
+acceptance:
+  - given: dlq_depth above the configured threshold of 50
+    when: the monitoring evaluation runs
+    then: an alert fires and identifies the queue and the depth
+  - given: the dead-letter queue is drained below the threshold
+    when: the next evaluation runs
+    then: the alert clears rather than latching
 ```
 
 ---
@@ -2436,6 +2670,30 @@ acceptance:
     then: it reflects the filtered set and states that a filter is applied
 ```
 
+```yaml
+id: FR-TXN-011
+v: 1
+priority: P0
+status: draft
+area: TXN
+spec: ledger-dashboard-spec.md
+statement: >-
+  Every merchant mention is reduced to a deterministic transliteration-normalized key — Unicode NFC,
+  casefold, legal-suffix and punctuation strip, deterministic Bangla-to-Latin transliteration —
+  stored alongside the verbatim form, so Bangla and Latin spellings of one merchant group, match
+  correction rules and search as the same merchant.
+acceptance:
+  - given: the mentions "স্বপ্ন", "Shwapno", "Swapno" and "Shopno"
+    when: the normalized key is computed for each
+    then: all four produce the same key
+  - given: the same mention processed on any device and on the server
+    when: the key is computed
+    then: the result is byte-identical, with no locale- or platform-dependent behaviour
+  - given: a normalized-key correction rule learned from a Latin-script mention
+    when: a later capture mentions the same merchant in Bangla script
+    then: the rule applies because both mentions reduce to the same key
+```
+
 ---
 
 # BUD — budget
@@ -2668,14 +2926,14 @@ acceptance:
 
 ```yaml
 id: FR-SYN-006
-v: 1
+v: 2
 priority: P0
 status: draft
 area: SYN
 spec: ../04-architecture/sync-protocol.md
 statement: >-
-  An authentication failure during drain pauses the queue and never discards the outbox; the row stays
-  local and a single non-blocking banner is shown.
+  An authentication failure during drain pauses the queue and never discards the outbox; the rows stay
+  in their queued state on the device and a single non-blocking banner is shown.
 acceptance:
   - given: an expired session during drain
     when: the refresh fails
@@ -2705,6 +2963,129 @@ acceptance:
   - given: a row whose media file is missing
     when: the sweep runs
     then: the row is marked failed with an orphan error and offered as a manual entry
+```
+
+```yaml
+id: FR-SYN-008
+v: 1
+priority: P0
+status: draft
+area: SYN
+spec: ../04-architecture/sync-protocol.md
+statement: >-
+  Retry accounting counts only server-acknowledged failures toward abandonment; transport-level
+  failures — DNS errors, timeouts, connection resets — and 5xx or 429 responses never increment the
+  attempt count.
+acceptance:
+  - given: a DNS failure, a timeout, a connection reset, a 5xx and a 429 during drain
+    when: each retry cycle completes
+    then: attempt_count is unchanged in every case
+  - given: a server-acknowledged 400 or 422 response
+    when: retry accounting runs
+    then: attempt_count increments by exactly one
+```
+
+```yaml
+id: FR-SYN-009
+v: 1
+priority: P0
+status: draft
+area: SYN
+spec: ../04-architecture/sync-protocol.md
+statement: >-
+  A worker death between the provider response and the persist is safe under replay: extraction
+  results are unique per capture_id and attempt_no, so a redelivered job persists exactly one
+  extraction_result per attempt and yields exactly one transaction.
+acceptance:
+  - given: the worker is killed between the provider call returning and the result persisting
+    when: the job is redelivered and completes
+    then: exactly one extraction_result exists per capture_id and attempt_no pair, and exactly one transaction results
+  - given: a replayed attempt that would insert a duplicate extraction_result
+    when: the insert runs
+    then: the unique constraint on capture_id and attempt_no makes it a no-op rather than a second row
+```
+
+```yaml
+id: FR-SYN-010
+v: 1
+priority: P0
+status: draft
+area: SYN
+spec: ../04-architecture/sync-protocol.md
+statement: >-
+  A queue redelivery caused by a visibility-timeout expiry while the original worker is still running
+  is handled idempotently on capture_id and attempt_no: the second delivery is a no-op and never
+  produces a second extraction result or a second transaction.
+acceptance:
+  - given: a visibility timeout that expires while the first worker is still processing the job
+    when: the job is delivered to a second worker
+    then: the second delivery is a no-op and exactly one extraction_result and one transaction exist afterwards
+  - given: a pipeline stage with a long vendor call
+    when: the worker begins the stage
+    then: it extends the visibility timeout before the call, so redelivery is the exception rather than the norm
+```
+
+```yaml
+id: FR-SYN-011
+v: 1
+priority: P0
+status: draft
+area: SYN
+spec: ../04-architecture/sync-protocol.md
+statement: >-
+  Transport-failure retries are unlimited: a row retries on the capped backoff schedule indefinitely,
+  never reaches stalled from transport failures alone, and time spent offline never accrues toward
+  abandonment.
+acceptance:
+  - given: 50 consecutive transport failures on one row
+    when: the queue continues retrying
+    then: attempt_count is unchanged, the row is still queued and the backoff delay never exceeds 30 minutes plus jitter
+  - given: a device offline for 14 days with queued rows
+    when: connectivity returns
+    then: every row uploads normally with no abandonment, no downgrade and no accrual from the offline period
+```
+
+```yaml
+id: FR-SYN-012
+v: 1
+priority: P0
+status: draft
+area: SYN
+spec: ../04-architecture/sync-protocol.md
+statement: >-
+  Eight server-acknowledged failures move a row to stalled — a user-visible, retryable state surfaced
+  in the review queue as a prefilled manual-entry draft — and no path deletes the capture or its
+  media.
+acceptance:
+  - given: 8 server-acknowledged rejections of one row
+    when: the eighth is processed
+    then: the row state is stalled and it appears in the review queue as a prefilled manual-entry draft
+  - given: a stalled row
+    when: the user taps retry
+    then: the accrual counter resets and the row returns to queued
+  - given: a stalled row left untouched indefinitely
+    when: any sweep or background job runs
+    then: the capture and its media still exist
+```
+
+```yaml
+id: FR-SYN-013
+v: 1
+priority: P0
+status: draft
+area: SYN
+spec: ../04-architecture/sync-protocol.md
+statement: >-
+  Recovery from any process kill or network fault at any point in the durable write order — write
+  tmp, fsync file, fsync dir, rename, insert, commit, upload, ack — converges to exactly one
+  transaction per capture, zero lost captures and zero orphan blobs older than 10 minutes.
+acceptance:
+  - given: 500 seeded random fault schedules crossing every kill point combined with network faults
+    when: recovery runs after each schedule
+    then: every schedule ends with exactly one transaction per capture, zero lost captures and zero orphan blobs older than 10 minutes
+  - given: a seed that produces a failure
+    when: it is found
+    then: it is committed as a named regression case and re-run in CI thereafter
 ```
 
 ---
@@ -3249,5 +3630,6 @@ acceptance:
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2.0 | 2026-08-10 | Seam-audit fixes (defects 1, 3, 5, 6, 10, 11, 12, 13, 16, 28, 41, 48; rulings K-01/03/04/05/09/10/11/12/14/20). Defined the 17 previously test-only requirements: FR-CAP-013/014/015, FR-PAR-014–018/020/021, FR-SYN-008–013, FR-TXN-011 (159 requirements, 439 acceptance criteria). Category slugs de-prefixed and fallback set to `uncategorized`; redaction fixtures ≥35; injection corpus stated as `AC-v1` ≥40 (currently 47); FR-CAP-090/091 aligned to the ai-pipeline logistic and the date-threshold predicate clause; wrong-amount defined as exact inequality; parse latency split into two named metrics (FR-CAP-075); notification permission moved to day 7 after the first weekly summary (FR-CAP-076/161); TUS trigger >1 MB (FR-CAP-080); FR-CAP-113 observed timings TBD-marked; state names aligned to capture-spec §6.1 (FR-CAP-003, FR-SYN-006); extraction schema path corrected to `schemas/`. |
 | 0.1.0 | 2026-08-10 | First draft. 142 requirements across 9 areas. `CAP` re-scoped to the three P0 surfaces per the founder ruling; all widget, QS tile, Control Center and Siri requirements moved to `WGT` as P1 and marked out of v1. Latency requirements restated around cold launch to capture armed. |
 

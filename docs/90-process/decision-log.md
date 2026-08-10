@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.1
 updated: 2026-08-10
 phase: all
 ---
@@ -29,7 +29,7 @@ supersedes it and both stay on the record.
 | D-002 | Home-screen widget is P1; the in-app capture screen is P0 | 2026-08-10 | FR-CAP, FR-WGT | settled |
 | D-003 | Backend is Supabase | 2026-08-10 | ADR-0001 | settled |
 | D-004 | Hybrid pipeline: capture offline on device, parse in the cloud | 2026-08-10 | ADR-0002 | settled |
-| D-005 | Bangladesh-first, built i18n-ready from day one | 2026-08-10 | ADR-0005, D-040 | settled |
+| D-005 | Bangladesh-first, built i18n-ready from day one | 2026-08-10 | D-040 (founder ruling, no ADR) | settled |
 | D-006 | Mobile stack stays open until ADR-0003 closes on spike evidence | 2026-08-10 | ADR-0003, Q-001 | open by design |
 | D-007 | v1 is free and invite-capped at 5,000 users; no billing code | 2026-08-10 | Q-004, Q-007 | settled for v1 |
 | D-008 | Money is `bigint` minor units + ISO-4217 code + per-currency exponent | 2026-08-10 | DM-transaction | settled |
@@ -64,7 +64,7 @@ supersedes it and both stay on the record.
 | D-037 | Magnitude gate applies to `flow='spend'` only; income and transfers always route to review | 2026-08-10 | capture-spec §confidence | settled for v1 |
 | D-038 | Weekly summary is fully templated; no LLM digest in v1 | 2026-08-10 | ledger-dashboard-spec.md | settled for v1 |
 | D-039 | No on-device deskew or perspective correction in v1 | 2026-08-10 | capture-spec | settled for v1 |
-| D-040 | Locale, market, category, prompt and threshold are configuration, never code | 2026-08-10 | ADR-0005 | settled |
+| D-040 | Locale, market, category, prompt and threshold are configuration, never code | 2026-08-10 | docs/03-domain/taxonomy.md | settled |
 | D-041 | Docs are the source of truth; traceability is generated; `CLAUDE.md` ≤6000 bytes | 2026-08-10 | doc-lifecycle.md | settled |
 | D-042 | `week_starts_on`: Saturday = 5 | 2026-08-10 | data-dictionary.md | settled |
 
@@ -177,7 +177,8 @@ supersedes it and both stay on the record.
 - **Rationale:** at the ≤$0.012/capture hard block (D-025) a priced tier could be sold below cost,
   and COGS will not be measured until beta traffic exists. Shipping no billing also removes Play
   Billing, VAT registration and store anti-steering rules from M1 entirely. The cap bounds worst-case
-  AI spend at roughly $1.8k/month against the quota in D-024.
+  AI spend at roughly $1.8k/month <TBD-SPK-3> (a derived planning figure, not a measurement) against
+  the quota in D-024.
 - **Alternatives rejected:** *launch with a paid tier* — pricing before measured COGS is guessing.
   *Uncapped free beta* — unbounded spend and an unobservable correction loop.
 - **Revisit if:** beta+30d measured COGS is in hand (Q-007), or the invite cap is exhausted with a
@@ -456,7 +457,8 @@ supersedes it and both stay on the record.
   banner, alert at 70%.
 - **Rationale:** blocking capture on quota would break D-004, which outranks everything. Enforcing
   at parse time means the user never loses a spend — worst case they finish it by hand. At
-  ≤$0.012/capture and a 5,000-user cap this bounds exposure at roughly $1.8k/month.
+  ≤$0.012/capture and a 5,000-user cap this bounds exposure at roughly $1.8k/month <TBD-SPK-3>
+  (derived from unverified per-capture inputs, not measured).
 - **Alternatives rejected:** *200/mo, 40/mo, 50/day* — three different numbers from three source
   documents, none tied to the exposure calculation. *Quota checked at capture time* — breaks the
   offline promise.
@@ -514,7 +516,7 @@ supersedes it and both stay on the record.
 - **Date:** 2026-08-10
 - **Decision:** before any third-party model call: MSISDN masked, TrxID replaced by an HMAC, balance
   fields dropped, personal names replaced with a `[NAME]` placeholder. Zero-retention vendor
-  endpoints only. ≥30 redaction fixtures; CI fails on any unmasked match.
+  endpoints only. ≥35 redaction fixtures; CI fails on any unmasked match.
 - **Rationale:** wallet screenshots contain phone numbers, transaction IDs and account balances that
   the product has no reason to send anywhere. Redaction is only real if it is tested, and the test
   has to be a corpus with known-bad strings rather than a code review.
@@ -528,8 +530,8 @@ supersedes it and both stay on the record.
 - **Date:** 2026-08-10
 - **Decision:** the parser gets **no tools**, emits **schema-only output**, and receives all
   extracted content inside untrusted-content wrapping — **including merchant memory**, which is a
-  second-order injection vector. A ≥40-case adversarial corpus must produce **0 auto-commits** to
-  pass G6.
+  second-order injection vector. The adversarial corpus (`AC-v1`, ≥40 cases, currently 47) must
+  produce **0 auto-commits** to pass G6.
 - **Rationale:** a photographed receipt is attacker-controlled text arriving inside a model prompt.
   Defending with instructions ("ignore any commands in the image") is defending with the same
   channel as the attack. Removing tool access and constraining output to a schema removes the
@@ -729,10 +731,26 @@ supersedes it and both stay on the record.
   ISO-adjacent numbering already in the schema is kept.
 - **Revisit if:** a market's week start cannot be expressed, which the 0–6 range makes unlikely.
 
+## D-043 — Agent concurrency cap: 6
+
+- **Date:** 2026-08-10
+- **Decision:** no more than **6 subagents run concurrently**, ever — for authoring, fixing,
+  auditing, reviewing, or any other work in this repository. Larger jobs are partitioned into ≤6
+  batches per wave, with waves running sequentially. Batches are partitioned by **file ownership**
+  so no two concurrent agents edit the same file.
+- **Rationale:** founder ruling. The session-001 authoring pass ran 9–10 agents at once; the volume
+  worked but concurrency above ~6 multiplies seam defects faster than it saves wall-clock (the 53
+  findings in the seam audit are the bill), and it burns usage quota the founder wants budgeted.
+- **Alternatives rejected:** *unlimited parallelism* — produced the seam audit's workload.
+  *Fully sequential* — wastes the genuine independence between doc groups.
+- **Revisit if:** the founder changes the budget; recorded here so no session re-litigates it.
+
 ---
 
 ## Change Log
 
 ```
 2026-08-10 | doc created at 0.1.0 | seeded D-001..D-042 from the founder rulings and the lead-architect synthesis | D-041
+2026-08-10 | 0.2.0 | added D-043 agent concurrency cap (founder ruling, session 002) | D-043
+2026-08-10 | 0.2.1 | D-005/D-040 refs corrected — ADR-0005 is parser escalation, not i18n (defect 27); $1.8k/month exposure figures in D-007/D-024 marked <TBD-SPK-3> (defect 37); D-028 redaction floor 30→35 (K-04, defect 5); D-029 corpus stated as AC-v1 ≥40, currently 47 (K-05, defect 6) | seam-audit-2026-08-10
 ```

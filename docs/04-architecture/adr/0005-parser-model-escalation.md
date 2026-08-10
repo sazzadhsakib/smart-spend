@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 3-architecture
 ---
@@ -47,8 +47,8 @@ prices for the easy 85% is the single largest avoidable cost in the system.
 | | Tier A | Tier B |
 |---|---|---|
 | Model | `claude-haiku-4-5` | `claude-sonnet-5` |
-| Price | $1 / $5 per MTok | $3 / $15 per MTok (introductory $2 / $10 through 2026-08-31) |
-| Traffic | ~85% | escalations only, ~15% target 8% |
+| Price | $1 / $5 per MTok `<TBD-Q-002>` | $3 / $15 per MTok (introductory $2 / $10 through 2026-08-31) `<TBD-Q-002>` — to be recorded in `docs/07-ops/pricing-snapshot.md` with dated citations |
+| Traffic | ~85% | escalations only — assumed ~15%; target ≤ 0.15, fail-band > 0.18 (K-16) |
 | Image | 1568 px (~1 600 image tokens) | full-res original up to 2576 px (up to ~4 784 image tokens) |
 | Thinking | **omitted** — Haiku 4.5 has no adaptive thinking and rejects `output_config.effort` | `thinking: {type:"adaptive"}` + `effort: "medium"` |
 | `max_tokens` | 1024 | **4096** — on Sonnet 5 this caps thinking **plus** text together |
@@ -93,8 +93,8 @@ binary, so a model swap is a config change.
 **Negative / accepted**
 
 - Two prompts to maintain and two eval baselines to hold.
-- Escalation rate is a live cost driver: 15% → 8% is worth ~$0.0013 per capture, and it is driven by
-  normalizer coverage and calibration quality rather than by prompt tweaking.
+- Escalation rate is a live cost driver: 15% → 8% is worth ~$0.0013 per capture `<TBD-SPK-3>`, and
+  it is driven by normalizer coverage and calibration quality rather than by prompt tweaking.
 - Two API surface differences must be honoured rather than assumed away: **Haiku 4.5 rejects
   `effort` and adaptive thinking**, and **Sonnet 5's `max_tokens` covers thinking as well as text**.
   Both are easy to get wrong from memory and both fail loudly only in production.
@@ -114,9 +114,9 @@ binary, so a model swap is a config change.
 
 | # | Evidence | When |
 |---|---|---|
-| E1 | Measured escalation rate on the GS-v1 dev split; ≤18% ceiling, 8% target | M2 |
+| E1 | Measured escalation rate on the GS-v1 dev split; target ≤ 0.15, fail-band > 0.18 (K-16) | M2 |
 | E2 | Measured Tier B output tokens including thinking, and $/capture end to end | SPK-3 |
 | E3 | Accuracy gate on the sealed holdout: amount exact-match ≥97%, currency ≥99%, category top-1 ≥85% | M2 |
 | E4 | Auto-commit ≥70% at wrong-amount ≤1% | M2 |
-| E5 | Adversarial corpus ≥40 cases: **0 auto-commits, 0 schema escapes** | M2 |
+| E5 | Adversarial corpus `AC-v1` (floor ≥40 cases, currently 47 — K-05): **0 auto-commits, 0 schema escapes** | M2 |
 | E6 | Confirmed behaviour under `stop_reason: "refusal"` end to end, including a null `stop_details` | M1 |

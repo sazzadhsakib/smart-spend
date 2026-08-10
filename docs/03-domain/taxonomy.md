@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
+version: 0.2.0
 updated: 2026-08-10
 phase: 3-architecture
 ---
@@ -60,23 +60,25 @@ No code, fixture, threshold, prompt or test ever references a display string.
 
 Slugs are dotted, lower-case, stable forever: `food.groceries`, `transport.rideshare`. Maximum depth
 is 2 (`CHECK (depth <= 2)`), giving room for a third level without a migration; v1 uses depth 0 and
-1 only. In the YAML the key carries a `cat.` namespace prefix; the `slug` column stores the key with
-that prefix removed.
+1 only. **The YAML key is the bare slug itself — no namespace prefix.** Every reference to a
+category anywhere in the tree (YAML, prompts, fixtures, gazetteer, parser enum) uses the bare
+dotted slug. A `cat.`-prefixed form is never a category identity; colour tokens live in their own
+`color.*` namespace (§2.2) so the two vocabularies cannot collide.
 
 ```yaml
 # config/categories/core.yaml
 version: core-2026.08.1
 categories:
-  - key: cat.food
+  - key: food
     parent: null
     selectable: false            # group node — never offered as a choice
-    color_token: cat.food
+    color_token: color.food
     icon_token: icon.basket
     name:  { en: "Food",  bn: "খাবার" }
-  - key: cat.food.groceries
-    parent: cat.food
+  - key: food.groceries
+    parent: food
     selectable: true
-    color_token: cat.food
+    color_token: color.food
     icon_token: icon.basket
     name:  { en: "Groceries", bn: "বাজার" }
     hints: { bn: ["বাজার","মুদি","চাল","ডাল","তেল"], en: ["grocery","bazar","supermarket"] }
@@ -91,22 +93,22 @@ Market-independent. Every market gets these; a market pack only ever **adds**.
 
 | # | Slug | Parent | en | bn | Colour token | Icon token |
 |---|---|---|---|---|---|---|
-| 1 | `food.groceries` | `food` | Groceries | বাজার | `cat.food` | `icon.basket` |
-| 2 | `food.dining` | `food` | Eating out | বাইরে খাওয়া | `cat.food` | `icon.utensils` |
-| 3 | `food.tea_snacks` | `food` | Tea & snacks | চা-নাস্তা | `cat.food` | `icon.cup` |
-| 4 | `transport.rideshare` | `transport` | Ride-hailing | রাইড শেয়ার | `cat.transport` | `icon.car` |
-| 5 | `transport.public` | `transport` | Public transport | গণপরিবহন | `cat.transport` | `icon.bus` |
-| 6 | `transport.fuel` | `transport` | Fuel | জ্বালানি | `cat.transport` | `icon.fuel` |
-| 7 | `bills.utilities` | `bills` | Utilities | ইউটিলিটি বিল | `cat.home` | `icon.bolt` |
-| 8 | `bills.mobile_internet` | `bills` | Mobile & internet | মোবাইল ও ইন্টারনেট | `cat.home` | `icon.signal` |
-| 9 | `housing.rent` | `housing` | Rent | বাড়ি ভাড়া | `cat.home` | `icon.home` |
-| 10 | `health.medical` | `health` | Health | চিকিৎসা | `cat.other` | `icon.cross` |
-| 11 | `shopping.clothing` | `shopping` | Clothing | পোশাক | `cat.other` | `icon.shirt` |
-| 12 | `shopping.general` | `shopping` | Shopping | সাধারণ কেনাকাটা | `cat.other` | `icon.bag` |
-| 13 | `education.tuition` | `education` | Education | শিক্ষা | `cat.other` | `icon.book` |
-| 14 | `family.transfer` | `family` | Family & gifts | পরিবারকে পাঠানো | `cat.other` | `icon.heart` |
-| 15 | `entertainment` | — | Entertainment | বিনোদন | `cat.other` | `icon.play` |
-| 16 | `other` | — | Other | অন্যান্য | `cat.other` | `icon.dots` |
+| 1 | `food.groceries` | `food` | Groceries | বাজার | `color.food` | `icon.basket` |
+| 2 | `food.dining` | `food` | Eating out | বাইরে খাওয়া | `color.food` | `icon.utensils` |
+| 3 | `food.tea_snacks` | `food` | Tea & snacks | চা-নাস্তা | `color.food` | `icon.cup` |
+| 4 | `transport.rideshare` | `transport` | Ride-hailing | রাইড শেয়ার | `color.transport` | `icon.car` |
+| 5 | `transport.public` | `transport` | Public transport | গণপরিবহন | `color.transport` | `icon.bus` |
+| 6 | `transport.fuel` | `transport` | Fuel | জ্বালানি | `color.transport` | `icon.fuel` |
+| 7 | `bills.utilities` | `bills` | Utilities | ইউটিলিটি বিল | `color.home` | `icon.bolt` |
+| 8 | `bills.mobile_internet` | `bills` | Mobile & internet | মোবাইল ও ইন্টারনেট | `color.home` | `icon.signal` |
+| 9 | `housing.rent` | `housing` | Rent | বাড়ি ভাড়া | `color.home` | `icon.home` |
+| 10 | `health.medical` | `health` | Health | চিকিৎসা | `color.other` | `icon.cross` |
+| 11 | `shopping.clothing` | `shopping` | Clothing | পোশাক | `color.other` | `icon.shirt` |
+| 12 | `shopping.general` | `shopping` | Shopping | সাধারণ কেনাকাটা | `color.other` | `icon.bag` |
+| 13 | `education.tuition` | `education` | Education | শিক্ষা | `color.other` | `icon.book` |
+| 14 | `family.transfer` | `family` | Family & gifts | পরিবারকে পাঠানো | `color.other` | `icon.heart` |
+| 15 | `entertainment` | — | Entertainment | বিনোদন | `color.other` | `icon.play` |
+| 16 | `other` | — | Other | অন্যান্য | `color.other` | `icon.dots` |
 
 **Group nodes** (depth 0, `selectable: false`, never offered as a choice, but valid budget scopes):
 `food` খাবার · `transport` যাতায়াত · `bills` বিল · `housing` বাসস্থান · `health` স্বাস্থ্য ·
@@ -116,8 +118,11 @@ Market-independent. Every market gets these; a market pack only ever **adds**.
 group is noise in a picker.
 
 **Colour tokens.** The design system ships exactly four category colours
-(`cat.food` #b7a2ff, `cat.transport` #75c8c1, `cat.home` #e7a7c7, `cat.other` #e0b36c). Categories map
-onto those four; a category never carries a hex value, only a token name.
+(`color.food` #b7a2ff, `color.transport` #75c8c1, `color.home` #e7a7c7, `color.other` #e0b36c).
+Categories map onto those four; a category never carries a hex value, only a token name. Colour
+tokens are namespaced `color.*` — an earlier draft used `cat.*`, which collided with the
+`cat.`-prefixed category-slug spelling that appeared in other documents; category slugs are bare
+dotted and win, so the colour tokens were renamed.
 
 ### 2.3 Reserved rows
 
@@ -293,44 +298,44 @@ version: gaz-bd-2026.08.1
 icu_transliteration: "Bengali-Latin/BGN"   # pinned; see §5.5
 merchants:
   - canonical_name: "Shwapno"
-    default_category: cat.food.groceries
+    default_category: food.groceries
     aliases: ["স্বপ্ন", "Swapno", "Shopno", "Swapna", "SHWAPNO SUPER SHOP", "Shwapno Super Shop"]
     verified: false
   - canonical_name: "Meena Bazar"
-    default_category: cat.food.groceries
+    default_category: food.groceries
     aliases: ["মীনা বাজার", "Mina Bazar", "Meena Bazaar", "MEENA BAZAR"]
     verified: false
   - canonical_name: "Agora"
-    default_category: cat.food.groceries
+    default_category: food.groceries
     aliases: ["আগোরা", "AGORA SUPERSTORE"]
     verified: false
   - canonical_name: "Chaldal"
-    default_category: cat.food.groceries
+    default_category: food.groceries
     aliases: ["চালডাল", "chaldal.com", "CHALDAL LTD"]
     verified: false
   - canonical_name: "Sultan's Dine"
-    default_category: cat.food.dining
+    default_category: food.dining
     aliases: ["সুলতান'স ডাইন", "Sultans Dine", "SULTANS DINE", "Sultan Dine"]
     verified: false
   - canonical_name: "Pathao"
-    default_category: cat.transport.rideshare
+    default_category: transport.rideshare
     aliases: ["পাঠাও", "PATHAO LTD", "Pathao Ride"]
     verified: false
-    notes: "Multi-vertical: Pathao Food resolves to cat.food.dining via a vertical alias."
+    notes: "Multi-vertical: Pathao Food resolves to food.dining via a vertical alias."
   - canonical_name: "Grameenphone"
-    default_category: cat.bills.mobile_internet
+    default_category: bills.mobile_internet
     aliases: ["গ্রামীণফোন", "GP", "Grameen Phone", "GRAMEENPHONE LTD"]
     verified: false
   - canonical_name: "Lazz Pharma"
-    default_category: cat.health.medical
+    default_category: health.medical
     aliases: ["লাজ ফার্মা", "Laz Pharma", "LAZZ PHARMA LTD"]
     verified: false
   - canonical_name: "Aarong"
-    default_category: cat.shopping.clothing
+    default_category: shopping.clothing
     aliases: ["আড়ং", "AARONG", "Arong"]
     verified: false
   - canonical_name: "Daraz"
-    default_category: cat.shopping.general
+    default_category: shopping.general
     aliases: ["দারাজ", "daraz.com.bd", "DARAZ BANGLADESH"]
     verified: false
 ```
