@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: founder
-version: 0.3.0
+version: 0.4.0
 updated: 2026-08-11
 phase: all
 ---
@@ -30,16 +30,16 @@ supersedes it and both stay on the record.
 | D-003 | Backend is Supabase | 2026-08-10 | ADR-0001 | settled |
 | D-004 | Hybrid pipeline: capture offline on device, parse in the cloud | 2026-08-10 | ADR-0002 | settled |
 | D-005 | Bangladesh-first, built i18n-ready from day one | 2026-08-10 | D-040 (founder ruling, no ADR) | settled |
-| D-006 | Mobile stack stays open until ADR-0003 closes on spike evidence | 2026-08-10 | ADR-0003, Q-001 | open by design |
+| D-006 | Mobile stack stays open until ADR-0003 closes on spike evidence | 2026-08-10 | ADR-0003, Q-001 | superseded by D-045 |
 | D-007 | v1 is free and invite-capped at 5,000 users; no billing code | 2026-08-10 | Q-004, Q-007 | settled for v1 |
 | D-008 | Money is `bigint` minor units + ISO-4217 code + per-currency exponent | 2026-08-10 | DM-transaction | settled |
 | D-009 | Retention TTL clocks start at successful parse and suspend during review | 2026-08-10 | ADR-0008 | settled |
-| D-010 | Deterministic Bangla normalizer is an independent second path; no auto-commit unless it agrees with the model within ৳1 | 2026-08-10 | ADR-0004, R-001 | settled |
+| D-010 | Deterministic Bangla normalizer is an independent second path; no auto-commit unless it agrees with the model within ৳1 | 2026-08-10 | ADR-0004, R-001 | superseded by D-045 |
 | D-011 | Two-tier Claude parser: Haiku 4.5 escalating to Sonnet 5 | 2026-08-10 | ADR-0005 | settled |
-| D-012 | Parse runs on `pgmq` + an external worker, never in an Edge Function | 2026-08-10 | ADR-0002 | settled |
+| D-012 | Parse runs on `pgmq` + an external worker, never in an Edge Function | 2026-08-10 | ADR-0002 | superseded by D-045 |
 | D-013 | No insights engine, goals or recurring detection in v1 | 2026-08-10 | roadmap.md | settled for v1 |
-| D-014 | Confidence is computed and calibrated, never model-reported | 2026-08-10 | capture-spec §confidence | settled |
-| D-015 | Auto-commit predicate plus two release gates: ≥70% auto-commit at ≤1% wrong-amount | 2026-08-10 | eval-gates.md | settled |
+| D-014 | Confidence is computed and calibrated, never model-reported | 2026-08-10 | capture-spec §confidence | superseded by D-045 |
+| D-015 | Auto-commit predicate plus two release gates: ≥70% auto-commit at ≤1% wrong-amount | 2026-08-10 | eval-gates.md | superseded by D-045 |
 | D-016 | Canonical latency metric is cold launch → capture armed, not widget tap → DB write | 2026-08-10 | capture-spec, SPK-4 | settled |
 | D-017 | Minimum iOS 17 / Android 10; LOW reference device is 2 GB / Android 11 / Snapdragon 439 class | 2026-08-10 | device-matrix.md | settled |
 | D-018 | UUIDv7 minted on-device before any network call; two server-side dedupe layers | 2026-08-10 | ADR-0006 | settled |
@@ -47,26 +47,29 @@ supersedes it and both stay on the record.
 | D-020 | Unlimited transport retries; 8 server-acknowledged failures → `stalled` in the review queue | 2026-08-10 | ADR-0006 | settled |
 | D-021 | Media budget: images 1568 px / q80 / ≤300 KB (500 KB hard cap); audio Opus 24 kbps mono 16 kHz | 2026-08-10 | ADR-0008 | settled |
 | D-022 | On-device OCR is Latin-digit only; Bangla text always goes to the cloud vision model | 2026-08-10 | ai-pipeline.md | settled |
-| D-023 | Cloud STT is the canonical path; no provider named primary until the bake-off closes | 2026-08-10 | ADR-0004, Q-008 | settled (provider open) |
+| D-023 | Cloud STT is the canonical path; no provider named primary until the bake-off closes | 2026-08-10 | ADR-0004, Q-008 | superseded by D-045 |
 | D-024 | Free tier: 30 AI captures/month, 20/day burst, unlimited manual; quota enforced on parsing, never on capture | 2026-08-10 | capture-spec §quota | settled for v1 |
 | D-025 | Cost budget: ≤$0.012/capture hard block, ≤$0.006 target | 2026-08-10 | cost-model.md, Q-002 | settled |
-| D-026 | GS-v1 = 600 items, dual-annotated with κ bars, 70/30 dev/sealed split | 2026-08-10 | golden-set.md, Q-005, Q-006 | settled |
+| D-026 | GS-v1 = 600 items, dual-annotated with κ bars, 70/30 dev/sealed split | 2026-08-10 | golden-set.md, Q-005, Q-006 | superseded by D-045 |
 | D-027 | FORCE RLS on every table, one policy per verb, generated pgTAP cross-tenant suite blocks merge | 2026-08-10 | security-privacy.md | settled |
 | D-028 | Redaction before any vendor call; zero-retention endpoints only | 2026-08-10 | security-privacy.md | settled |
 | D-029 | Prompt-injection defence is architectural; 0 auto-commits on the adversarial corpus to pass | 2026-08-10 | threat-model.md | settled |
-| D-030 | Encrypted local SQLite (SQLCipher) + WAL + hand-rolled outbox; no ORM sync engine | 2026-08-10 | ADR-0007 | settled |
+| D-030 | Encrypted local SQLite (SQLCipher) + WAL + hand-rolled outbox; no ORM sync engine | 2026-08-10 | ADR-0007 | superseded by D-045 |
 | D-031 | Anonymous sign-in at first launch; phone OTP only at conversion | 2026-08-10 | ADR-0009, Q-009 | settled |
 | D-032 | Category taxonomy: dotted IDs + BD extension pack, table-seeded, parser enum generated from the table | 2026-08-10 | taxonomy.md | settled |
 | D-033 | iOS never records audio from the lock screen; the product never claims it does | 2026-08-10 | capture-spec, copy-deck | settled |
 | D-034 | Keychain items use `AfterFirstUnlockThisDeviceOnly` | 2026-08-10 | security-privacy.md | settled |
 | D-035 | Buckets private; signed read URLs ≤60 s, upload URLs 15 min; `service_role` never on device | 2026-08-10 | security-privacy.md | settled |
 | D-036 | Cloud-AI consent Off ⇒ captures land as manual drafts; nothing queues for parse | 2026-08-10 | auth-onboarding.md | settled |
-| D-037 | Magnitude gate applies to `flow='spend'` only; income and transfers always route to review | 2026-08-10 | capture-spec §confidence | settled for v1 |
+| D-037 | Magnitude gate applies to `flow='spend'` only; income and transfers always route to review | 2026-08-10 | capture-spec §confidence | superseded by D-045 |
 | D-038 | Weekly summary is fully templated; no LLM digest in v1 | 2026-08-10 | ledger-dashboard-spec.md | settled for v1 |
 | D-039 | No on-device deskew or perspective correction in v1 | 2026-08-10 | capture-spec | settled for v1 |
 | D-040 | Locale, market, category, prompt and threshold are configuration, never code | 2026-08-10 | docs/03-domain/taxonomy.md | settled |
-| D-041 | Docs are the source of truth; traceability is generated; `CLAUDE.md` ≤6000 bytes | 2026-08-10 | doc-lifecycle.md | settled |
+| D-041 | Docs are the source of truth; traceability is generated; `CLAUDE.md` ≤6000 bytes | 2026-08-10 | doc-lifecycle.md | superseded by D-045 |
 | D-042 | `week_starts_on`: Saturday = 5 | 2026-08-10 | data-dictionary.md | settled |
+| D-043 | Never more than 6 subagents run concurrently | 2026-08-10 | CLAUDE.md | settled |
+| D-044 | Documentation freeze; cost posture shifts to execution | 2026-08-11 | seam-audit | superseded by D-045 |
+| D-045 | PRD.md + features-matrix.xlsx are the source of truth; stack = React Native + Expo; no auto-commit, no eval pipeline | 2026-08-11 | PRD.md | settled |
 
 ---
 
@@ -768,6 +771,42 @@ supersedes it and both stay on the record.
 - **Revisit if:** implementation reveals that a frozen doc is materially wrong (fix that doc, note
   it here), or the founder re-opens the documentation budget.
 
+## D-045 — PRD + features matrix replace the docs tree; stack and pipeline closed
+
+- **Date:** 2026-08-11
+- **Decision:** founder ruling. `PRD.md` and `features-matrix.xlsx` at the repo root are the sole
+  source of truth. `docs/` becomes superseded reference material, retained but not authoritative.
+  The PRD settles, in one pass and without spikes:
+  1. **Mobile stack: React Native + Expo, TypeScript.** This closes ADR-0003 by decision rather
+     than by SPK-4 evidence; SPK-4 is cancelled.
+  2. **No auto-commit in v1.** Every AI-written row lands `needs_review`, visibly flagged, 1-tap
+     confirmable. This replaces the dual-path normalizer, the per-field confidence thresholds, and
+     the ৳1 agreement gate.
+  3. **No eval pipeline.** Golden set, sealed holdout, calibration, and release eval gates are all
+     cancelled, as is the Bangla normalizer as a gate.
+  4. **Managed services only.** Anthropic Claude (`claude-haiku-4-5`, escalating once to
+     `claude-sonnet-5`) for parsing, a managed STT vendor for speech, Supabase for everything
+     else. No self-hosted models, no fine-tuning.
+  5. **EXP-02 cancelled.** We assume the user can screenshot a wallet app and share it; no
+     FLAG_SECURE investigation and no SMS-screenshot fallback in v1.
+  6. Phase gates G1–G7 and the reviewer-agent passes are retired.
+- **Rationale:** documentation consumed ~5M agent tokens and produced ~60 documents for a product
+  with no code. The remaining risk is not documentary. Every open gate was blocking on evidence
+  that would take longer to gather than to simply decide and correct later. The no-auto-commit
+  ruling is what makes the eval pipeline unnecessary: if a human confirms every AI value once,
+  there is nothing to calibrate and no accuracy claim to defend before launch, and the cost of a
+  wrong parse falls to one tap.
+- **Alternatives rejected:** *run SPK-4 first* — a week of measurement to choose between stacks
+  that would all clear the bar. *Keep the normalizer gate* — it exists only to permit silent
+  auto-commit, which v1 no longer does. *Delete `docs/`* — the data dictionary, taxonomy, and
+  Bangla lexicon are genuinely useful during M1; they are marked superseded instead.
+- **Consequences:** `scripts/trace.mjs` becomes legacy (it indexes `FR-`/`NFR-` IDs in superseded
+  docs) and is no longer a gate. Feature IDs are now `CAP-1`-style, defined in `PRD.md` §4 and
+  mirrored in the matrix. The nine reviewer agents in `.claude/agents/` are retained but unused.
+- **Revisit if:** the no-auto-commit design proves too slow for real users once M2 is in their
+  hands — the fix would be to auto-confirm only after a measured track record, which needs the
+  cost ledger (OPS-4) first.
+
 ---
 
 ## Change Log
@@ -775,6 +814,7 @@ supersedes it and both stay on the record.
 ```
 2026-08-10 | doc created at 0.1.0 | seeded D-001..D-042 from the founder rulings and the lead-architect synthesis | D-041
 2026-08-10 | 0.2.0 | added D-043 agent concurrency cap (founder ruling, session 002) | D-043
+2026-08-11 | 0.4.0 | added D-045 — PRD.md + features-matrix.xlsx become the source of truth; docs/ superseded; ADR-0003 closed (React Native + Expo); no auto-commit and no eval pipeline in v1; SPK-4 and EXP-02 cancelled | D-045
 2026-08-11 | 0.3.0 | added D-044 documentation freeze / execution cost posture (founder ruling, session 003) | D-044
 2026-08-10 | 0.2.1 | D-005/D-040 refs corrected — ADR-0005 is parser escalation, not i18n (defect 27); $1.8k/month exposure figures in D-007/D-024 marked <TBD-SPK-3> (defect 37); D-028 redaction floor 30→35 (K-04, defect 5); D-029 corpus stated as AC-v1 ≥40, currently 47 (K-05, defect 6) | seam-audit-2026-08-10
 ```

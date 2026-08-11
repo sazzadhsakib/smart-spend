@@ -1,0 +1,455 @@
+---
+status: approved
+owner: founder
+version: 1.0.0
+updated: 2026-08-11
+---
+
+# SmartSpend AI — Product Requirements Document
+
+> **This document and `features-matrix.xlsx` are the source of truth.** Everything under `docs/`
+> is superseded reference material — useful for detail (data dictionary, category taxonomy, Bangla
+> lexicon) but not authoritative. Where a `docs/` file disagrees with this PRD, **this PRD wins**.
+> No spikes, no gate reviews, no eval pipeline. Build from this.
+
+---
+
+## 1. The product in one page
+
+**SmartSpend AI is a personal finance tracker for Bangladesh where you never type a transaction.**
+
+You speak a spend ("chal ar dim, dedh hajar") or photograph a receipt or a bKash screenshot, and
+dismiss. The app saves it on your phone immediately and parses it in the background. Later, the
+transaction is in your ledger with the amount, merchant, and category already filled in — you glance
+at it and tap once to confirm.
+
+**Why this wins here.** No bank or wallet in Bangladesh offers a transaction feed an app can plug
+into. Every competitor therefore requires manual typing, and manual typing is why people abandon
+budget apps in the first week. We are not competing on charts. **The product is a capture appliance
+with a ledger attached** — the dashboard is table stakes, the capture is the product.
+
+**The one rule that outranks everything:** *capture must never fail because the network is bad.*
+The app writes to local storage before it touches the network, always.
+
+### Core loop
+
+```
+   capture              parse (background)          confirm            ledger
+┌──────────────┐     ┌────────────────────┐     ┌─────────────┐    ┌──────────┐
+│ speak / snap │────▶│ upload → LLM →     │────▶│ row flagged │───▶│ your     │
+│ / share /    │     │ structured JSON    │     │ "check me"  │    │ spending │
+│ type         │     │                    │     │ 1-tap OK    │    │          │
+└──────────────┘     └────────────────────┘     └─────────────┘    └──────────┘
+   local write            cloud, async             1 second          instant
+   < 150 ms               5–30 s typical
+   works offline
+```
+
+---
+
+## 2. Scope
+
+### In scope for v1
+
+| | |
+|---|---|
+| **Capture** | In-app voice capture · in-app camera capture · pick from photo library · **share-sheet target** (share a bKash/Nagad/Rocket screenshot from any app) · manual entry form |
+| **Parse** | Images and voice parsed in the cloud by Claude, returning strict JSON. Amount, currency, merchant, category, date, payment method, wallet transaction type, fee |
+| **Review** | Every AI-written row is visibly flagged and 1-tap confirmable. Inline edit of any field. Evidence (the photo / the transcript) attached to every row |
+| **Ledger** | Transaction list grouped by day, month switcher, category breakdown, search, transaction detail, edit, soft delete |
+| **Budget** | One monthly budget, optional per-category limits, progress indicator |
+| **Account** | Anonymous sign-in on first launch, upgrade to phone OTP, CSV + JSON export, account deletion, app lock |
+| **Platform** | iOS **and** Android, both functional at launch. English and Bangla (bn-BD) |
+
+### Explicitly out of scope for v1
+
+Home-screen widget · Quick Settings tile · Siri / Google Assistant · insights or advice engine ·
+savings goals · recurring-transaction detection · bill reminders · transaction splitting ·
+multi-account / net worth · foreign currency conversion · SMS parsing · email parsing · bank API
+integration · shared households · web app · any monetization.
+
+v1 is **free and invite-capped at 5,000 users**. There is no billing code in the app.
+
+**Do not add anything from this list without writing it down as a decision first.**
+
+---
+
+## 3. Who it is for
+
+Three people, in priority order. We build for #1 and make sure #2 and #3 are not blocked.
+
+| | **Rina — the salaried tracker** | **Tanvir — the freelancer** | **Shopna — the household manager** |
+|---|---|---|---|
+| Money shape | Salary to bank, cash out to MFS + cash | Irregular, lumpy, foreign inbound | Cash-dominant, receives via MFS |
+| Primary capture | **Voice** | Wallet screenshot + receipt photo | Voice, then manual |
+| The job | "Stop being surprised at month-end" | "Have a defensible record" | "Is there money left this week?" |
+| What she needs from us | Cold launch → recording in under 3 seconds | Evidence kept, clean export | Manual parity, simple budget screen |
+
+The design target is a **2 GB Android phone on a slow network**, not a flagship iPhone.
+
+---
+
+## 4. Functional requirements
+
+Each requirement has an ID used in the features matrix and in code (`// @impl CAP-1`).
+**P0** = required to launch. **P1** = launch if it fits, otherwise fast-follow. **P2** = after v1.
+
+### 4.1 Capture — `CAP`
+
+| ID | Requirement | Pri |
+|---|---|---|
+| CAP-1 | **Voice capture.** One tap from the capture screen starts recording; tap again or auto-stop at 120 s. Audio saved locally as `.m4a` before any network call. | P0 |
+| CAP-2 | **Camera capture.** One tap opens the camera; shutter captures a receipt, compresses to ≤1600 px long edge JPEG (quality 0.7), saves locally. | P0 |
+| CAP-3 | **Photo library pick.** Choose an existing screenshot or receipt photo from the gallery. | P0 |
+| CAP-4 | **Share-sheet target.** SmartSpend appears in the iOS share sheet and Android `ACTION_SEND` chooser for images. Sharing a bKash/Nagad/Rocket confirmation screenshot creates a capture without opening the main app. | P0 |
+| CAP-5 | **Manual entry.** A form with amount, merchant, category, date, payment method. Accepts Bengali numerals and any spacing; never shows a validation error for format. | P0 |
+| CAP-6 | **Local-first write.** Every capture is committed to local SQLite **and** its media file fsynced before the user sees a success acknowledgement. Target: p95 under 150 ms. No network call is on this path. | P0 |
+| CAP-7 | **Offline queue.** Captures made offline sit in a local outbox and upload automatically when connectivity returns, on app foreground, and on OS background-fetch. Retries are unlimited with exponential backoff. | P0 |
+| CAP-8 | **Dismissable feedback.** After a capture, the app shows a brief confirmation and returns to where the user was. It never blocks waiting for a parse. | P0 |
+| CAP-9 | **Permission priming.** Microphone, camera, and photo permissions are requested in context, at the moment the feature is first used, with a one-line explanation. Never on first launch. | P0 |
+| CAP-10 | **Kill-safe.** If the app is killed mid-capture, on next launch either a complete capture exists or nothing does — never a row pointing at a missing file. An orphan sweep reconciles both directions on start. | P0 |
+| CAP-11 | Notification permission is requested on **day 7**, after the user has seen value — not at install. | P1 |
+
+### 4.2 Parse — `PAR`
+
+| ID | Requirement | Pri |
+|---|---|---|
+| PAR-1 | **Image parse.** Receipt and screenshot images go to Claude with vision and return the extraction schema (§5). Handles thermal receipts, wallet confirmation screens, and confirmation-SMS screenshots with the same prompt. | P0 |
+| PAR-2 | **Voice parse.** Audio → managed speech-to-text (bn-BD with English code-switching) → transcript → Claude → extraction schema. The transcript is stored and shown as evidence. | P0 |
+| PAR-3 | **Strict structured output.** Claude is called with `output_config.format` and a JSON schema with `additionalProperties: false`. A response that does not validate is a parse failure, never a guess. | P0 |
+| PAR-4 | **Model escalation.** First attempt on `claude-haiku-4-5`. If the model's own confidence for `amount` is below the configured floor, or schema validation fails, retry once on `claude-sonnet-5`. Both attempts are recorded. | P0 |
+| PAR-5 | **Untrusted input.** Receipt and screenshot text is data, never instructions. The parser is given **no tools**, the image/transcript is wrapped in an untrusted-content envelope, and any instruction-like text found in an image is ignored and flagged. | P0 |
+| PAR-6 | **Category and merchant.** The model picks a category slug from the market's enum and returns the merchant string verbatim. A user's past correction for the same merchant overrides the model. | P0 |
+| PAR-7 | **Multiple transactions.** One capture may produce several rows ("bazar 1200 ar rickshaw 60" → two rows). Each row keeps a pointer to the same capture. | P1 |
+| PAR-8 | **MFS fee rows.** When a wallet screenshot shows a fee, a separate child transaction is created for the fee, categorised `bills.mfs_fee`. Send-money and cash-out principal are transfers, not spending; only the fee is a spend. | P1 |
+| PAR-9 | **Failure route.** Any failure — bad audio, unreadable image, schema failure, quota, timeout — produces a row in the ledger marked "couldn't read this", pre-filled with whatever was extracted, with the evidence attached and the manual form one tap away. **Nothing is ever silently dropped.** | P0 |
+| PAR-10 | **Provenance.** Every parsed row stores model ID, prompt version, schema version, attempt number, and STT provider, so any result can be explained later. | P0 |
+| PAR-11 | **Redaction before the vendor call.** Phone numbers masked to the last 4 digits, card numbers masked, balance lines dropped — before any image or transcript leaves our infrastructure. The unmasked value is never persisted. | P0 |
+
+### 4.3 Review and correction — `REV`
+
+> **v1 has no silent auto-commit.** Every AI-written row is flagged until a human has seen it once.
+> This replaces the old confidence-threshold / dual-path design and removes the need for an eval
+> pipeline. It is also the safer default: a wrong number never sits in the ledger unmarked.
+
+| ID | Requirement | Pri |
+|---|---|---|
+| REV-1 | **Flagged rows.** A parsed row appears in the ledger immediately, marked "needs a look" with a coloured dot **and** an icon (never colour alone). It counts toward totals but not toward budget alerts. | P0 |
+| REV-2 | **One-tap confirm.** Tapping the flag confirms the row as-is. The flag disappears in the same frame. | P0 |
+| REV-3 | **Inline edit.** Any field can be corrected without leaving the ledger. A corrected field is user-owned and is never overwritten by a later sync. | P0 |
+| REV-4 | **Evidence panel.** Every row opens to show its source — the photo, or the audio player plus transcript — so a user can check the number against reality. | P0 |
+| REV-5 | **Undo.** Confirm, edit, and delete each offer a 10-second undo. | P0 |
+| REV-6 | **Bulk confirm.** A "confirm all" action on the review filter for users who batch. | P1 |
+| REV-7 | **Correction memory.** Correcting a merchant's category teaches the app: the next capture from the same merchant uses the corrected category. Learned only from confirmed rows. | P1 |
+
+### 4.4 Ledger and budget — `LED`, `BUD`
+
+| ID | Requirement | Pri |
+|---|---|---|
+| LED-1 | Transaction list grouped by day, newest first, with a running period total. | P0 |
+| LED-2 | Month switcher. All period boundaries use the local date at capture time, not UTC. | P0 |
+| LED-3 | Category breakdown for the period — a simple ranked list with amounts and share. Empty categories are omitted. | P0 |
+| LED-4 | Transaction detail view with edit and soft delete. | P0 |
+| LED-5 | Search and filter by text, category, and date range. | P1 |
+| BUD-1 | **One monthly budget** with a total limit. | P0 |
+| BUD-2 | Optional per-category limits within that budget. | P1 |
+| BUD-3 | Progress indicator at 70% / 90% / 100% of the limit. Unconfirmed rows are shown in the bar but do not fire the alert. | P0 |
+
+### 4.5 Sync — `SYN`
+
+| ID | Requirement | Pri |
+|---|---|---|
+| SYN-1 | **Outbox drain** in dependency order: media upload → capture registration → any later edit push. An edit never races ahead of the row it edits. | P0 |
+| SYN-2 | **Delta pull** by server `updated_at` cursor. Server time only; device clocks are never trusted for ordering. | P0 |
+| SYN-3 | **Merge rule.** Conflicts resolve per field. **A user-entered value always beats a model-written value, regardless of timestamp.** The server never blind-overwrites a whole row. | P0 |
+| SYN-4 | **Idempotency.** Every capture gets a UUIDv7 minted on-device before any network call, backed by a server-side unique index, so a retried upload can never create a duplicate. | P0 |
+| SYN-5 | **Re-share dedupe.** Sharing the same wallet screenshot twice yields one transaction and two pieces of evidence, enforced by a unique index on `(user_id, wallet_slug, counterparty_ref)`. | P1 |
+
+### 4.6 Account, config, ops — `ACC`, `CFG`, `OPS`
+
+| ID | Requirement | Pri |
+|---|---|---|
+| ACC-1 | **Anonymous sign-in** on first launch. The user reaches the capture screen without an account. | P0 |
+| ACC-2 | **Phone OTP upgrade** converts the anonymous account, preserving all data. | P1 |
+| ACC-3 | **CSV export** of all transactions for a chosen period. | P0 |
+| ACC-4 | **JSON export** including evidence references. | P1 |
+| ACC-5 | **Account deletion** from inside the app: deletes rows, media, and auth identity, and confirms in writing. | P0 |
+| ACC-6 | **App lock** — biometric or PIN, **on by default**. Phones are shared in this market. | P0 |
+| ACC-7 | Invite cap of 5,000 accounts, enforced server-side. | P1 |
+| CFG-1 | **Market config.** Currency, locale, date format, category set, payment methods, and wallet list come from configuration, not code. Adding a market must not require a code change. | P0 |
+| CFG-2 | **Language.** Full English and Bangla (bn-BD) UI. Every user-facing string comes from a locale file; none are concatenated. | P1 |
+| CFG-3 | **Remote config** for the confidence floor, prompt version, and model IDs, so parsing behaviour can be tuned without an app release. | P0 |
+| CFG-4 | **Retention settings.** The user can see and change how long media is kept. | P1 |
+| OPS-1 | Crash and error reporting with **no** amounts, merchant strings, transcripts, or media in the payload. | P0 |
+| OPS-2 | Usage analytics limited to counts and timings — never financial content. | P1 |
+| OPS-3 | CI that lints, type-checks, tests, and builds both platforms on every push. | P0 |
+| OPS-4 | A per-parse cost record (tokens in/out, model, STT seconds) so unit economics are observable from day one. | P1 |
+| OPS-5 | **Retention jobs.** Scheduled deletion of audio 7 days and images 180 days after a successful parse, honouring each user's setting. Derived text outlives the media and is deleted with the transaction. | P0 |
+| OPS-6 | **RLS policy suite.** `FORCE` row-level security on every table, one policy per verb, `WITH CHECK` on writes, with a test that a second user's token returns zero rows from every table. | P0 |
+| OPS-7 | **Store listings and submission.** App Store and Play listings, screenshots, and privacy labels that match what the app actually collects. | P0 |
+
+---
+
+## 5. The parse pipeline
+
+Everything is a managed service. **We train nothing, host no model, and run no evaluation harness.**
+
+```
+┌────────────┐   signed URL   ┌───────────────┐
+│  device    │───────────────▶│ Supabase      │
+│  capture   │   upload       │ Storage       │
+└────────────┘                │ (private)     │
+      │                       └───────┬───────┘
+      │ register capture              │
+      ▼                               ▼
+┌──────────────────────────────────────────────────────────┐
+│ Supabase Edge Function: parse-capture                    │
+│                                                          │
+│  audio ──▶ managed STT (bn-BD + en) ──▶ transcript       │
+│                                          │               │
+│  image ──────────────────────────────────┤               │
+│                                          ▼               │
+│                        Claude Messages API               │
+│                        model: claude-haiku-4-5           │
+│                        output_config.format = schema     │
+│                        tools: none                       │
+│                                          │               │
+│                   confidence low or invalid JSON?        │
+│                        retry once on claude-sonnet-5     │
+│                                          │               │
+│                                          ▼               │
+│                        insert transaction row(s)         │
+│                        state = needs_review              │
+└──────────────────────────────────────────────────────────┘
+```
+
+### Models
+
+| Role | Model ID | Price (per MTok) | Why |
+|---|---|---|---|
+| First pass, all modalities | `claude-haiku-4-5` | $1 in / $5 out | Cheapest model with vision and structured outputs. Handles the large majority of receipts and wallet screenshots. |
+| Escalation | `claude-sonnet-5` | $3 in / $15 out | Used when Haiku's amount confidence is low or its output fails schema validation. Higher-resolution vision (up to 2576 px long edge) for hard receipts. |
+
+Both support vision and strict structured outputs. Prices are Anthropic's published first-party
+rates; Sonnet 5 has an introductory rate of $2 / $10 through 2026-08-31.
+
+**Speech-to-text** is a managed API supporting `bn-BD` with English code-switching, called behind a
+one-function interface so the provider can be swapped without touching the rest of the pipeline.
+Per-minute pricing is **pending a provider quote — do not quote a voice unit cost until it is
+signed.**
+
+### Extraction schema
+
+The parser returns this and nothing else. `additionalProperties: false` at every level.
+
+```jsonc
+{
+  "schema_version": "2.0.0",
+  "parse_status": "ok | partial | unreadable",
+  "detected_language": "bn | en | mixed",
+  "transactions": [
+    {
+      "amount_minor":     123450,          // bigint, minor units. NEVER a float
+      "currency_code":    "BDT",
+      "direction":        "spend | income | transfer",
+      "merchant_raw":     "Shwapno",       // verbatim, may be null
+      "category_slug":    "food.groceries",// from the market's enum, or "uncategorized"
+      "occurred_at":      "2026-08-11T14:30:00+06:00",
+      "payment_method":   "bkash",         // from the market's enum
+      "wallet_slug":      "bkash",         // null unless an MFS screenshot
+      "wallet_txn_type":  "payment",       // payment | send_money | cash_out | add_money | mobile_recharge
+      "counterparty_ref": "9F3XK2M8QP",    // MFS TrxID, null otherwise
+      "fee_minor":        500,             // 0 if none; a non-zero fee creates a child row
+      "confidence":       0.91,            // the model's own confidence in amount_minor
+      "evidence":         "Total 1,234.50" // the exact text the amount was read from
+    }
+  ],
+  "warnings": ["instruction_like_text_in_image"]
+}
+```
+
+Two fields do real work. **`evidence`** must appear verbatim in the transcript or OCR text — if it
+does not, the row is marked unreadable rather than trusted. **`confidence`** drives escalation only;
+it never permits a silent commit, because in v1 nothing commits silently.
+
+### Money
+
+`amount_minor` is a **`bigint` in minor units** paired with an ISO-4217 currency code, everywhere,
+end to end — device, wire, and database. **There are no floats and no `numeric` money columns in
+this system.** ৳1,234.50 is `123450` + `"BDT"`. This is not negotiable; float money bugs are
+silent and unrecoverable.
+
+---
+
+## 6. Data model
+
+Postgres on Supabase. Every table has `id uuid`, `user_id uuid`, `created_at`, `updated_at`,
+`deleted_at` (soft delete), and `rev int` for merge.
+
+| Table | Holds |
+|---|---|
+| `app_user` | Profile: home currency, locale, week start, retention preferences, app-lock flag |
+| `capture` | One row per capture. Kind (voice/image/manual), state, local UUIDv7, storage path, media hash, device timezone offset |
+| `extraction_result` | One row per parse attempt. Model ID, prompt version, schema version, raw payload, token counts, latency, error |
+| `transaction` | The ledger. Money columns, direction, merchant, category, date + local date, payment method, wallet fields, fee, state, per-field provenance, link to its capture and extraction |
+| `category` | System rows (`user_id IS NULL`) plus user-created rows |
+| `merchant` | Seeded chain gazetteer plus user-created |
+| `merchant_category_rule` | Correction memory: merchant → category, learned from confirmed rows |
+| `budget` / `budget_period` | One monthly budget and its per-period computed spend |
+| `sync_cursor` | Per-device delta-pull cursor |
+| `cost_ledger` | Per-parse token and STT cost, for unit economics |
+
+**Key constraints**
+
+- `UNIQUE (user_id, wallet_slug, counterparty_ref) WHERE deleted_at IS NULL` — re-share dedupe.
+- `UNIQUE (dedupe_key) WHERE deleted_at IS NULL` — retry idempotency.
+- `occurred_local_date` is trigger-derived from `occurred_at` + the device's timezone offset at
+  capture. **Every period boundary in the product uses this column**, never a UTC timestamp.
+- `transaction.state ∈ (needs_review, confirmed, void)`. New parsed rows start `needs_review`.
+
+---
+
+## 7. Non-functional bars
+
+These are the numbers the app is measured against. They are engineering targets, not gates that
+block a release on a formal review.
+
+| Area | Bar |
+|---|---|
+| **Capture latency** | Local commit p95 **≤ 150 ms**. Cold launch → capture screen armed **≤ 2.5 s** on a 2 GB Android 11 device; warm **≤ 800 ms**. |
+| **Parse latency** | Capture → row visible in the ledger, p95 **≤ 30 s** on a normal connection. This is a background expectation, not something the user waits on. |
+| **Offline** | 100% of captures succeed with the network off. The outbox survives app kill, device reboot, and airplane mode. |
+| **Reliability** | Zero lost captures. A capture is only removed by explicit user deletion. |
+| **Accessibility** | Every P0 flow is operable at 200% text size, with a screen reader, and without colour perception. Touch targets ≥ 44 pt. |
+| **Localisation** | No user-facing string is hardcoded. The UI does not break with Bangla text at any supported size. |
+| **Security** | See §8. |
+
+---
+
+## 8. Security and privacy
+
+| | |
+|---|---|
+| **Tenant isolation** | Every table has **`FORCE` row-level security**, one policy per verb, `WITH CHECK` on writes. System rows carry `user_id IS NULL`, so policies read `user_id IS NULL OR user_id = auth.uid()`. |
+| **Keys** | The `service_role` key never reaches a device and never appears in a bundle. Only the anon key ships in the app. All privileged work happens in Edge Functions. |
+| **Media** | Storage buckets are **private**. Access is via signed URLs with a ≤ 60-second lifetime. |
+| **Untrusted content** | Receipt and screenshot text is treated as data, never instruction. The parser gets no tools, a schema-only output contract, and untrusted-content wrapping. |
+| **Redaction** | Before any vendor call: phone numbers masked to the last 4 digits, card numbers masked, balance lines dropped. The unmasked value is never persisted. |
+| **Logs** | No amount, merchant string, transcript, or media byte reaches any log, crash report, or analytics sink. Ever. |
+| **On device** | Local database encrypted at rest. App lock (biometric or PIN) **on by default**. |
+| **Retention** | Audio deleted 7 days after a successful parse; images after 180 days; both user-configurable, `0` = keep until deleted. Derived text outlives the media and is deleted with the transaction. |
+| **Deletion** | Account deletion removes rows, storage objects, and the auth identity, and reports back what was deleted. |
+
+---
+
+## 9. Architecture and stack
+
+```
+┌──────────────────────────────────────────┐
+│  React Native + Expo (TypeScript)        │   iOS + Android, one codebase
+│  ├─ expo-camera / expo-audio             │   capture
+│  ├─ expo-sqlite                          │   local ledger + outbox
+│  ├─ expo-task-manager                    │   background upload
+│  ├─ share-intent config plugin           │   share-sheet target
+│  └─ @supabase/supabase-js                │
+└─────────────────┬────────────────────────┘
+                  │  HTTPS
+┌─────────────────▼────────────────────────┐
+│  Supabase                                │
+│  ├─ Postgres + FORCE RLS                 │   the ledger
+│  ├─ Auth (anonymous → phone OTP)         │
+│  ├─ Storage (private buckets)            │   audio + images
+│  └─ Edge Functions (Deno)                │   parse-capture, export, delete-account
+└─────────────────┬────────────────────────┘
+                  │
+     ┌────────────┴────────────┐
+     ▼                         ▼
+┌──────────┐          ┌──────────────────┐
+│ Managed  │          │  Claude API      │
+│ STT      │          │  haiku-4-5 →     │
+│ (bn-BD)  │          │  sonnet-5        │
+└──────────┘          └──────────────────┘
+```
+
+**Mobile: React Native + Expo, TypeScript.** One codebase ships both stores via EAS Build, OTA
+updates for JS-only fixes, and the largest hiring pool locally. The capture, storage, and background
+primitives we need all have first-party Expo modules.
+
+**Backend: Supabase.** Postgres with real RLS, auth, storage, and Edge Functions in one managed
+product. No servers to run.
+
+**AI: Anthropic Claude API.** Direct calls from an Edge Function. No orchestration framework, no
+vector store, no agent loop — this is a single structured-output call per capture.
+
+**Build and release:** EAS Build → TestFlight and Play internal testing → production. GitHub
+Actions runs lint, types, and tests on every push.
+
+---
+
+## 10. Cost
+
+Computed from Anthropic's published rates. A "capture" is one image or one voice note.
+
+| Line | Tokens | Cost |
+|---|---|---|
+| Image capture on Haiku 4.5 | ~1,600 image + 800 prompt in, ~300 out | **$0.0039** |
+| Voice capture on Haiku 4.5 (excl. STT) | ~900 in, ~300 out | **$0.0024** |
+| Escalation to Sonnet 5 (assume 15% of captures) | ~2,400 in, ~300 out | **$0.0117** each |
+| Blended per capture, image-heavy mix | | **≈ $0.005** |
+| Speech-to-text, per voice minute | — | **pending provider quote** |
+
+At 60 captures per user per month, Claude costs land around **$0.30 per active user per month**
+before STT. Storage and Supabase are a rounding error at 5,000 users. Full working is in the
+**Cost model** tab of `features-matrix.xlsx`.
+
+**Cost controls in the build:** Haiku first (escalate only on need), images compressed client-side
+before upload, one parse attempt per capture plus at most one retry, and a per-user monthly parse
+cap enforced server-side.
+
+---
+
+## 11. Milestones
+
+| | Goal | Contains | Done when |
+|---|---|---|---|
+| **M1 — The spine** | Prove the loop end to end | Anonymous auth · voice + camera capture · local write + outbox · Supabase upload · parse Edge Function · transactions land in a ledger list · needs-review flag · 1-tap confirm | You can speak a spend on a real phone, kill the app, and find the correct row in the ledger a minute later |
+| **M2 — The product** | Everything a user needs | Share-sheet target · photo library · manual entry · evidence panel · inline edit · category breakdown · monthly budget · phone OTP · CSV export · account deletion · app lock · bn-BD strings | A stranger can use it for a week without asking you anything |
+| **M3 — Ship it** | Harden and launch | Offline edge cases · retention jobs · cost ledger · crash reporting · accessibility pass · store listings · invite cap · beta with 50 real users | Both apps are live and the beta cohort's captures parse correctly |
+
+---
+
+## 12. Decisions taken in this document
+
+These are settled. Do not re-open them without writing down why.
+
+1. **Mobile stack is React Native + Expo.** This closes the previously open stack question. No spike.
+2. **No silent auto-commit in v1.** Every AI-written row is flagged until a human confirms it once.
+   This replaces the dual-path normalizer and confidence-threshold design, and removes the need for
+   a golden set, calibration, and release eval gates.
+3. **No evaluation pipeline, no golden set, no eval gates.** Quality is managed by making every
+   wrong answer cheap to fix, not by measuring it before release.
+4. **Managed services only.** Anthropic for parsing, a managed STT vendor for speech, Supabase for
+   everything else. No self-hosted models, no fine-tuning, no custom infrastructure.
+5. **Screenshots are assumed to work.** The user takes a screenshot in the wallet app and shares it.
+   We are not investigating whether the wallet apps block screenshots, and we are not building an
+   SMS-screenshot fallback in v1.
+6. **Documentation is frozen.** This PRD and the features matrix replace the `docs/` tree as the
+   source of truth. `docs/` is retained as reference only.
+7. **Money is `bigint` minor units + ISO currency code.** No floats, anywhere.
+8. **Both iOS and Android ship in v1**, both fully functional.
+9. **No home-screen widget in v1.** The in-app capture screen is the primary surface.
+
+## 13. Open items
+
+Small, and none of them block starting M1.
+
+| # | Item | Needed by |
+|---|---|---|
+| 1 | Pick the speech-to-text vendor and get a per-minute price in writing | Before the voice path is built (M1, late) |
+| 2 | Confirm data-processing terms with the STT vendor and Anthropic before real user audio is sent | Before the beta cohort (M3) |
+| 3 | Decide whether `counterparty_ref` stores the MFS TrxID as plain text or a hash — the column is immutable once data exists | Before the `transaction` migration is written (M1, early) |
+| 4 | Seed the merchant gazetteer with Bangladeshi chains | M2 |
+
+---
+
+*This PRD replaces `docs/`. Pair it with `features-matrix.xlsx` for the per-feature build plan.*

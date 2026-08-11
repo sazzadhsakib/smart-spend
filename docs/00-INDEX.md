@@ -1,20 +1,42 @@
 ---
-status: approved
+status: superseded
 owner: founder
-version: 1.1.0
-updated: 2026-08-10
+version: 2.0.0
+updated: 2026-08-11
+superseded_by: ../PRD.md
 ---
 
-# Documentation index
+# Documentation index — SUPERSEDED
 
-Source of truth for SmartSpend AI. `CLAUDE.md` at the repo root is the agent contract and is read
-first; this file is the map.
+> # ⚠️ This tree is no longer the source of truth.
+>
+> **`PRD.md` and `features-matrix.xlsx` at the repo root replace it** (D-045, 2026-08-11).
+> Read those first — and, for most tasks, only those.
+>
+> **These files are kept as reference, not as spec.** They hold detail the PRD deliberately does
+> not repeat and that M1 will actually want:
+>
+> | Still useful | Where |
+> |---|---|
+> | Every table and column, with types and constraints | `03-domain/data-dictionary.md` |
+> | The 16 core categories + the Bangladesh pack, slugs and Bangla names | `03-domain/taxonomy.md` |
+> | Bangla number and spending lexicon (হাজার / সাড়ে / দেড়, Banglish) | `02-requirements/glossary.md` |
+> | Merchant gazetteer seed roster and matching thresholds | `03-domain/taxonomy.md` §5 |
+> | Design tokens carried from the v0 prototype, with contrast ratios | `05-ux/design-system.md` |
+> | Wallet transaction-type economics (send_money vs payment vs cash_out) | `03-domain/taxonomy.md` §4.2 |
+>
+> **Everything else here is out of date by design.** In particular these are cancelled and must
+> not be built from: the phase/gate process (G1–G7), the reviewer-agent gates, the golden set,
+> eval gates and calibration, the Bangla amount normalizer as an auto-commit gate, the SPK-*
+> spikes and EXP-02, the `FR-`/`NFR-` requirement IDs, and the open mobile-stack question
+> (ADR-0003 — closed: React Native + Expo).
+>
+> **Where anything here disagrees with `PRD.md`, the PRD wins.** Do not edit these files to
+> reconcile them; fix the PRD if the PRD is wrong.
 
-**Current phase:** Discovery → Requirements. **Open gate:** G1 (Discovery). See `session/STATE.md`.
+## Historical read order
 
-## Read order
-
-Do not bulk-read this tree. Read `session/STATE.md`, then this index, then only what your task needs.
+The map below describes the tree as it was authored. Kept for navigation only.
 
 | # | If you are… | Read |
 |---|---|---|
