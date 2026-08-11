@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.2.1
-updated: 2026-08-10
+version: 0.3.0
+updated: 2026-08-11
 phase: all
 ---
 
@@ -745,6 +745,29 @@ supersedes it and both stay on the record.
   *Fully sequential* — wastes the genuine independence between doc groups.
 - **Revisit if:** the founder changes the budget; recorded here so no session re-litigates it.
 
+## D-044 — Documentation freeze; cost posture shifts to execution
+
+- **Date:** 2026-08-11
+- **Decision:** the M1 documentation set is **done** and frozen. From session 003 onward:
+  (a) no new docs, no stub-filling, no tree-wide audits, no reviewer-gate ceremony — docs change
+  only when a spike result or a decision changes them; (b) the formal G1/G2 reviewer passes are
+  **skipped**; `requirements-auditor` runs **once**, later, scoped only to what M1 actually
+  implements, immediately before code is written; (c) the main session does the work by default —
+  agents are for genuinely parallel, file-isolated jobs only, still ≤6 (D-043); (d) the only
+  recurring automated checks are `node scripts/trace.mjs --check` and `npm run docs:size`.
+- **Rationale:** founder ruling. Documentation consumed ~5M agent tokens and has reached the point
+  where further review finds seams in prose that no user will ever read. The remaining risk in this
+  product is not documentary — it is EXP-02 (FLAG_SECURE) and SPK-4 (cold-launch on a low-end
+  Android), both of which are measurements, not writing. Spending the budget on reviewer waves
+  delays the one gate (ADR-0003) that blocks every line of code.
+- **Alternatives rejected:** *run the G1+G2 reviewer wave first* — it was the standing plan in
+  `session/STATE.md` after session 002 and is explicitly superseded by this decision; it would
+  produce `Q-nnn` items about documents that implementation is about to invalidate anyway.
+  *Delete the reviewer agents* — they stay; `requirements-auditor` is still run once at G5 scope,
+  and the G3/G5/G6 reviewers still apply to code and schema diffs, which are not frozen.
+- **Revisit if:** implementation reveals that a frozen doc is materially wrong (fix that doc, note
+  it here), or the founder re-opens the documentation budget.
+
 ---
 
 ## Change Log
@@ -752,5 +775,6 @@ supersedes it and both stay on the record.
 ```
 2026-08-10 | doc created at 0.1.0 | seeded D-001..D-042 from the founder rulings and the lead-architect synthesis | D-041
 2026-08-10 | 0.2.0 | added D-043 agent concurrency cap (founder ruling, session 002) | D-043
+2026-08-11 | 0.3.0 | added D-044 documentation freeze / execution cost posture (founder ruling, session 003) | D-044
 2026-08-10 | 0.2.1 | D-005/D-040 refs corrected — ADR-0005 is parser escalation, not i18n (defect 27); $1.8k/month exposure figures in D-007/D-024 marked <TBD-SPK-3> (defect 37); D-028 redaction floor 30→35 (K-04, defect 5); D-029 corpus stated as AC-v1 ≥40, currently 47 (K-05, defect 6) | seam-audit-2026-08-10
 ```

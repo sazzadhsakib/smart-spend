@@ -1,8 +1,8 @@
 ---
 status: approved
 owner: founder
-version: 0.1.0
-updated: 2026-08-10
+version: 0.1.1
+updated: 2026-08-11
 phase: discovery
 ---
 
@@ -24,7 +24,7 @@ re-baselined against real traffic; the pre-beta numbers below are targets, not o
 | Money shape | Salary to bank → cash-out to MFS and cash | Irregular, lumpy, foreign inbound | Cash-dominant, receives via MFS |
 | Primary capture modality | Voice | Wallet screenshot + receipt photo | Voice, then manual |
 | The job in one line | Stop being surprised at month-end | Have a defensible record when someone asks | Know if there is money left this week |
-| Primary signal | Day-coverage ≥ 60% over 28 days, ≥ 50% non-manual | ≥ 1 export/quarter with ≤ 15% `cat.other` | ≥ 25 rows/month, budget checked ≥ 8×/month |
+| Primary signal | Day-coverage ≥ 60% over 28 days, ≥ 50% non-manual | ≥ 1 export/quarter with ≤ 15% `uncategorized` | ≥ 25 rows/month, budget checked ≥ 8×/month |
 | Drives which decision | Cold-launch latency, voice quality bar | Evidence retention, export, receipt path | Manual parity, budget screen, shared-device privacy |
 
 ---
@@ -126,7 +126,7 @@ is a v1 requirement and not a v1.1 nicety.
 | | Definition | Target | Window |
 |---|---|---|---|
 | **Primary** | Performs ≥ 1 successful **export** (CSV or JSON) | **≥ 1 per quarter** | Rolling 90 days |
-| **Primary, part 2** | Share of exported rows sitting in `cat.other` or with no merchant | **≤ 15%** | The exported period |
+| **Primary, part 2** | Share of exported rows sitting in `uncategorized` or with no merchant | **≤ 15%** | The exported period |
 | **Secondary** | Share of her captures that arrive via the **share sheet** (an image already in the gallery) rather than live camera/voice | **≥ 30%** | Rolling 28 days |
 
 The secondary signal is the tell that distinguishes her from P1: her capture is often
@@ -238,3 +238,4 @@ Personas are assumptions with faces. The specific falsifiers:
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-08-10 | First draft. Three personas with instrumented signals, thresholds and measurement windows; per-persona churn triggers linked to the risk register; falsifier table linked to the assumption register. |
+| 0.1.1 | 2026-08-11 | Seam-audit residual 2 (K-03): P2's primary signal and primary-part-2 signal measure the share of rows in `uncategorized`, not `cat.other` — the `cat.` prefix is not a slug and `uncategorized` is the only fallback. |

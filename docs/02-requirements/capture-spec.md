@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.2.0
-updated: 2026-08-10
+version: 0.2.1
+updated: 2026-08-11
 phase: 2-requirements
 ---
 
@@ -771,8 +771,9 @@ surfaces in the inbox (FR-CAP-075). Missing the SLO is never a data-loss event.
 | **Local media cache** | — | LRU **200 MB** | confirmed evidence, so replay never needs the network |
 
 At 60 captures/month this is roughly 5 MB/user/month of upload. The cost of that to the user in
-mobile data depends on the BD per-GB tariff, which is unsourced: `<TBD>` — to be registered as an
-assumption (proposed A-029) before any user-cost claim is made. A Wi-Fi-only upload toggle exists
+mobile data depends on the BD per-GB tariff, which is unsourced: `<TBD-A-029>` — registered as
+assumption [A-029](../01-product/assumptions.md) (low confidence, decide by 2026-09-25) and not to be
+turned into a user-cost claim until that assumption is checked against current operator pricing. A Wi-Fi-only upload toggle exists
 (default off); capture is local-first either way, and per-capture bytes are shown in Settings.
 
 *AC: a 60-capture week on the reference mix uploads ≤6 MB total, asserted in an integration test that
@@ -1082,7 +1083,7 @@ known-issues list. They are not regressions and must not be filed as defects:
 | `<TBD-SPK-3>` | SPK-3 — measured cost per capture; validates the cost model in [ai-pipeline.md §10](../04-architecture/ai-pipeline.md) | FR-CAP-154 global-cap sizing (~$1.8k/month figure) |
 | `<TBD-EXP-02>` | EXP-02 — do bKash / Nagad / Rocket set `FLAG_SECURE`? Due 2026-08-17 | FR-CAP-054/055 template work; 20–25% of the modality mix |
 | `<TBD-Q-002>` | Q-002 — STT per-second vs per-minute-minimum billing | FR-CAP-154 cost budget; ~45% of variable COGS |
-| `<TBD>` (§7.4) | BD mobile-data tariff — unsourced; to be registered as assumption A-029 | The user-facing data-cost claim in §7.4 |
+| `<TBD-A-029>` | A-029 — BD mobile-data tariff (~Tk 150/GB, low confidence, decide by 2026-09-25) | The user-facing data-cost claim in §7.4 |
 
 All markers are registered in [../90-process/open-questions.md](../90-process/open-questions.md) and
 [../01-product/assumptions.md](../01-product/assumptions.md).
@@ -1091,5 +1092,6 @@ All markers are registered in [../90-process/open-questions.md](../90-process/op
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2.1 | 2026-08-11 | Seam-audit residual 7 (stale A-029 cross-reference): §7.4 and the TBD register now cite A-029 as **registered** rather than "proposed / to be registered", and the marker is spelled `<TBD-A-029>` per K-18. |
 | 0.2.0 | 2026-08-10 | Seam-audit fixes (defects 3, 5, 6, 9, 10, 11, 12, 13, 16, 24, 31, 37, 40, 41, 43, 48; rulings K-03/04/05/08/09/10/11/12/14/17/18). Category slugs de-prefixed to taxonomy §3 form, `uncategorized` fallback; redaction fixtures ≥35; injection corpus stated as `AC-v1` ≥40 (currently 47); §8.1 weighted sum deleted in favour of ai-pipeline §8.1–8.3; date threshold added to the auto-commit predicate; wrong-amount = exact inequality; parse latency split into two named metrics; notification permission moved to day 7 after the first weekly summary (FR-CAP-076/161); TUS trigger >1 MB; unmeasured observed timings, the $1.8k/month figure and the BD data tariff TBD-marked; ~65 dBA / WER restatements cite [A-007]; extraction schema path corrected to `schemas/`. |
 | 0.1.0 | 2026-08-10 | First draft. Re-scoped from the widget-first source material per the founder ruling: P0 surfaces are the in-app capture screen, the share-sheet target and manual entry; widget / QS tile / Siri moved to P1 under `WGT`. Adopted cold-launch-to-armed as the binding latency constraint. |

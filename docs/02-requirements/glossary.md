@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
-updated: 2026-08-10
+version: 0.1.1
+updated: 2026-08-11
 phase: 2-requirements
 ---
 
@@ -51,7 +51,7 @@ Two conventions:
 | **Evidence span** / `amount_source_span` | The exact substring of the transcript or OCR text the model claims the amount came from. If it is absent from the source, the capture routes to review. |
 | **Magnitude gate** | An amount ceiling above which a `flow='spend'` capture cannot auto-commit. Income and transfers always route to review in v1. |
 | **Correction memory** | Per-user rules learned from confirmed corrections: merchant→category, merchant→payment method, and aliases. Can never influence amount, currency or direction. |
-| **Alias** | A user-authored mapping from a spoken or written token to a category or merchant (`"chai" → cat.food.tea_snacks`). Outranks learned rules. |
+| **Alias** | A user-authored mapping from a spoken or written token to a category or merchant (`"chai" → food.tea_snacks`). Outranks learned rules. |
 | **Gazetteer** | The seeded merchant table used for normalisation and fuzzy matching of merchant mentions. |
 | **Golden set (GS-v1)** | 600 dual-annotated items (240 audio / 360 image), κ ≥0.95 on amount and ≥0.85 on category, split 70/30 dev / sealed holdout. |
 | **Sealed holdout** | The 30% split never used for prompt, rule or threshold iteration. Unlocked once per release candidate. |
@@ -87,7 +87,7 @@ millions of active MFS accounts, and cash still dominates transaction count.
 | **Send Money** | সেন্ড মানি | Person-to-person transfer within the same wallet. A `transfer`; only the fee counts, with a one-tap "This was an expense" affordance. |
 | **Add Money** | অ্যাড মানি | Bank or card into wallet. A `transfer`; fee only. |
 | **Merchant Payment / Payment** | পেমেন্ট | Paying a merchant from a wallet. An `expense`; amount plus fee. |
-| **Mobile Recharge** | রিচার্জ | Airtime or data top-up. An `expense`; amount plus fee. Categorises to `cat.bills.mobile_internet`. |
+| **Mobile Recharge** | রিচার্জ | Airtime or data top-up. An `expense`; amount plus fee. Categorises to `bills.mobile_internet`. |
 | **TrxID** | ট্রানজেকশন আইডি | Transaction ID on an MFS confirmation. Roughly 10 uppercase alphanumeric characters. The natural dedupe key for wallet screenshots; **HMAC-hashed before any vendor call.** |
 | **MSISDN** | মোবাইল নম্বর | The subscriber number. BD pattern `(?:\+?880\|0)1[3-9]\d{8}`. **Stored masked to last 4 only.** |
 | **`balance_after`** | ব্যালেন্স | Remaining wallet balance printed on a confirmation. Retained as evidence because it is the only signal that detects captures the user missed entirely. **Never presented as an account balance** and never sent to a vendor. |
@@ -103,20 +103,20 @@ millions of active MFS accounts, and cash still dominates transaction count.
 
 | Bangla | Roman | Meaning | Typical category |
 |---|---|---|---|
-| বাজার করা | bazar kora | to do the grocery shopping | `cat.food.groceries` |
-| কাঁচা বাজার | kacha bazar | wet market (fresh produce, fish, meat) | `cat.food.kacha_bazar` |
-| চাল আর ডিম | chal ar dim | rice and eggs | `cat.food.groceries` |
-| নাস্তা | nasta | breakfast, snack | `cat.food.tea_snacks` |
-| চা | cha / chai | tea | `cat.food.tea_snacks` |
-| রিকশা | rickshaw | cycle rickshaw | `cat.transport.rickshaw` |
-| সিএনজি | CNG | three-wheeler auto-rickshaw (named for its fuel) | `cat.transport.cng` |
-| বাসা ভাড়া / বাড়ি ভাড়া | basha bhara / bari bhara | house rent | `cat.housing.rent` |
+| বাজার করা | bazar kora | to do the grocery shopping | `food.groceries` |
+| কাঁচা বাজার | kacha bazar | wet market (fresh produce, fish, meat) | `food.kacha_bazar` |
+| চাল আর ডিম | chal ar dim | rice and eggs | `food.groceries` |
+| নাস্তা | nasta | breakfast, snack | `food.tea_snacks` |
+| চা | cha / chai | tea | `food.tea_snacks` |
+| রিকশা | rickshaw | cycle rickshaw | `transport.rickshaw` |
+| সিএনজি | CNG | three-wheeler auto-rickshaw (named for its fuel) | `transport.cng` |
+| বাসা ভাড়া / বাড়ি ভাড়া | basha bhara / bari bhara | house rent | `housing.rent` |
 | ভাড়া | bhara | rent, or fare | context-dependent |
-| বেতন | beton | salary | `cat.income.salary`, `direction = income` |
-| ওষুধ | oshudh | medicine | `cat.health.medical` |
-| বিদ্যুৎ বিল | biddut bill | electricity bill | `cat.bills.utilities` |
-| টিউশন | tuition | tuition fees | `cat.education.tuition` |
-| দান / সদকা | dan / sadka | donation, charity | `cat.religious.donation` |
+| বেতন | beton | salary | `income.salary`, `direction = income` |
+| ওষুধ | oshudh | medicine | `health.medical` |
+| বিদ্যুৎ বিল | biddut bill | electricity bill | `bills.utilities` |
+| টিউশন | tuition | tuition fees | `education.tuition` |
+| দান / সদকা | dan / sadka | donation, charity | `religious.donation` |
 | পাঠালাম | pathalam | "I sent" — a strong signal for `direction = transfer` | — |
 | পেলাম | pelam | "I received" — a strong signal for `direction = income` | — |
 

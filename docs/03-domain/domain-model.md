@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.2.0
-updated: 2026-08-10
+version: 0.2.1
+updated: 2026-08-11
 phase: 3-architecture
 ---
 
@@ -714,7 +714,7 @@ test, `JOB` = scheduled job with an alert, `CI` = build-blocking check.
 | DM-INV-100 | The media TTL clock starts at `parsed_at`, is suspended while any descendant transaction is `needs_review` or `provisional`, and never expires sooner than 7 days after confirmation. | JOB + unit test over the expiry function |
 | DM-INV-101 | An unparsed capture is never auto-deleted. | JOB assertion (pages on violation) |
 | DM-INV-102 | Derived text (`transcript`, `extraction_result.payload`, cropped amount region) outlives the media blob and is deleted only with the entry. | JOB + integration test |
-| DM-INV-103 | `counterparty_msisdn` is stored masked (last 4 digits only). The unmasked value is never persisted. | APP + CI redaction fixtures (≥30; build fails on an unmasked match) |
+| DM-INV-103 | `counterparty_msisdn` is stored masked (last 4 digits only). The unmasked value is never persisted. | APP + CI redaction fixtures (≥35; build fails on an unmasked match) |
 | DM-INV-104 | No amount, merchant string, transcript, or media byte reaches any analytics, crash-reporting or logging sink. | CI telemetry schema check + code review |
 | DM-INV-105 | Every `SECURITY DEFINER` function sets `search_path = ''` and schema-qualifies every reference. | CI schema lint |
 | DM-INV-106 | Every view over an RLS table is created `WITH (security_invoker = on)`. | CI schema lint |

@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
-updated: 2026-08-10
+version: 0.1.1
+updated: 2026-08-11
 phase: 2-requirements
 ---
 
@@ -269,7 +269,7 @@ a blast radius small enough that poisoning it cannot cost anyone money.
 | Change category on a row with a resolved merchant | `merchant → category` | per-user, keyed on the normalized merchant slug |
 | Change payment method on a row with a resolved merchant | `merchant → payment_method` | per-user |
 | Change merchant from raw text A to canonical merchant B | `alias: A → B` | per-user |
-| Add an entry in Settings → Aliases (e.g. `"chai" → cat.food.tea_snacks`, `"CNG" → cat.transport.cng`) | user-authored alias | per-user, locale-seeded |
+| Add an entry in Settings → Aliases (e.g. `"chai" → food.tea_snacks`, `"CNG" → transport.cng`) | user-authored alias | per-user, locale-seeded |
 | Change amount, currency or direction | **nothing** | these never create rules — see §8.5 |
 
 **[FR] Learning happens only from user-confirmed entries.** A model-committed value never becomes a
@@ -332,7 +332,7 @@ is the single most important line in this document.
 | 4 | Candidate rule (1 correction) | overrides the model, marked as learned |
 | 5 | Wallet template field | e.g. payment method implied by the wallet |
 | 6 | Model extraction | |
-| 7 | Config default | `cat.other`, `payment_method: other` — never an invented value |
+| 7 | Config default | `uncategorized`, `payment_method: other` — never an invented value |
 
 Ties are impossible by construction: `(user_id, scope, key_slug)` is unique. A suppressed rule is
 skipped entirely and the next rank applies.
@@ -354,7 +354,7 @@ with no behavioural regression.
 
 A rule can supply a category. It cannot make a row auto-commit. Amount, currency and direction must
 still clear their own bars and satisfy the auto-commit predicate independently. The acceptance case:
-correct `Shwapno → cat.food.groceries` once; the next three Shwapno captures categorise from the
+correct `Shwapno → food.groceries` once; the next three Shwapno captures categorise from the
 rule and skip category review, **while a low-confidence amount on any of them still forces review.**
 
 ## 9. Second-order prompt injection

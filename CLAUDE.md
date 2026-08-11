@@ -89,3 +89,5 @@ founder, record as `D-nnn`, preserve the reviewer's objection verbatim.**
 - Never invent a metric, cost, or accuracy number — mark it TBD and add a `Q-nnn`. Canonical
   marker format, zero-padded and hyphenated: `<TBD-Q-002>`, `<TBD-SPK-4>`. No other spelling.
 - Never add a capability from the deferred list in `docs/01-product/roadmap.md` without a `D-nnn`.
+- **Docs are frozen (D-044).** No new docs, stub-filling, tree-wide audits or reviewer-gate passes;
+  docs change only when a spike or decision changes them. Only `trace:check` + `docs:size` recur.

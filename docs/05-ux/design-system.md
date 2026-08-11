@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.1.1
-updated: 2026-08-10
+version: 0.1.2
+updated: 2026-08-11
 phase: 4-ux
 ---
 
@@ -233,7 +233,7 @@ Rules:
 
 ## 3. Semantic state colours for capture and confidence — **new, the prototype has none**
 
-The v0 prototype has no notion of a row that is queued, parsing, or unconfirmed — it renders a
+The v0 prototype has no notion of a row that is queued, processing, or unconfirmed — it renders a
 finished ledger. That is the single largest gap between the prototype and this product, because
 **the product is a capture appliance with a ledger attached** and the interesting states are all
 pre-ledger. This set is proposed here, keeping the palette's temperature: cool, desaturated darks;
@@ -246,7 +246,7 @@ the ones the domain already has.
 | Token | Hex | Domain state | Meaning to the user | Glyph (mandatory) | vs `surface.1` | vs `surface.0` |
 |---|---|---|---|---|---|---|
 | `state.queued` | `#8fa2c9` | `queued`, `uploading` | Saved on your phone, waiting for network or Wi-Fi | `clock` | **6.91** | **7.52** |
-| `state.processing` | `#b7a2ff` | `parsing` | Being read right now | `spinner` | **8.13** | **8.85** |
+| `state.processing` | `#b7a2ff` | `processing` | Being read right now | `spinner` | **8.13** | **8.85** |
 | `state.review` | `#ffca7a` | `needs_review`, `provisional` | We read it, but it needs your eyes | `help-circle` | **11.81** | **12.85** |
 | `state.confirmed` | `#83dfc6` | `confirmed` | You confirmed it. This one is solid | `check` | **11.27** | **12.26** |
 | `state.failed` | `#ff7d8d` | `stalled` (8 server-acked failures) | We couldn't read it. Type it, or retry | `alert-triangle` | **7.24** | **7.88** |

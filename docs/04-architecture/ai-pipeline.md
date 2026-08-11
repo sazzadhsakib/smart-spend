@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.2.0
-updated: 2026-08-10
+version: 0.2.1
+updated: 2026-08-11
 phase: 3-architecture
 ---
 
@@ -506,10 +506,10 @@ auto_commit :=
   AND occurred_at ∈ [-365d, +1d]                # in the user's timezone
   AND injection_flags = 0                       # §8.2.1
   AND modality_confidence ≥ (voice: 0.75 STT | image: 0.70 mean OCR)
-  AND confidence(amount)   ≥ T_amount
-  AND confidence(currency) ≥ T_currency
-  AND confidence(flow)     ≥ T_flow
-  AND p_date ≥ T_date
+  AND confidence(amount)      ≥ T_amount
+  AND confidence(currency)    ≥ T_currency
+  AND confidence(flow)        ≥ T_flow
+  AND confidence(occurred_at) ≥ T_date
 ```
 
 `magnitude_gate` = p90 of the user's last 90 days of **user-confirmed** entries, minimum 20 samples,
@@ -734,6 +734,7 @@ chance at that.
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://smartspend.app/schemas/extraction-1.2.0.json",
   "title": "SmartSpend extraction result",
+  "description": "Wire schema for the two-tier parser (ai-pipeline.md §11). additionalProperties:false everywhere; every property required; optionality only via an explicit null branch in anyOf. Numeric bounds (confidence, bbox, date window) are enforced client-side by Ajv against the stricter validation schema, not here — structured outputs reject numeric constraints.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "capture_id", "parse_status", "overall_confidence",
@@ -805,8 +806,11 @@ chance at that.
           "type": "object", "additionalProperties": false,
           "required": ["value", "confidence", "evidence"],
           "properties": {
-            "value": { "anyOf": [{ "type": "string", "format": "date-time" },
-                                 { "type": "null" }] },
+            "value": {
+              "description": "Validated server-side to the [-365, +1] day window around capture time (K-15); outside it the `date_out_of_window` warning is raised and the field cannot auto-commit.",
+              "anyOf": [{ "type": "string", "format": "date-time" },
+                        { "type": "null" }]
+            },
             "confidence": { "$ref": "#/$defs/confidence" },
             "evidence": { "$ref": "#/$defs/evidence" }
           }
@@ -887,18 +891,20 @@ chance at that.
   "$defs": {
     "confidence": {
       "type": "number",
-      "description": "0.0–1.0. Bounds are NOT expressed here: structured outputs reject numeric constraints. Enforced client-side by Ajv."
+      "description": "0.0-1.0. Bounds are NOT expressed here: structured outputs reject numeric constraints. Enforced client-side by Ajv."
     },
     "category_slug": {
-      "description": "Generated from the category table at the current taxonomy version, filtered to is_selectable AND flow_hint IS NULL, plus 'uncategorized' as the only fallback. Canonical list: taxonomy.md (K-03) — bare dotted slugs, no 'cat.' prefix. The BD v1 set in full:",
+      "description": "Generated from the category table at the current taxonomy version (docs/03-domain/taxonomy.md: core-2026.08.1 + BD pack + reserved income rows). Bare dotted slugs only — no cat. prefix (K-03). `uncategorized` is the only fallback. `transfer.internal` is server-applied to transfer legs and never model-emitted.",
       "enum": ["food.groceries", "food.dining", "food.tea_snacks", "food.kacha_bazar",
                "transport.rideshare", "transport.public", "transport.fuel",
                "transport.rickshaw", "transport.cng",
                "bills.utilities", "bills.mobile_internet", "bills.mfs_fee",
                "housing.rent", "health.medical",
                "shopping.clothing", "shopping.general",
-               "education.tuition", "family.transfer", "religious.donation",
-               "entertainment", "other", "uncategorized"]
+               "education.tuition", "family.transfer",
+               "entertainment", "religious.donation", "other",
+               "income.salary", "income.business", "income.other",
+               "uncategorized"]
     },
     "evidence": {
       "description": "Machine-anchorable, never a re-transcription. Verified server-side.",

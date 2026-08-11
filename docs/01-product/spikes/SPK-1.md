@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
-updated: 2026-08-10
+version: 0.1.1
+updated: 2026-08-11
 phase: spikes
 ---
 
@@ -65,7 +65,7 @@ read-aloud, studio-clean corpora are not evidence about this product.
    contractual zero-retention and no-training terms are available in writing.
 8. **Record the failover behaviour**: measure p95 under a forced-degradation run so the automatic
    failover trigger has a real distribution behind it.
-9. **Redact before sending.** Even the pilot corpus goes through the production redaction path; ≥30
+9. **Redact before sending.** Even the pilot corpus goes through the production redaction path; ≥35
    redaction fixtures must pass. Consent is written, retention is internal-use only.
 
 **Decision rule:** primary provider = the **lowest p95** among those meeting the amount bar at or

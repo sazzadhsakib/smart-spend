@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.1.0
-updated: 2026-08-10
+version: 0.1.1
+updated: 2026-08-11
 phase: 2-requirements
 ---
 
@@ -156,7 +156,7 @@ One view, one period, no drill-down beyond a filtered list.
 - Colours come from the category tokens; the mapping is stable across periods so a category does not
   change colour month to month.
 - Income and transfer principal are absent from this view entirely. Fees appear under
-  `cat.bills.mfs_fee`.
+  `bills.mfs_fee`.
 
 ## 5. Budget
 
@@ -169,7 +169,7 @@ budget:
   currency: home currency from market config
   total_limit_minor: bigint | null
   category_limits:
-    - { category_id: cat.food.groceries, limit_minor: bigint }
+    - { category_id: food.groceries, limit_minor: bigint }
   thresholds_percent: [70, 90, 100]
 ```
 

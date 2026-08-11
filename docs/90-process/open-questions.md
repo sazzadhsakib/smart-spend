@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.1.1
-updated: 2026-08-10
+version: 0.2.0
+updated: 2026-08-11
 phase: all
 ---
 
@@ -208,6 +208,35 @@ awaiting the founder) · `deferred` (deliberately not answered yet, with a named
 
 ---
 
+## Q-010 — Is `counterparty_ref` the raw TrxID or a peppered HMAC of it?
+
+- **Question:** the re-share dedupe triple `(user_id, wallet_slug, counterparty_ref)` is agreed
+  (K-07). What that column *stores* is not. [data-dictionary.md](../03-domain/data-dictionary.md)
+  says "the MFS TrxID, stored upper-cased and trimmed by trigger" — the raw value.
+  [sync-protocol.md](../04-architecture/sync-protocol.md) §11.2 said it is the HMAC produced by
+  redaction step R3 "so the key works without storing the raw TrxID", and
+  [security-privacy.md](../06-quality/security-privacy.md) §C5 lists a `dedupe_pepper` secret whose
+  only stated purpose is this index. Two of the three documents imply a hash; the DDL implies plain
+  text. Found while applying seam-audit residual 6, which covered only the *column naming*.
+- **Options:** **(a)** store the TrxID upper-cased, and treat `dedupe_pepper` as applying only to
+  the vendor-bound payload · **(b)** store `hmac_sha256(dedupe_pepper, trxid)`, drop "upper-cased
+  and trimmed" from the data dictionary, and re-word the column description · **(c)** store both —
+  raw for user-facing evidence display, HMAC for the index.
+- **Recommendation:** none recorded — this is a privacy/data-model call, not an editorial one.
+  Note that (b) makes the TrxID unreadable in the user's own export and in review-screen evidence,
+  which is a UX cost; (a) persists a value that R3 was written to keep away from vendors, which is
+  only safe because it never leaves our own RLS-protected tables. R3's redaction of vendor payloads
+  is unaffected either way — this question is strictly about what our own row holds.
+- **Owner:** founder, with security-privacy-reviewer at G3.
+- **Decide by:** before the `transaction` table migration is written in M1 — the column is declared
+  *immutable*, so this cannot be changed after data exists without a backfill.
+- **Blocks:** the `counterparty_ref` DDL in `03-domain/data-dictionary.md` · the `dedupe_pepper`
+  rows in `06-quality/security-privacy.md` §198 and `06-quality/golden-set.md` §621 · the evidence
+  panel's TrxID display in the review screen.
+- **Status:** open.
+
+---
+
 ## Blocking experiments
 
 An experiment differs from a question: it is answered by doing something on a real device, not by
@@ -253,4 +282,5 @@ see D-023 and D-039.
 ```
 2026-08-10 | doc created at 0.1.0 | seeded Q-001..Q-009 and the EXP-02 blocking experiment | D-041
 2026-08-10 | 0.1.1 | canonical TBD marker format stated (<TBD-Q-002> / <TBD-SPK-4>, zero-padded, hyphenated) and markers normalized | K-18, seam-audit defect 31
+2026-08-11 | 0.2.0 | added Q-010 — counterparty_ref raw TrxID vs peppered HMAC; surfaced while applying seam-audit residual 6 | seam-audit residual 6
 ```

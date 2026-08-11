@@ -1,8 +1,8 @@
 ---
 status: approved
 owner: founder
-version: 0.1.1
-updated: 2026-08-10
+version: 0.1.2
+updated: 2026-08-11
 phase: discovery
 ---
 
@@ -145,7 +145,7 @@ subtitle carries the category words, never a competitor or provider mark.
 | Feature names describe the action, not the model | "Speak a spend", "Snap a receipt", "Review queue". Never "AI Assistant", "Smart Insights", "Copilot", "Advisor" — the last two are competitor marks and an advice claim respectively. |
 | The AI is named only where it changes user behaviour | Users need to know that audio and images go to a cloud model, because that is a consent fact. They do not need vendor or model names in the UI. Vendor names live in [dpa-status.md](../07-ops/dpa-status.md) and the privacy policy. |
 | Bangla naming is translated, not transliterated, and lives in config | Display names come from `config/locales/bn-BD.json`. Never concatenate strings; never hardcode a Bangla name in code. |
-| Category and provider identifiers are stable machine IDs | `cat.food.groceries`, `wallet_provider: bkash`. Display names are locale strings and may change; IDs never do. |
+| Category and provider identifiers are stable machine IDs | `food.groceries`, `wallet_provider: bkash`. Display names are locale strings and may change; IDs never do. |
 | Internal codenames never ship | Milestone and spike IDs (M1, SPK-4, EXP-02) are internal vocabulary. They must not appear in user-facing copy. |
 
 ## 6. Positioning risks
@@ -163,3 +163,4 @@ subtitle carries the category words, never a competitor or provider mark.
 |---|---|---|
 | 0.1.0 | 2026-08-10 | First draft. Wedge and positioning statement carried from the market section with the "never type" claim removed; adds the enforceable banned-claims list, the MFS trademark rules and the naming rules. |
 | 0.1.1 | 2026-08-10 | Seam-audit defect 43 (K-17): [A-007] cited at the WER restatement in §4.1. |
+| 0.1.2 | 2026-08-11 | Seam-audit residual 2 (K-03): the stable-machine-ID example is `food.groceries`, not `cat.food.groceries`. |

@@ -1,8 +1,8 @@
 ---
 status: draft
 owner: founder
-version: 0.2.0
-updated: 2026-08-10
+version: 0.2.1
+updated: 2026-08-11
 phase: 3-architecture
 ---
 
@@ -571,10 +571,13 @@ never degenerates.
 **Layer 3 — the wallet re-share key.**
 A user who shares the same bKash screenshot twice creates two captures with two different UUIDv7s —
 Layer 2 cannot help, because they are genuinely different captures of the same real event. A unique
-index `UNIQUE (user_id, wallet, trxid)` where `trxid` is non-null catches it at the transaction level
-(K-07); `trxid` is the HMAC of the wallet's TrxID produced by redaction step R3, so the key works
-without storing the raw TrxID. The second capture is retained as evidence and linked to the existing
-transaction rather than creating a duplicate row.
+index `UNIQUE (user_id, wallet_slug, counterparty_ref)` where `counterparty_ref` is non-null catches
+it at the transaction level (K-07). The column names are
+[data-dictionary.md](../03-domain/data-dictionary.md) §`transaction`, which is authoritative for
+spelling; K-07 states the same key informally as `(user_id, wallet, trxid)`. Whether
+`counterparty_ref` stores the TrxID upper-cased or a peppered HMAC of it is **open — see `Q-010`**;
+the dedupe key works either way, because both forms are deterministic per TrxID. The second capture
+is retained as evidence and linked to the existing transaction rather than creating a duplicate row.
 
 **Layer 4 — push-op deduplication.**
 `sync_op_log(user_id, op_id)` with a unique index and 7-day retention, returning the recorded result
