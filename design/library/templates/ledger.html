@@ -1,4 +1,4 @@
-<!-- @dsCard group="Screens" name="Ledger (SCR-5)" subtitle="Ideal, empty and offline — the M1 main screen" viewport="640x900" -->
+<!-- @dsCard group="Screens" name="Ledger (SCR-5)" subtitle="Ideal, empty, offline, and the detail sheet — the M1 main screen" viewport="640x920" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -8,13 +8,14 @@
 <link rel="stylesheet" href="../styles.css" />
 <style>
   .demo { max-width: 620px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-6); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
   .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
   .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
-  .mini { width: 100%; height: 640px; position: relative; }
+  .mini { width: 100%; height: 660px; position: relative; }
   .fab { position: absolute; inset-inline-end: var(--space-6); bottom: 88px; width: 58px; height: 58px; border-radius: var(--radius-full);
     background: var(--color-brand-accent); color: var(--color-text-on-accent); border: 0; display: grid; place-items: center;
     box-shadow: 0 14px 34px -8px color-mix(in srgb, var(--color-brand-accent) 60%, transparent); }
+  .scrim { position: absolute; inset: 0; background: var(--color-scrim); }
 </style>
 </head>
 <body>
@@ -40,38 +41,40 @@
           <div class="day-head"><span class="day-head__label">Today</span><span class="day-head__total n"><span class="cur">৳</span>820</span></div>
           <hr class="rule" />
 
-          <button class="txn">
-            <span class="txn__main">
+          <div class="txn">
+            <button class="txn__open">
               <span class="txn__merchant">Pathao</span>
               <span class="txn__meta"><span class="cdot cdot--transport"></span><span>ride-hailing · 11:02</span></span>
-            </span>
-            <span class="txn__amount n"><span class="cur">৳</span>180</span><span class="ok-spacer"></span>
-          </button>
+            </button>
+            <button class="txn__money"><span class="txn__amount n"><span class="cur">৳</span>180</span></button>
+          </div>
 
-          <button class="txn">
-            <span class="txn__main">
+          <div class="txn">
+            <button class="txn__open">
               <span class="txn__merchant">Star Kabab</span>
               <span class="txn__meta"><span class="cdot cdot--food"></span><span>eating out</span><span class="tag">· needs a look</span></span>
-            </span>
-            <span class="txn__amount txn__amount--unsettled n"><span class="cur">৳</span>640</span>
-            <button class="ok" aria-label="Confirm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
-          </button>
+            </button>
+            <button class="txn__money" aria-label="Confirm Star Kabab, 640 taka">
+              <span class="mark"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="txn__amount txn__amount--unsettled n"><span class="cur">৳</span>640</span>
+            </button>
+          </div>
 
           <div class="day-head"><span class="day-head__label">Yesterday</span><span class="day-head__total n"><span class="cur">৳</span>3,237</span></div>
           <hr class="rule" />
 
-          <button class="txn">
-            <span class="txn__main">
+          <div class="txn">
+            <button class="txn__open">
               <span class="txn__merchant">DESCO prepaid</span>
               <span class="txn__meta"><span class="cdot cdot--home"></span><span>utilities · 18:41</span></span>
-            </span>
-            <span class="txn__amount n"><span class="cur">৳</span>3,200</span><span class="ok-spacer"></span>
-          </button>
+            </button>
+            <button class="txn__money"><span class="txn__amount n"><span class="cur">৳</span>3,200</span></button>
+          </div>
 
-          <button class="txn txn--child">
-            <span class="txn__main"><span class="txn__merchant">bKash charge</span></span>
-            <span class="txn__amount n"><span class="cur">৳</span>37</span><span class="ok-spacer"></span>
-          </button>
+          <div class="txn txn--child">
+            <button class="txn__open"><span class="txn__merchant">bKash charge</span></button>
+            <button class="txn__money"><span class="txn__amount n"><span class="cur">৳</span>37</span></button>
+          </div>
         </div>
 
         <button class="fab" aria-label="Capture">
@@ -94,6 +97,59 @@
         </nav>
       </div>
       <p class="cap">Ideal</p>
+    </div>
+
+    <!-- ── DETAIL SHEET — where the accent does the most work ───────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="period">
+            <div class="period__label">August</div>
+            <div class="period__total n"><span class="cur">৳</span>12,847</div>
+          </div>
+          <div class="day-head"><span class="day-head__label">Today</span></div>
+          <hr class="rule" />
+          <div class="txn">
+            <button class="txn__open">
+              <span class="txn__merchant">Pathao</span>
+              <span class="txn__meta"><span class="cdot cdot--transport"></span><span>ride-hailing · 11:02</span></span>
+            </button>
+            <button class="txn__money"><span class="txn__amount n"><span class="cur">৳</span>180</span></button>
+          </div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Star Kabab">
+          <div class="sheet__grabber"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4)">
+            <span class="t-title-md">Star Kabab</span>
+            <span class="n" style="font-size:26px;font-weight:600"><span class="cur">৳</span>640</span>
+          </div>
+
+          <div style="margin:var(--space-5) 0 var(--space-4)">
+            <div class="t-overline c-subtle" style="margin-bottom:10px">What we heard</div>
+            <div class="evidence">
+              <div style="display:flex;align-items:center;gap:var(--space-3)">
+                <span style="color:var(--color-brand-accent)">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                </span>
+                <span style="flex:1;height:2px;border-radius:2px;background:color-mix(in srgb, var(--color-brand-accent) 35%, transparent)"></span>
+                <span class="n c-subtle" style="font-size:12px">0:04</span>
+              </div>
+              <p class="evidence__quote">"Star Kabab e chhoy sho chollish"</p>
+            </div>
+          </div>
+
+          <div class="kv"><span>Category</span><span class="catchip"><span class="cdot cdot--food"></span>eating out</span></div>
+          <div class="kv"><span>When</span><span>Today, 9:15</span></div>
+          <div class="kv"><span>Paid with</span><span>Cash</span></div>
+
+          <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+            <button class="btn btn--primary btn--block">Looks right</button>
+            <button class="btn btn--secondary btn--block">Close</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Detail sheet — accent carries the evidence</p>
     </div>
 
     <!-- ── EMPTY ─────────────────────────────────────────── -->
@@ -136,21 +192,21 @@
           <div class="day-head"><span class="day-head__label">Today</span></div>
           <hr class="rule" />
 
-          <button class="txn">
-            <span class="txn__main">
+          <div class="txn">
+            <button class="txn__open">
               <span class="txn__merchant c-muted">Waiting for network</span>
               <span class="txn__meta"><span class="cdot cdot--ghost"></span><span class="tag tag--queued">saved on your phone</span></span>
-            </span>
-            <span class="txn__amount txn__amount--pending n">—</span><span class="ok-spacer"></span>
-          </button>
+            </button>
+            <button class="txn__money"><span class="txn__amount txn__amount--pending n">—</span></button>
+          </div>
 
-          <button class="txn">
-            <span class="txn__main">
+          <div class="txn">
+            <button class="txn__open">
               <span class="txn__merchant">Pathao</span>
               <span class="txn__meta"><span class="cdot cdot--transport"></span><span>ride-hailing · 11:02</span></span>
-            </span>
-            <span class="txn__amount n"><span class="cur">৳</span>180</span><span class="ok-spacer"></span>
-          </button>
+            </button>
+            <button class="txn__money"><span class="txn__amount n"><span class="cur">৳</span>180</span></button>
+          </div>
         </div>
         <nav class="nav">
           <button class="nav__item" aria-current="page">Ledger</button>
@@ -162,7 +218,7 @@
     </div>
   </div>
 
-  <p class="note">Note what the offline state does <em>not</em> do: no red, no modal, no retry button, no blocked UI. It states a fact in the queued colour and keeps working. The captures are already safe on the phone — the banner reassures, it does not warn.</p>
+  <p class="note">The accent appears in exactly four places on this screen: the period total's fall-off, the active nav item, the capture button, and the evidence block in the sheet. Everything else is neutral — which is what lets those four read as deliberate rather than decorative.</p>
 </main>
 </body>
 </html>

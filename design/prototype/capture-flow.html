@@ -60,7 +60,9 @@ body{
   filter:blur(14px);pointer-events:none;
 }
 .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--t-sub);position:relative}
-.total{font-size:56px;line-height:58px;font-weight:600;letter-spacing:-.05em;margin-top:6px;position:relative}
+.total{font-size:56px;line-height:58px;font-weight:600;letter-spacing:-.05em;margin-top:6px;position:relative;
+  color:var(--t-pri);background:linear-gradient(176deg,var(--t-pri) 38%,#cdbcff);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .sub{margin-top:var(--sp3);display:flex;align-items:center;gap:var(--sp2);position:relative}
 .sub-txt{font-size:13px;color:var(--t-sub)}
 .flagcount{
@@ -76,45 +78,41 @@ body{
 .rule{height:1px;background:linear-gradient(90deg,var(--hair-2),transparent);margin-bottom:var(--sp2)}
 
 /* ── the row: no box, no avatar, no divider ───────────────── */
-.txn{
-  display:grid;grid-template-columns:1fr auto auto;align-items:center;
-  gap:var(--sp4);width:100%;padding:var(--sp4) 0;
-  background:none;border:0;text-align:left;font-family:inherit;color:inherit;cursor:pointer;
-  position:relative;animation:rowin .32s var(--ease) both;
-}
+/* Two columns only. The money cell is right-aligned and NOTHING is allowed
+   after it — an action button that shifts the amount breaks the money column,
+   which is the one alignment the eye actually uses to scan a ledger. */
+.txn{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--sp4);
+  position:relative;animation:rowin .32s var(--ease) both}
 @keyframes rowin{from{opacity:0;transform:translateY(-8px)}}
-.txn::after{
-  content:"";position:absolute;left:-12px;right:-12px;top:2px;bottom:2px;
-  border-radius:var(--r-lg);background:transparent;transition:background .16s var(--ease);z-index:-1;
-}
-.txn:active::after{background:rgba(245,247,250,.04)}
 
-.mrc{min-width:0}
-.mrc .name{
-  font-size:18px;line-height:24px;font-weight:520;letter-spacing:-.015em;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.mrc .sub2{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:13px;line-height:18px;color:var(--t-sub)}
+.open,.money{background:none;border:0;font-family:inherit;color:inherit;cursor:pointer;padding:var(--sp4) 0;position:relative}
+.open{text-align:left;min-width:0}
+.open::after,.money::after{content:"";position:absolute;top:2px;bottom:2px;border-radius:var(--r-lg);
+  background:transparent;transition:background .16s var(--ease);z-index:-1}
+.open::after{left:-12px;right:-8px}
+.money::after{left:-8px;right:-12px}
+.open:active::after,.money:active::after{background:rgba(245,247,250,.045)}
+
+.name{display:block;font-size:18px;line-height:24px;font-weight:520;letter-spacing:-.015em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub2{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:13px;line-height:18px;color:var(--t-sub)}
 .cdot{width:6px;height:6px;border-radius:var(--r-full);flex:none}
 .cdot--food{background:var(--cat-food)}.cdot--transport{background:var(--cat-transport)}
 .cdot--home{background:var(--cat-home)}.cdot--other{background:var(--cat-other)}
 .cdot--ghost{background:var(--t-sub);opacity:.5}
 
+/* Money cell: check mark sits BEFORE the number, inside the right-aligned cell,
+   so the number's right edge never moves between states. */
+.money{display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .val{font-size:21px;line-height:24px;font-weight:560;text-align:right}
 .val--income{color:var(--positive)}
 .val--muted{color:var(--t-sub);font-weight:500}
-/* Unsettled money: a hairline baseline in review amber. Not dotted — dotted reads as an error. */
 .val--unsettled{padding-bottom:3px;box-shadow:0 1.5px 0 var(--review)}
 
-/* Confirm: a compact ring that sits IN the grid and morphs on tap. */
-.ok{
-  width:32px;height:32px;border-radius:var(--r-full);flex:none;cursor:pointer;
-  background:transparent;border:1.5px solid rgba(255,202,122,.45);color:var(--review);
-  display:grid;place-items:center;transition:all .18s var(--ease);
-}
-.ok:active{transform:scale(.9)}
-.ok.done{background:var(--confirmed);border-color:var(--confirmed);color:var(--on-accent);transform:scale(1)}
-.spacer{width:32px;height:1px}
+.mark{width:22px;height:22px;border-radius:var(--r-full);flex:none;display:grid;place-items:center;
+  border:1.5px solid rgba(255,202,122,.5);color:var(--review);transition:all .18s var(--ease)}
+.money:active .mark{transform:scale(.88)}
+.mark.done{background:var(--confirmed);border-color:var(--confirmed);color:var(--on-accent)}
 
 .tag{font-size:12px;font-weight:600;color:var(--review)}
 .tag--queued{color:var(--queued)}.tag--proc{color:var(--processing)}
@@ -165,7 +163,7 @@ body{
 .nav::before{content:"";position:absolute;top:0;left:var(--sp6);right:var(--sp6);height:1px;background:var(--hair)}
 .nav button{display:grid;justify-items:center;gap:4px;min-height:44px;background:none;border:0;cursor:pointer;
   color:var(--t-sub);font-family:inherit;font-size:11px;font-weight:500;letter-spacing:.02em;position:relative}
-.nav button[aria-current="page"]{color:var(--t-pri)}
+.nav button[aria-current="page"]{color:var(--accent)}
 .badge{position:absolute;top:-2px;left:50%;margin-left:8px;min-width:16px;height:16px;padding:0 4px;
   border-radius:var(--r-full);background:var(--review);color:var(--on-review);font-size:10px;font-weight:700;line-height:16px}
 
@@ -181,11 +179,16 @@ body{
 .scrim{position:absolute;inset:0;background:rgba(7,8,11,.7);backdrop-filter:blur(3px);z-index:9;animation:fade .2s var(--ease)}
 @keyframes fade{from{opacity:0}}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--s1);
+  border-top:1px solid rgba(183,162,255,.22);
   border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp5) var(--sp6) var(--sp8);
   box-shadow:0 -1px 0 var(--hair-2);animation:up .3s var(--ease)}
 @keyframes up{from{transform:translateY(100%)}}
-.grab{width:34px;height:4px;border-radius:var(--r-full);background:var(--hair-2);margin:0 auto var(--sp6)}
-.ev{background:rgba(245,247,250,.04);border-radius:var(--r-md);padding:var(--sp4);display:grid;gap:var(--sp3)}
+.grab{width:34px;height:4px;border-radius:var(--r-full);background:rgba(183,162,255,.4);margin:0 auto var(--sp6)}
+.ev{background:rgba(183,162,255,.08);border-radius:var(--r-md);padding:var(--sp4);display:grid;gap:var(--sp3);
+  border-left:2px solid var(--accent)}
+.ev-q{color:var(--t-sec);font-size:15px;margin:0}
+.catchip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:var(--r-full);
+  background:rgba(183,162,255,.14);color:var(--accent);font-size:13px;font-weight:600}
 .kv{display:flex;justify-content:space-between;gap:var(--sp4);font-size:14.5px;padding:var(--sp3) 0}
 .kv+.kv{box-shadow:inset 0 1px 0 var(--hair)}
 .kv span:first-child{color:var(--t-sub)}
@@ -285,7 +288,7 @@ body{
 
   function row(r) {
     const pend = r.state === "processing" || r.state === "queued";
-    let second, val, act = `<span class="spacer"></span>`;
+    let second, val, mark = "";
 
     if (r.state === "processing") {
       second = `<span class="cdot cdot--ghost"></span><span class="tag tag--proc">${I("load",11,2.6,"spin")} reading this</span>`;
@@ -296,19 +299,24 @@ body{
     } else if (r.state === "review") {
       second = `<span class="cdot cdot--${r.cls}"></span><span>${r.cat}</span><span class="tag">· needs a look</span>`;
       val = `<span class="val val--unsettled n">${money(r.amount)}</span>`;
-      act = `<button class="ok" data-ok="${r.id}" aria-label="Confirm ${r.name}, ${r.amount} taka">${I("check",15,2.8)}</button>`;
+      mark = `<span class="mark">${I("check",13,3)}</span>`;
     } else {
       second = `<span class="cdot cdot--${r.cls}"></span><span>${r.cat} · ${r.time}</span>`;
       val = `<span class="val n">${money(r.amount)}</span>`;
     }
 
-    return `<button class="txn" data-row="${r.id}" aria-label="${r.name}, ${pend ? "pending" : r.amount + " taka"}, ${r.state}">
-      <span class="mrc">
+    const label = pend ? "pending" : r.amount + " taka";
+    // Two sibling buttons, never nested — tapping the name opens the detail,
+    // tapping the money confirms (or opens, when there is nothing to confirm).
+    return `<div class="txn">
+      <button class="open" data-row="${r.id}" aria-label="${r.name || "Capture"}, ${label}, ${r.state}">
         <span class="name ${r.bn ? "bn" : ""}" ${pend ? 'style="color:var(--t-mut)"' : ""}>${pend ? (r.state === "queued" ? "Waiting for network" : "Reading this…") : r.name}</span>
         <span class="sub2">${second}</span>
-      </span>
-      ${val}${act}
-    </button>`;
+      </button>
+      <button class="money" ${r.state === "review" ? `data-ok="${r.id}" aria-label="Confirm ${r.name}, ${r.amount} taka"` : `data-row="${r.id}" aria-label="${label}"`}>
+        ${mark}${val}
+      </button>
+    </div>`;
   }
 
   function ledger() {
@@ -377,13 +385,13 @@ body{
           <div class="ev">
             <div style="display:flex;align-items:center;gap:var(--sp3)">
               <span style="color:var(--accent)">${I("mic",17,2)}</span>
-              <span style="flex:1;height:2px;border-radius:2px;background:var(--hair-2)"></span>
+              <span style="flex:1;height:2px;border-radius:2px;background:rgba(183,162,255,.35)"></span>
               <span class="n" style="color:var(--t-sub);font-size:12px">0:04</span>
             </div>
-            <p class="${r.bn ? "bn" : ""}" style="margin:0;color:var(--t-sec);font-size:15px">"${r.said || "—"}"</p>
+            <p class="ev-q ${r.bn ? "bn" : ""}">"${r.said || "—"}"</p>
           </div>
         </div>
-        <div class="kv"><span>Category</span><span>${r.cat}</span></div>
+        <div class="kv"><span>Category</span><span class="catchip"><span class="cdot cdot--${r.cls}"></span>${r.cat}</span></div>
         <div class="kv"><span>When</span><span>${r.day}, ${r.time}</span></div>
         <div class="kv"><span>Paid with</span><span>Cash</span></div>
         <div style="display:grid;gap:10px;margin-top:var(--sp6)">
@@ -425,12 +433,8 @@ body{
 
   function ok(id, el) {
     const r = st.rows.find(x => x.id === id); if (!r) return;
-    // Morph the ring before the row settles — the confirm should feel physical.
-    if (el && el.classList.contains("ok")) {
-      el.classList.add("done");
-      after(160, () => finish(r));
-      return;
-    }
+    const mark = el && el.querySelector(".mark");
+    if (mark) { mark.classList.add("done"); after(170, () => finish(r)); return; }
     finish(r);
   }
   function finish(r) {
