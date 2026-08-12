@@ -32,6 +32,7 @@
   --color-category-other: #e0b36c;
   --color-hairline: rgba(245, 247, 250, 0.07);
   --color-hairline-strong: rgba(245, 247, 250, 0.12);
+  --color-shadow: rgba(3, 4, 6, 0.72);
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --font-bangla: 'Noto Sans Bengali', 'Hind Siliguri', -apple-system, system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -354,18 +355,118 @@ body {
   transition: transform var(--motion-fast) var(--motion-easing), background var(--motion-base) var(--motion-easing);
 }
 .capture-btn:active { transform: scale(0.93); }
-.capture-btn[data-recording="true"] {
-  background: var(--color-brand-destructive); color: var(--color-text-on-destructive);
-  animation: pulse 1.7s var(--motion-easing) infinite;
-}
+
+/* Recording stays ACCENT, not destructive. Two reasons, both load-bearing:
+   the destructive token is reserved for exactly two meanings (discard confirm,
+   failed capture), so a red recording button makes "recording" and "something
+   broke" the same colour; and a pulsing red dot is the one detail that dates a
+   voice UI instantly. Recording is carried by four non-colour cues instead —
+   the glyph swaps mic→stop, the level meter appears, the timer counts, and the
+   ring pulses. */
+.capture-btn[data-recording="true"] { animation: pulse 1.7s var(--motion-easing) infinite; }
 @keyframes pulse {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-destructive) 40%, transparent); }
-  70%  { box-shadow: 0 0 0 30px transparent; }
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-accent) 45%, transparent); }
+  70%  { box-shadow: 0 0 0 26px transparent; }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .capture-btn[data-recording="true"] { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-destructive) 40%, transparent); }
+  .capture-btn[data-recording="true"] { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-accent) 45%, transparent); }
 }
+
+/* ── The capture surface ───────────────────────────────────────────────── */
+/* SCR-2 / SCR-3. Deliberately almost empty: the button IS the screen, and it
+   must be armed within 2.5 s of a cold launch (CAP-1). Nothing here waits on
+   the network, so the offline frame is IDENTICAL to the online one — no
+   banner, no warning, no degraded affordance. That is the product promise
+   rendered as an absence, and it is the one thing on this screen that must
+   never be "improved" by adding a status line. */
+.capture {
+  position: absolute; inset: 0;
+  display: grid; grid-template-rows: auto 1fr auto;
+  padding: var(--space-5) var(--space-6) var(--space-8);
+}
+.capture__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.capture__stage { display: grid; align-content: center; justify-items: center; gap: var(--space-5); text-align: center; }
+.capture__foot { display: grid; justify-items: center; gap: var(--space-5); }
+.capture__hint { color: var(--color-text-muted); font-size: var(--text-body-size); max-width: 24ch; }
+.capture__timer {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-numeric-md-size); font-weight: var(--text-numeric-md-weight);
+  letter-spacing: var(--text-numeric-md-tracking); color: var(--color-text-primary);
+}
+
+/* Live input level. Bars, because a single blob gives no evidence the mic is
+   actually hearing anything — the point of this element is proof, not decor. */
+.level { display: flex; align-items: center; justify-content: center; gap: 3px; height: 40px; }
+.level i { width: 3px; border-radius: var(--radius-full); background: var(--color-brand-accent); flex: none; }
+.level--idle i { background: color-mix(in srgb, var(--color-text-primary) 14%, transparent); height: 3px !important; }
+
+/* Saved. One glyph, one word, gone in ~900 ms (CAP-8). It confirms the LOCAL
+   commit, so it says the same thing online and offline. */
+.saved { display: grid; justify-items: center; gap: var(--space-4); }
+.saved__ring {
+  width: var(--size-capture-button); height: var(--size-capture-button);
+  border-radius: var(--radius-full); display: grid; place-items: center;
+  background: var(--color-brand-positive); color: var(--color-text-on-positive);
+}
+
+/* Corner brackets, not a full rectangle — a closed frame reads as a required
+   crop, and the parser does not need one. */
+.viewfinder { position: relative; flex: 1; display: grid; place-items: center; overflow: hidden; }
+.viewfinder__crop { position: absolute; inset: var(--space-6) var(--space-5); pointer-events: none; }
+.viewfinder__crop span { position: absolute; width: 26px; height: 26px; border: 2px solid color-mix(in srgb, var(--color-text-primary) 55%, transparent); }
+.viewfinder__crop span:nth-child(1) { top: 0; inset-inline-start: 0; border-width: 2px 0 0 2px; border-radius: var(--radius-xs) 0 0 0; }
+.viewfinder__crop span:nth-child(2) { top: 0; inset-inline-end: 0; border-width: 2px 2px 0 0; border-radius: 0 var(--radius-xs) 0 0; }
+.viewfinder__crop span:nth-child(3) { bottom: 0; inset-inline-start: 0; border-width: 0 0 2px 2px; border-radius: 0 0 0 var(--radius-xs); }
+.viewfinder__crop span:nth-child(4) { bottom: 0; inset-inline-end: 0; border-width: 0 2px 2px 0; border-radius: 0 0 var(--radius-xs) 0; }
+
+/* A stand-in for the camera feed. Built from the text token at low alpha so
+   the preview stays literal-free; it is scaffolding, not a component. */
+.receipt {
+  width: 62%; padding: var(--space-4) var(--space-3); border-radius: 3px;
+  background: color-mix(in srgb, var(--color-text-primary) 86%, transparent);
+  transform: rotate(-2.5deg); display: grid; gap: 7px;
+  box-shadow: 0 24px 50px -18px var(--color-shadow);
+}
+.receipt i { display: block; height: 5px; border-radius: 2px; background: color-mix(in srgb, var(--color-surface-0) 55%, transparent); }
+
+.shutter {
+  width: 68px; height: 68px; border-radius: var(--radius-full); cursor: pointer;
+  background: transparent; border: 3px solid var(--color-text-primary);
+  padding: 4px; transition: transform var(--motion-fast) var(--motion-easing);
+}
+.shutter span { display: block; width: 100%; height: 100%; border-radius: var(--radius-full); background: var(--color-text-primary); }
+.shutter:active { transform: scale(0.92); }
+
+/* Round icon control that sits on top of a camera feed, where surface tokens
+   cannot be relied on for contrast. */
+.glass {
+  width: var(--size-touch-target); height: var(--size-touch-target);
+  border-radius: var(--radius-full); border: 0; cursor: pointer;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--color-surface-0) 62%, transparent);
+  color: var(--color-text-primary); backdrop-filter: blur(8px);
+}
+.glass--thumb { padding: 0; overflow: hidden; background: var(--color-surface-2); }
+
+/* ── Toast — undo (REV-5) ──────────────────────────────────────────────── */
+/* Undo is a 10 s window, so the window itself is drawn. A toast that only
+   says "Undo" makes the user guess how long they have. */
+.toast {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  background: var(--color-surface-2); border: 1px solid var(--color-hairline-strong);
+  border-radius: var(--radius-lg); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  box-shadow: 0 18px 44px -14px var(--color-shadow);
+}
+.toast__text { font-size: var(--text-body-size); color: var(--color-text-secondary); }
+.toast__action {
+  background: none; border: 0; cursor: pointer; font-family: inherit;
+  font-size: var(--text-label-size); font-weight: var(--text-label-weight);
+  color: var(--color-brand-accent); padding: var(--space-2) var(--space-3);
+  min-height: var(--size-touch-target);
+}
+.toast__timer { position: absolute; bottom: 0; inset-inline-start: 0; height: 2px; background: var(--color-brand-accent); opacity: 0.55; }
 
 /* ── Fields — note: NO error state. Errors are the app's fault (P4). ───── */
 .field {
@@ -440,6 +541,10 @@ body {
   box-shadow: 0 -1px 0 var(--color-hairline-strong);
 }
 .sheet__grabber { width: 34px; height: 4px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-brand-accent) 40%, transparent); margin: 0 auto var(--space-6); }
+/* The accent on a sheet edge means "the app is being helpful here". A delete
+   confirm is not that moment, so it drops the tint rather than inheriting it. */
+.sheet--plain { border-top-color: var(--color-hairline-strong); }
+.sheet--plain .sheet__grabber { background: var(--color-hairline-strong); }
 /* Evidence — the one block that should feel like the app talking back. */
 .evidence { background: color-mix(in srgb, var(--color-brand-accent) 8%, transparent); border-inline-start: 2px solid var(--color-brand-accent); border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-3); }
 .evidence__quote { margin: 0; color: var(--color-text-secondary); font-size: var(--text-body-size); }
@@ -447,6 +552,75 @@ body {
 .kv { display: flex; justify-content: space-between; gap: var(--space-4); font-size: 14.5px; padding: var(--space-3) 0; }
 .kv + .kv { box-shadow: inset 0 1px 0 var(--color-hairline); }
 .kv > span:first-child { color: var(--color-text-subtle); }
+
+/* ── Amount field — the one input that is allowed to be big ────────────── */
+/* Accepts Bengali numerals and any spacing, and NEVER shows a format error
+   (P4 / CAP-5). Normalisation is silent and happens on blur. */
+.amount-field { display: flex; align-items: baseline; justify-content: center; gap: var(--space-2); padding: var(--space-5) 0; }
+.amount-field__cur { font-size: 26px; font-weight: 500; color: var(--color-text-subtle); }
+.amount-field__input {
+  background: none; border: 0; padding: 0; font-family: inherit; width: 6ch;
+  color: var(--color-text-primary); font-variant-numeric: tabular-nums;
+  font-size: var(--text-display-balance-size); line-height: var(--text-display-balance-line);
+  font-weight: var(--text-display-balance-weight); letter-spacing: var(--text-display-balance-tracking);
+}
+.amount-field__input::placeholder { color: color-mix(in srgb, var(--color-text-primary) 16%, transparent); }
+.helper { font-size: var(--text-caption-size); color: var(--color-text-subtle); }
+
+/* Segmented control. The selected pill was originally surface.3 on surface.2 —
+   1.05:1, which is invisible, and precisely what "surface lightness can never
+   be the sole encoding of state" warns about: the ramp steps are 1.03–1.10:1
+   apart by design. The fill is now text.primary at 12% (1.43:1 against the
+   track) and the label goes muted → primary (5.64:1 → 10.44:1), so the state
+   has a visible fill AND a text-weight change, either of which alone would do. */
+.seg {
+  display: inline-flex; padding: 3px; gap: 3px; border-radius: var(--radius-full);
+  background: var(--color-surface-2); border: 1px solid var(--color-hairline);
+}
+.seg button {
+  min-height: 36px; padding: 0 var(--space-4); border: 0; cursor: pointer; border-radius: var(--radius-full);
+  background: none; color: var(--color-text-muted); font-family: inherit;
+  font-size: var(--text-caption-size); font-weight: 600;
+}
+.seg button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--color-text-primary) 12%, transparent);
+  color: var(--color-text-primary);
+}
+
+/* Plain list row — settings, pickers, anything that is a list of choices. */
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  width: 100%; min-height: var(--size-touch-target); padding: var(--space-3) 0;
+  background: none; border: 0; cursor: pointer; font-family: inherit; text-align: start;
+  color: var(--color-text-primary); font-size: var(--text-body-size);
+}
+.row + .row { box-shadow: inset 0 1px 0 var(--color-hairline); }
+.row__value { color: var(--color-text-subtle); font-size: var(--text-caption-size); display: flex; align-items: center; gap: 6px; }
+
+/* ── Budget meter ──────────────────────────────────────────────────────── */
+.meter { display: grid; gap: var(--space-3); }
+.meter__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.meter__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); font-size: var(--text-caption-size); color: var(--color-text-subtle); }
+/* Over budget is AMBER, not red. Overspending is a fact to notice, not a
+   failure to punish (P1 calm), and red is reserved for discard and failure. */
+.meter__foot--alert { color: var(--color-state-review); }
+
+.state-block__icon--accent { background: color-mix(in srgb, var(--color-brand-accent) 14%, transparent); color: var(--color-brand-accent); }
+
+/* ── Wordmark — first run only ─────────────────────────────────────────── */
+.wordmark { display: grid; justify-items: center; gap: var(--space-4); position: relative; }
+.wordmark::before {
+  content: ""; position: absolute; top: -60px; width: 220px; height: 220px; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-brand-accent) 20%, transparent), transparent 66%);
+  filter: blur(16px);
+}
+.wordmark__dot {
+  width: 54px; height: 54px; border-radius: var(--radius-full); display: grid; place-items: center; position: relative;
+  background: var(--color-brand-accent); color: var(--color-text-on-accent);
+}
+.wordmark__name { font-size: var(--text-title-lg-size); font-weight: 600; letter-spacing: -0.02em; position: relative; }
+.progress { width: 132px; height: 2px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-text-primary) 10%, transparent); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--color-brand-accent); border-radius: var(--radius-full); }
 
 /* ── Phone frame, previews only ────────────────────────────────────────── */
 .phone {

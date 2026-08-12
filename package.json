@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "SmartSpend AI - capture-first personal finance for Bangladesh. Docs are the source of truth: start at CLAUDE.md, then docs/00-INDEX.md.",
+  "description": "SmartSpend AI - capture-first personal finance for Bangladesh. Source of truth: PRD.md, features-matrix.xlsx, DESIGN.md. Start at CLAUDE.md.",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=20"
@@ -12,6 +12,8 @@
     "trace": "node scripts/trace.mjs",
     "trace:check": "node scripts/trace.mjs --check",
     "docs:size": "node --input-type=commonjs -e \"const n=require('node:fs').statSync('CLAUDE.md').size,max=6000;if(n>max){console.error('docs:size FAIL - CLAUDE.md is '+n+' bytes, budget '+max+'. Move content into a doc; CLAUDE.md holds pointers and protocol only.');process.exit(1)}console.log('docs:size OK - CLAUDE.md '+n+'/'+max+' bytes')\"",
-    "design:build": "node design/build-css.mjs && node design/build-ts.mjs"
+    "design:build": "node design/build-css.mjs && node design/build-ts.mjs",
+    "design:check": "node design/check.mjs",
+    "design": "npm run design:build && npm run design:check"
   }
 }

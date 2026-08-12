@@ -171,7 +171,7 @@ Each requirement has an ID used in the features matrix and in code (`// @impl CA
 
 | ID | Requirement | Pri |
 |---|---|---|
-| ACC-1 | **Anonymous sign-in** on first launch. The user reaches the capture screen without an account. | P0 |
+| ACC-1 | **Anonymous sign-in** on first launch. The user reaches the capture screen without an account. **First launch never blocks on the network**: if the device is offline, the local account and its user ID are minted on-device, capture works immediately, and registration happens on first connectivity. | P0 |
 | ACC-2 | **Phone OTP upgrade** converts the anonymous account, preserving all data. | P1 |
 | ACC-3 | **CSV export** of all transactions for a chosen period. | P0 |
 | ACC-4 | **JSON export** including evidence references. | P1 |
@@ -448,6 +448,12 @@ These are settled. Do not re-open them without writing down why.
     a confident-looking chart drawn through unconfirmed amounts violates the rule that the ledger
     must never look more certain than its data. **This does not open the door to an analytics
     surface** — anything beyond this one strip is still out of scope.
+11. **First launch never blocks on the network (ACC-1).** Anonymous sign-in is a network call, and
+    the obvious implementation waits for it — which would put a spinner or a "no connection" wall in
+    front of the very first screen of a product whose central promise is that capture never fails
+    because the network is bad. The account is therefore minted on-device and registered later. This
+    follows from SYN-4, which already mints a UUIDv7 on-device before any network call. Surfaced
+    while designing SCR-1; the offline first-run frame is identical to the online one.
 
 ## 13. Open items
 

@@ -4,10 +4,10 @@
 If it disagrees with the repo, the repo wins — fix this file.
 
 ```yaml
-updated: 2026-08-11
-session: 003
+updated: 2026-08-13
+session: 004
 milestone: M1          # M1 the spine · M2 the product · M3 ship it
-status: not-started    # no app code exists yet
+status: design-done    # M1 is fully designed. No app code exists yet.
 
 source_of_truth:
   - PRD.md                  # read this every session, first
@@ -18,34 +18,37 @@ source_of_truth:
   # with WCAG ratios computed not estimated. DESIGN.md §2 lists what to lift from it.
 
 mid_way_through: >
-  Nothing. Session 003 finished cleanly and committed. It authored PRD.md and
-  features-matrix.xlsx as the new source of truth (D-045), rewrote CLAUDE.md around them, and
-  marked docs/ superseded with a banner in docs/00-INDEX.md naming what is still useful there
-  (data dictionary, taxonomy, Bangla lexicon, gazetteer, design tokens) and what is cancelled.
-  Earlier in the same session: D-044 doc freeze, seam-audit residuals 1-7 applied, audit closed.
-  Then DESIGN.md was authored — the design plan plus the operating manual for Claude Design and
-  the DesignSync tool — and a Screens tab (20 screens) added to the matrix.
-  PRD and matrix agree on all 60 feature IDs and every screen resolves to real features, both
-  verified mechanically. No design or app code has been written yet.
+  Nothing. Session 004 finished cleanly and committed. The design track is COMPLETE for M1:
+  design/tokens.json (107 tokens) generates library styles.css, library theme.json and the RN
+  apps/mobile/src/theme/tokens.ts. The Claude Design project "SmartSpend AI" holds 4 foundations
+  (color, type, layout, icons), 9 components (transaction-row, trend, capture, states, buttons,
+  forms, sheets, budget, nav) and 5 M1 screens (first-run SCR-1, capture-voice SCR-2,
+  capture-camera SCR-3, permission-primer SCR-4, ledger SCR-5). SCR-6 is the transaction-row
+  component, not a separate file. The clickable capture-flow prototype is at
+  https://claude.ai/code/artifact/f9fa8ea2-29b6-4106-8759-573d08caa24d
+  `npm run design` rebuilds everything and runs design/check.mjs, which is green.
+  Earlier sessions: PRD.md + features-matrix.xlsx became source of truth (D-045), docs/ superseded,
+  D-044 doc freeze. PRD and matrix agree on all 61 feature IDs, verified mechanically.
+  M2/M3 screens are deliberately NOT designed — DESIGN.md Phase 3 says design them against a
+  running app, not before.
 
 next_action: >
-  Two tracks, and they are independent — design does not block code.
-  DESIGN track (start here if you want screens first): DESIGN.md Phase 0 — create design/tokens.json
-  from docs/05-ux/design-system.md, plus the two generators that emit styles.css and tokens.ts.
-  Then Phase 1 foundations, then components in the order given (transaction-row first).
-  BUILD track — scaffold the Expo app. In order:
+  Scaffold the Expo app. Design no longer blocks anything and should not be extended further.
   1) `npx create-expo-app apps/mobile --template` with TypeScript; add expo-camera, expo-audio,
-     expo-sqlite, expo-task-manager, @supabase/supabase-js.
+     expo-sqlite, expo-task-manager, @supabase/supabase-js. tokens.ts is already generated there.
   2) Local capture path first and alone: CAP-6 (local commit + fsync before acknowledgement),
      then CAP-1 (voice) and CAP-2 (camera) on top of it. Prove p95 <= 150 ms on a real device
-     before any network code exists.
+     before any network code exists. Build SCR-2 from design/library/templates/capture-voice.html.
   3) Then Supabase project + schema + FORCE RLS (OPS-6), then the parse Edge Function (PAR-1..PAR-6).
   Tag code `// @impl CAP-6`. M1 exit criterion is in the matrix's Milestones tab: speak a spend on
   a real phone, kill the app, find the correct row in the ledger a minute later.
+  Read a screen's HTML before building it — the notes under each frame carry the reasoning, not
+  just the layout.
 
 decided_this_session:
   - D-044  # documentation freeze
   - D-045  # PRD + matrix are source of truth; Expo; no auto-commit; no eval pipeline
+  - PRD 12.11  # first launch never blocks on the network (ACC-1 amended)
 
 settled_do_not_relitigate:
   - React Native + Expo, TypeScript. ADR-0003 is closed by decision; SPK-4 cancelled.
@@ -69,6 +72,10 @@ do_not:
   - Do not invent a cost or accuracy number. STT pricing is "pending", never a guess.
   - Never more than 6 concurrent subagents (D-043).
   - scripts/trace.mjs is legacy (indexes superseded FR-/NFR- IDs). Not a gate.
+  - Do not design M2/M3 screens yet. Design them against a running app (DESIGN.md Phase 3).
+  - Do not hand-edit design/library/styles.css, design/library/theme.json or
+    apps/mobile/src/theme/tokens.ts. All three are generated from design/tokens.json.
+  - Do not grow the capture-flow artifact into a full prototype. It covers one flow, by design.
 ```
 
 ## How to update this file

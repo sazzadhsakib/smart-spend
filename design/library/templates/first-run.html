@@ -1,0 +1,136 @@
+<!-- @dsCard group="Screens" name="First run (SCR-1)" subtitle="Signing in silently, first capture screen, first launch offline, and the invite cap" viewport="640x980" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — First run</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 620px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
+  .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
+  .mini { width: 100%; height: 620px; position: relative; }
+  .coach {
+    position: absolute; inset-inline: var(--space-6); bottom: 172px;
+    background: var(--color-surface-2); border: 1px solid var(--color-hairline-strong);
+    border-radius: var(--radius-lg); padding: var(--space-4);
+    display: flex; align-items: flex-start; gap: var(--space-3);
+    box-shadow: 0 18px 44px -14px var(--color-shadow);
+  }
+  .coach::after {
+    content: ""; position: absolute; bottom: -6px; inset-inline-start: 50%; margin-inline-start: -6px;
+    width: 11px; height: 11px; background: var(--color-surface-2);
+    border-inline-end: 1px solid var(--color-hairline-strong); border-block-end: 1px solid var(--color-hairline-strong);
+    transform: rotate(45deg);
+  }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">First run · SCR-1</h1>
+  <p class="note" style="margin-top:0">Anonymous sign-in, silently (ACC-1). No account wall, no tour, no carousel, no permission requests. The user reaches the capture screen without making a single decision.</p>
+
+  <div class="grid" style="margin-top:var(--space-6)">
+
+    <!-- ── SIGNING IN ────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div style="position:absolute;inset:0;display:grid;place-items:center">
+          <div class="wordmark">
+            <span class="wordmark__dot">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            </span>
+            <span class="wordmark__name">SmartSpend</span>
+            <span class="progress" aria-label="Setting up"><i style="width:62%"></i></span>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Signing in — under a second, and never seen again</p>
+    </div>
+
+    <!-- ── IDEAL: STRAIGHT TO CAPTURE ────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="capture">
+          <div class="capture__top">
+            <span></span>
+            <div class="seg"><button aria-pressed="true">Speak</button><button aria-pressed="false">Photo</button></div>
+            <span style="width:var(--size-touch-target)"></span>
+          </div>
+          <div class="capture__stage">
+            <div class="level level--idle">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <p class="capture__hint">Say what you spent.<br /><span class="c-subtle">"Star Kabab e chhoy sho chollish"</span></p>
+          </div>
+          <div class="capture__foot">
+            <button class="capture-btn" aria-label="Start recording">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            </button>
+            <button class="btn btn--ghost">Type it instead</button>
+          </div>
+        </div>
+        <div class="coach">
+          <span style="color:var(--color-brand-accent);flex:none;margin-top:1px">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          </span>
+          <span class="t-caption c-muted">Hold the phone like you're on a call and just say it — amount and place. Bangla, English, or both.</span>
+        </div>
+      </div>
+      <p class="cap">Ideal — one coach line, shown once, ever</p>
+    </div>
+
+    <!-- ── FIRST LAUNCH, NO NETWORK ──────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="capture">
+          <div class="capture__top">
+            <span></span>
+            <div class="seg"><button aria-pressed="true">Speak</button><button aria-pressed="false">Photo</button></div>
+            <span style="width:var(--size-touch-target)"></span>
+          </div>
+          <div class="capture__stage">
+            <div class="level level--idle">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <p class="capture__hint">Say what you spent.<br /><span class="c-subtle">"Star Kabab e chhoy sho chollish"</span></p>
+          </div>
+          <div class="capture__foot">
+            <button class="capture-btn" aria-label="Start recording">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            </button>
+            <button class="btn btn--ghost">Type it instead</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">First launch with no network — <strong>identical, and it works</strong></p>
+    </div>
+
+    <!-- ── INVITE CAP (ACC-7) ────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div style="position:absolute;inset:0;display:grid;align-content:center;padding:var(--space-6)">
+          <div class="state-block">
+            <div class="state-block__icon state-block__icon--accent">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <p class="t-title-sm" style="margin:0">SmartSpend is full right now</p>
+            <p class="t-body c-muted" style="margin:0;max-width:30ch">We cap the beta at 5,000 people so we can actually read what breaks. A place opens up most weeks.</p>
+            <button class="btn btn--secondary" style="margin-top:var(--space-3)">Check again</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Invite cap reached — ACC-7</p>
+    </div>
+  </div>
+
+  <p class="note"><strong>First launch offline is the frame that matters here</strong>, and it is the reason this screen was worth designing at all. Anonymous sign-in (ACC-1) is a network call, and the obvious implementation blocks on it — which would mean the very first thing a new user meets is a spinner or a "no connection" wall, on the one product whose central promise is that capture never fails because the network is bad. So the local account is minted on-device and registered on first connectivity. Nothing about the first frames changes.</p>
+
+  <p class="note"><strong>The invite cap is a real screen, not a 500.</strong> It says what the cap is, why it exists, and roughly when to come back. What it deliberately does <em>not</em> have is a waitlist form — collecting emails means storage, consent, and a mailing path, none of which exist in v1, and a form that silently discards what you type is worse than no form.</p>
+
+  <p class="note"><strong>The coach line appears exactly once.</strong> Not a tour, not dismissible-but-recurring, not a "tips" setting. It teaches the one thing that is not obvious — that you can say the amount and the place together, in either language — and then it is gone forever. Everything else about this screen is meant to be discovered by pressing the big button.</p>
+</main>
+</body>
+</html>

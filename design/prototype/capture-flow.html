@@ -159,11 +159,15 @@ body{
   transition:transform .14s var(--ease),background .2s var(--ease);
   box-shadow:0 12px 40px -8px rgba(183,162,255,.55)}
 .mic:active{transform:scale(.93)}
-.mic[data-rec="true"]{background:var(--destructive);color:#180b0e;box-shadow:0 12px 40px -8px rgba(255,125,141,.5);animation:pulse 1.7s var(--ease) infinite}
-@keyframes pulse{0%{box-shadow:0 12px 40px -8px rgba(255,125,141,.5),0 0 0 0 rgba(255,125,141,.4)}70%{box-shadow:0 12px 40px -8px rgba(255,125,141,.5),0 0 0 30px rgba(255,125,141,0)}100%{box-shadow:0 12px 40px -8px rgba(255,125,141,.5),0 0 0 0 rgba(255,125,141,0)}}
+/* Recording stays ACCENT. Destructive is reserved for discard + failed
+   capture, so red here would make "recording" and "broken" the same colour.
+   The state is carried by the glyph (mic -> stop), the wave, the timer and
+   the pulse - four cues, none of them hue. */
+.mic[data-rec="true"]{animation:pulse 1.7s var(--ease) infinite}
+@keyframes pulse{0%{box-shadow:0 12px 40px -8px rgba(183,162,255,.55),0 0 0 0 rgba(183,162,255,.45)}70%{box-shadow:0 12px 40px -8px rgba(183,162,255,.55),0 0 0 26px rgba(183,162,255,0)}100%{box-shadow:0 12px 40px -8px rgba(183,162,255,.55),0 0 0 0 rgba(183,162,255,0)}}
 
 .wave{display:flex;align-items:center;gap:4px;height:36px}
-.wave i{width:3px;border-radius:2px;background:var(--destructive);animation:w 1.05s ease-in-out infinite}
+.wave i{width:3px;border-radius:2px;background:var(--accent);animation:w 1.05s ease-in-out infinite}
 @keyframes w{0%,100%{height:5px}50%{height:34px}}
 
 .alt{width:48px;height:48px;border-radius:var(--r-md);cursor:pointer;display:grid;place-items:center;

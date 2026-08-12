@@ -65,6 +65,9 @@ export const theme = {
     "home": "#e7a7c7",
     "other": "#e0b36c"
   },
+  "hairline": "rgba(245, 247, 250, 0.07)",
+  "hairlineStrong": "rgba(245, 247, 250, 0.12)",
+  "shadow": "rgba(3, 4, 6, 0.72)",
   "font": {
     "sans": "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
     "bangla": "'Noto Sans Bengali', 'Hind Siliguri', -apple-system, system-ui, sans-serif",

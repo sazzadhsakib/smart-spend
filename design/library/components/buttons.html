@@ -1,0 +1,82 @@
+<!-- @dsCard group="Components" name="Buttons" subtitle="Five variants, disabled, focus ring, 200% text, and where destructive is allowed" viewport="640x900" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Buttons</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 420px; margin: 0 auto; padding: var(--space-6); }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); margin: var(--space-4) 0 0; }
+  .rowset { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  .big { font-size: 200%; }
+  /* Demo-only: force the ring so it is reviewable without tabbing. */
+  .show-ring { outline: var(--size-focus-ring-width) solid var(--color-brand-focus-ring); outline-offset: var(--size-focus-ring-gap); }
+</style>
+</head>
+<body>
+<main class="demo">
+
+  <p class="t-overline c-muted demo-head">The five variants</p>
+  <div class="rowset">
+    <button class="btn btn--primary">Looks right</button>
+    <button class="btn btn--secondary">Close</button>
+    <button class="btn btn--ghost">Type it instead</button>
+  </div>
+  <div class="rowset" style="margin-top:var(--space-3)">
+    <button class="btn btn--destructive">Delete</button>
+    <button class="btn btn--icon" aria-label="More">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+    </button>
+  </div>
+  <p class="note">One primary per screen, and it is the thing the user came to do. Secondary carries a real border because on a dark ground a fill at 5% is not reliably an affordance — that border is the control, so it uses <code>borderStrong</code> (3.42:1), not the decorative hairline.</p>
+
+  <p class="t-overline c-muted demo-head">Full width — the sheet and form shape</p>
+  <div style="display:grid;gap:10px">
+    <button class="btn btn--primary btn--block">Allow the mic</button>
+    <button class="btn btn--secondary btn--block">Not now</button>
+  </div>
+  <p class="note">Stacked, never side by side. Two 50% buttons put the destructive-ish option under the resting thumb on a 6.7" phone, and they truncate first in Bangla, where labels run longer than their English source.</p>
+
+  <p class="t-overline c-muted demo-head">Disabled — rare, and never on capture</p>
+  <div class="rowset">
+    <button class="btn btn--primary" disabled>Save</button>
+    <button class="btn btn--secondary" disabled>Export</button>
+  </div>
+  <p class="note">A disabled control has to answer "why" from context alone, which it usually can't. Nothing on the capture path is ever disabled — if it can't run, the screen says so in words and offers another route (see SCR-2).</p>
+
+  <p class="t-overline c-muted demo-head">Focus ring — 2 dp, with a 2 dp gap</p>
+  <div class="rowset">
+    <button class="btn btn--primary show-ring">Looks right</button>
+    <button class="btn btn--secondary show-ring">Close</button>
+    <button class="capture-btn show-ring" aria-label="Record" style="width:56px;height:56px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+    </button>
+  </div>
+  <p class="note">The gap is what makes the ring survive on top of a filled button — flush against an accent fill, an accent ring is invisible. Shown forced on here; in the app it is <code>:focus-visible</code> only, so it never appears on touch.</p>
+
+  <p class="t-overline c-muted demo-head">200% text</p>
+  <div class="big" style="display:grid;gap:10px">
+    <button class="btn btn--primary btn--block">Allow the mic</button>
+    <button class="btn btn--secondary btn--block">Not now</button>
+  </div>
+  <p class="note">Height comes from the content, with <code>touchTarget</code> as a floor rather than a fixed height — so the label grows the button instead of overflowing it.</p>
+
+  <p class="t-overline c-muted demo-head">Bangla</p>
+  <div style="display:grid;gap:10px">
+    <button class="btn btn--primary btn--block bn">মাইক্রোফোন চালু করুন</button>
+    <button class="btn btn--secondary btn--block bn">এখন নয়</button>
+  </div>
+
+  <p class="t-overline c-muted demo-head">Where destructive is allowed</p>
+  <div class="rowset">
+    <button class="btn btn--destructive">Delete this spend</button>
+    <button class="btn btn--destructive">Delete my account</button>
+  </div>
+  <p class="note"><strong>Those two, and nothing else.</strong> The token has exactly two permitted uses — a discard confirm and a failed capture. Over-budget is amber, not red; recording is accent, not red. Every extra red in a finance app costs the two that need to land.</p>
+</main>
+</body>
+</html>

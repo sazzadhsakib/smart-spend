@@ -1,0 +1,141 @@
+<!-- @dsCard group="Foundations" name="Icons" subtitle="The five mandatory state glyphs, the app set, stroke rules, and the greyscale proof" viewport="640x1020" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Icons</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 460px; margin: 0 auto; padding: var(--space-6); }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); margin: var(--space-4) 0 0; }
+  .glyphs { display: grid; gap: var(--space-2); }
+  .glyph { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) 0; }
+  .glyph + .glyph { box-shadow: inset 0 1px 0 var(--color-hairline); }
+  .glyph__mark { width: 34px; flex: none; display: grid; place-items: center; }
+  .glyph__name { width: 96px; flex: none; font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted); }
+  .set { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--space-4); }
+  .set figure { margin: 0; display: grid; justify-items: center; gap: 7px; color: var(--color-text-secondary); }
+  .set figcaption { font-size: 11px; color: var(--color-text-subtle); font-family: var(--font-mono); }
+  .grey { filter: grayscale(1); }
+  .spin { animation: sp 1.1s linear infinite; } @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main class="demo">
+
+  <p class="t-overline c-muted demo-head">The five state glyphs — mandatory, never colour alone</p>
+  <div class="glyphs">
+    <div class="glyph">
+      <span class="glyph__mark" style="color:var(--color-state-queued)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </span>
+      <span class="glyph__name">queued</span>
+      <span class="t-caption c-muted">Saved on your phone, waiting for network</span>
+    </div>
+    <div class="glyph">
+      <span class="glyph__mark" style="color:var(--color-state-processing)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" class="spin"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+      </span>
+      <span class="glyph__name">processing</span>
+      <span class="t-caption c-muted">Being read right now</span>
+    </div>
+    <div class="glyph">
+      <span class="glyph__mark" style="color:var(--color-state-review)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.7-2.6 2.7"/><path d="M12 17h.01"/></svg>
+      </span>
+      <span class="glyph__name">review</span>
+      <span class="t-caption c-muted">We read it, but it needs your eyes</span>
+    </div>
+    <div class="glyph">
+      <span class="glyph__mark" style="color:var(--color-state-confirmed)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+      <span class="glyph__name">confirmed</span>
+      <span class="t-caption c-muted">You confirmed it. This one is solid</span>
+    </div>
+    <div class="glyph">
+      <span class="glyph__mark" style="color:var(--color-state-failed)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      </span>
+      <span class="glyph__name">failed</span>
+      <span class="t-caption c-muted">We couldn't read it. Type it, or retry</span>
+    </div>
+  </div>
+  <p class="note">Five states, five silhouettes. Each is <strong>a different outline shape</strong>, not the same circle in five hues — that is what makes P3 survive a colourblind user, a greyscale screenshot, and a phone in direct sunlight. In the ledger these mostly appear as words rather than glyphs, because a lowercase label is a stronger cue than any 12 px icon; the glyphs are for the places where there is no room for text.</p>
+
+  <p class="t-overline c-muted demo-head">Greyscale</p>
+  <div class="glyphs grey">
+    <div class="glyph"><span class="glyph__mark" style="color:var(--color-state-queued)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="glyph__name">queued</span></div>
+    <div class="glyph"><span class="glyph__mark" style="color:var(--color-state-review)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.7-2.6 2.7"/><path d="M12 17h.01"/></svg></span><span class="glyph__name">review</span></div>
+    <div class="glyph"><span class="glyph__mark" style="color:var(--color-state-confirmed)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="glyph__name">confirmed</span></div>
+    <div class="glyph"><span class="glyph__mark" style="color:var(--color-state-failed)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span class="glyph__name">failed</span></div>
+  </div>
+  <p class="note">Clock, question, tick, triangle — still four different things with the hue gone. Queued and review are the risky pair, since both are circles; the internal marks (hands vs a question) and the triangle's silhouette keep them apart.</p>
+
+  <p class="t-overline c-muted demo-head">The app set</p>
+  <div class="set">
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      <figcaption>mic</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3.5"/></svg>
+      <figcaption>stop</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.2-2h7.2l1.2 2h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
+      <figcaption>camera</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.7" cy="8.7" r="1.7"/><path d="m3.5 17 5-5 4.5 4.5 3-2.5 4.5 4"/></svg>
+      <figcaption>photos</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
+      <figcaption>ledger</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/></svg>
+      <figcaption>budget</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+      <figcaption>settings</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg>
+      <figcaption>search</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7Z"/></svg>
+      <figcaption>play</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+      <figcaption>delete</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <figcaption>export</figcaption>
+    </figure>
+    <figure>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      <figcaption>close</figcaption>
+    </figure>
+  </div>
+  <p class="note">One family: 24×24 box, <strong>1.9 stroke, round caps and joins</strong>, no fills except where a fill is the meaning (stop, play). Anything drawn at 1.5 looks broken next to these on a dark screen — thin strokes get eaten by the ground, which is the opposite of the light-UI problem people bring to dark mode.</p>
+
+  <p class="t-overline c-muted demo-head">Sizes in use</p>
+  <div style="display:flex;align-items:flex-end;gap:var(--space-6);padding:var(--space-4) 0;color:var(--color-text-secondary)">
+    <span style="display:grid;justify-items:center;gap:6px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg><span class="glyph__name" style="width:auto">11 · in a tag</span></span>
+    <span style="display:grid;justify-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span class="glyph__name" style="width:auto">13 · confirm mark</span></span>
+    <span style="display:grid;justify-items:center;gap:6px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg><span class="glyph__name" style="width:auto">21 · nav</span></span>
+    <span style="display:grid;justify-items:center;gap:6px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg><span class="glyph__name" style="width:auto">34 · capture</span></span>
+  </div>
+  <p class="note">Stroke weight goes <em>up</em> as the icon gets smaller — 2.6 at 11 px, 1.9 at 21 px — because a constant stroke scaled down disappears. This is the one place in the system where a value is not simply inherited from the token.</p>
+</main>
+</body>
+</html>

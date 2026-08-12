@@ -1,0 +1,136 @@
+<!-- @dsCard group="Components" name="Sheets" subtitle="Permission primer, evidence panel, expired media, and the destructive confirm" viewport="640x1180" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Sheets</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 420px; margin: 0 auto; padding: var(--space-6); }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); margin: var(--space-4) 0 0; }
+  .stage { background: var(--color-scrim); border-radius: var(--radius-lg); padding-top: var(--space-8); }
+  .stage .sheet { border-radius: var(--radius-xl); }
+</style>
+</head>
+<body>
+<main class="demo">
+
+  <p class="t-overline c-muted demo-head">Permission primer — one line of reason</p>
+  <div class="stage">
+    <div class="sheet" role="dialog" aria-label="Microphone">
+      <div class="sheet__grabber"></div>
+      <div class="state-block__icon state-block__icon--accent" style="margin-bottom:var(--space-4)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      </div>
+      <p class="t-title-md" style="margin:0 0 var(--space-2)">To hear what you spent</p>
+      <p class="t-body c-muted" style="margin:0">The recording stays on your phone until it's read, then it's deleted after 7 days.</p>
+      <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+        <button class="btn btn--primary btn--block">Allow the mic</button>
+        <button class="btn btn--secondary btn--block">Not now</button>
+      </div>
+    </div>
+  </div>
+  <p class="note">All three primers live in SCR-4, including the already-denied route to Settings.</p>
+
+  <p class="t-overline c-muted demo-head">Evidence — voice</p>
+  <div class="stage">
+    <div class="sheet" role="dialog" aria-label="Star Kabab">
+      <div class="sheet__grabber"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4)">
+        <span class="t-title-md">Star Kabab</span>
+        <span class="n" style="font-size:26px;font-weight:600"><span class="cur">৳</span>640</span>
+      </div>
+      <div style="margin:var(--space-5) 0 var(--space-4)">
+        <div class="t-overline c-subtle" style="margin-bottom:10px">What we heard</div>
+        <div class="evidence">
+          <div style="display:flex;align-items:center;gap:var(--space-3)">
+            <span style="color:var(--color-brand-accent)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7Z"/></svg>
+            </span>
+            <span style="flex:1;height:2px;border-radius:2px;background:color-mix(in srgb, var(--color-brand-accent) 35%, transparent)"></span>
+            <span class="n c-subtle" style="font-size:12px">0:04</span>
+          </div>
+          <p class="evidence__quote">"Star Kabab e chhoy sho chollish"</p>
+        </div>
+      </div>
+      <div class="kv"><span>Category</span><span class="catchip"><span class="cdot cdot--food"></span>eating out</span></div>
+      <div class="kv"><span>When</span><span>Today, 9:15</span></div>
+      <div class="kv"><span>Paid with</span><span>Cash</span></div>
+      <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+        <button class="btn btn--primary btn--block">Looks right</button>
+        <button class="btn btn--secondary btn--block">Close</button>
+      </div>
+    </div>
+  </div>
+  <p class="note">REV-4. The transcript sits directly above the number it produced, so checking the amount takes no navigation and no memory. This is the one block in the app that gets the accent tint — it is the app showing its work, and it should feel like the app talking back.</p>
+
+  <p class="t-overline c-muted demo-head">Evidence — photo</p>
+  <div class="stage">
+    <div class="sheet" role="dialog" aria-label="DESCO prepaid">
+      <div class="sheet__grabber"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4)">
+        <span class="t-title-md">DESCO prepaid</span>
+        <span class="n" style="font-size:26px;font-weight:600"><span class="cur">৳</span>3,200</span>
+      </div>
+      <div style="margin:var(--space-5) 0 var(--space-4)">
+        <div class="t-overline c-subtle" style="margin-bottom:10px">What we read</div>
+        <div class="evidence" style="padding:var(--space-3)">
+          <div style="display:grid;place-items:center;background:var(--color-surface-0);border-radius:var(--radius-sm);padding:var(--space-4)">
+            <span class="receipt" style="width:52%;transform:rotate(-1.5deg)">
+              <i style="width:58%"></i><i style="width:88%"></i><i style="width:74%"></i><i style="width:92%"></i><i style="width:44%"></i>
+            </span>
+          </div>
+          <p class="evidence__quote c-subtle" style="font-size:var(--text-caption-size)">Tap to see the whole receipt</p>
+        </div>
+      </div>
+      <div class="kv"><span>Category</span><span class="catchip"><span class="cdot cdot--home"></span>utilities</span></div>
+      <div class="kv"><span>When</span><span>Yesterday, 18:41</span></div>
+      <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+        <button class="btn btn--primary btn--block">Looks right</button>
+        <button class="btn btn--secondary btn--block">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="t-overline c-muted demo-head">Evidence — deleted by retention</p>
+  <div class="stage">
+    <div class="sheet" role="dialog" aria-label="Chillox">
+      <div class="sheet__grabber"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4)">
+        <span class="t-title-md">Chillox</span>
+        <span class="n" style="font-size:26px;font-weight:600"><span class="cur">৳</span>890</span>
+      </div>
+      <div style="margin:var(--space-5) 0 var(--space-4)">
+        <div class="t-overline c-subtle" style="margin-bottom:10px">What we heard</div>
+        <div class="evidence" style="background:color-mix(in srgb, var(--color-text-primary) 4%, transparent);border-inline-start-color:var(--color-hairline-strong)">
+          <p class="evidence__quote">"Chillox e aat sho nobbui"</p>
+          <p class="helper" style="margin:0">The recording was deleted after 7 days. The transcript stays as long as the spend does.</p>
+        </div>
+      </div>
+      <div class="kv"><span>Category</span><span class="catchip"><span class="cdot cdot--food"></span>eating out</span></div>
+      <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+        <button class="btn btn--secondary btn--block">Close</button>
+      </div>
+    </div>
+  </div>
+  <p class="note">Media expires (OPS-5) but the derived text does not, so this sheet degrades instead of breaking. It loses the accent along with the audio — the tint means "here is the source", and once the source is gone the block should stop making that claim.</p>
+
+  <p class="t-overline c-muted demo-head">Destructive confirm</p>
+  <div class="stage">
+    <div class="sheet sheet--plain" role="dialog" aria-label="Delete this spend">
+      <div class="sheet__grabber"></div>
+      <p class="t-title-md" style="margin:0 0 var(--space-2)">Delete this spend?</p>
+      <p class="t-body c-muted" style="margin:0">Star Kabab, ৳640. You'll have 10 seconds to undo.</p>
+      <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+        <button class="btn btn--destructive btn--block">Delete</button>
+        <button class="btn btn--secondary btn--block">Keep it</button>
+      </div>
+    </div>
+  </div>
+  <p class="note">This sheet drops the accent border and grabber tint — the accent is the app being helpful, and this is not that moment. It names the row being deleted, so a mis-tap is caught while reading rather than after. "Keep it" beats "Cancel": cancel is ambiguous about which thing it cancels.</p>
+</main>
+</body>
+</html>

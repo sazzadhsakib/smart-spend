@@ -1,0 +1,148 @@
+<!-- @dsCard group="Screens" name="Capture — camera (SCR-3)" subtitle="Viewfinder, captured, saved, library pick (CAP-3), and the offline frame" viewport="640x980" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Capture (camera)</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 620px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
+  .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
+  .mini { width: 100%; height: 620px; position: relative; }
+  /* The camera feed stand-in. Scaffolding for the preview, not a component. */
+  .feed { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 42%, var(--color-surface-2), var(--color-surface-0) 72%); display: grid; place-items: center; }
+  .lib { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 100%; }
+  .lib i { aspect-ratio: 1; background: var(--color-surface-2); display: block; }
+  .lib i:nth-child(3n) { background: var(--color-surface-3); }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Capture — camera · SCR-3</h1>
+  <p class="note" style="margin-top:0">The same shell as SCR-2 with a different input (CAP-2). This screen also owns the photo-library entry point (CAP-3) — a bKash or Nagad screenshot is already in the gallery, so it never passes through the lens.</p>
+
+  <div class="grid" style="margin-top:var(--space-6)">
+
+    <!-- ── VIEWFINDER ────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="feed">
+          <div class="receipt">
+            <i style="width:58%"></i><i style="width:88%"></i><i style="width:74%"></i>
+            <i style="width:92%"></i><i style="width:40%"></i><i style="width:80%"></i><i style="width:52%"></i>
+          </div>
+        </div>
+        <div class="capture">
+          <div class="capture__top">
+            <button class="glass" aria-label="Close">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <div class="seg">
+              <button aria-pressed="false">Speak</button>
+              <button aria-pressed="true">Photo</button>
+            </div>
+            <button class="glass" aria-label="Flash off">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+            </button>
+          </div>
+
+          <div class="viewfinder">
+            <div class="viewfinder__crop"><span></span><span></span><span></span><span></span></div>
+          </div>
+
+          <div class="capture__foot">
+            <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+              <button class="glass glass--thumb" aria-label="Pick from your photos">
+                <span class="lib" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              </button>
+              <button class="shutter" aria-label="Take photo"><span></span></button>
+              <span style="width:var(--size-touch-target)"></span>
+            </div>
+            <span class="helper">Whole receipt in frame. Crooked is fine.</span>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Viewfinder</p>
+    </div>
+
+    <!-- ── CAPTURED ──────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="feed" style="background:var(--color-surface-0)">
+          <div class="receipt" style="transform:rotate(-1.5deg);width:72%">
+            <i style="width:58%"></i><i style="width:88%"></i><i style="width:74%"></i>
+            <i style="width:92%"></i><i style="width:40%"></i><i style="width:80%"></i><i style="width:52%"></i>
+          </div>
+        </div>
+        <div class="capture">
+          <div class="capture__top"><span></span></div>
+          <div class="viewfinder"></div>
+          <div class="capture__foot" style="width:100%">
+            <div style="display:grid;gap:10px;width:100%">
+              <button class="btn btn--primary btn--block">Use this</button>
+              <button class="btn btn--secondary btn--block">Take another</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Captured — one look, then commit</p>
+    </div>
+
+    <!-- ── SAVED ─────────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="capture">
+          <div class="capture__top"><span></span></div>
+          <div class="capture__stage">
+            <div class="saved">
+              <div class="saved__ring">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <p class="t-title-md" style="margin:0">Saved</p>
+              <p class="helper" style="max-width:24ch">Reading it now. You'll find it in the ledger.</p>
+            </div>
+          </div>
+          <div class="capture__foot"><span class="helper">Closing…</span></div>
+        </div>
+      </div>
+      <p class="cap">Saved — same words as voice, and the same 900 ms</p>
+    </div>
+
+    <!-- ── LIBRARY PICK (CAP-3) ──────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="capture" style="padding-inline:var(--space-4)">
+          <div class="capture__top" style="padding-inline:var(--space-2)">
+            <button class="glass" aria-label="Back">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span class="t-title-sm">Your photos</span>
+            <span style="width:var(--size-touch-target)"></span>
+          </div>
+          <div style="overflow:hidden;padding-top:var(--space-4)">
+            <p class="helper" style="display:block;margin:0 0 var(--space-3)">Wallet screenshots work as well as receipts.</p>
+            <span class="lib" style="gap:4px">
+              <i style="border-radius:4px"></i><i style="border-radius:4px"></i><i style="border-radius:4px"></i>
+              <i style="border-radius:4px"></i><i style="border-radius:4px"></i><i style="border-radius:4px"></i>
+              <i style="border-radius:4px"></i><i style="border-radius:4px"></i><i style="border-radius:4px"></i>
+              <i style="border-radius:4px"></i><i style="border-radius:4px"></i><i style="border-radius:4px"></i>
+            </span>
+          </div>
+          <div class="capture__foot"><span></span></div>
+        </div>
+      </div>
+      <p class="cap">Library pick — CAP-3's only entry point</p>
+    </div>
+  </div>
+
+  <p class="note"><strong>Why the crop marks are corners, not a rectangle.</strong> A closed frame reads as a requirement, and users then spend time aligning a receipt inside it. The parser does not need a crop — it needs the whole receipt somewhere in the shot. Corners suggest without demanding, and the helper line says the quiet part out loud: <em>crooked is fine</em>. Every second spent squaring up a receipt is a second the capture appliance failed to save.</p>
+
+  <p class="note"><strong>Captured is a checkpoint, not a preview screen.</strong> It exists for one reason: a thumb over the lens is the single most common bad capture, and it is free to catch here and expensive to catch after a parse. Two buttons, no crop tool, no rotate, no filters — editing an image is not this product.</p>
+
+  <p class="note"><strong>Offline is again identical</strong> and so is not drawn twice here. The shutter writes a compressed JPEG and a local row before anything uploads (CAP-6), exactly as the mic does. See SCR-2 for the paired frames and the reasoning.</p>
+</main>
+</body>
+</html>

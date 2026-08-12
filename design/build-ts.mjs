@@ -13,15 +13,24 @@ const flat = (obj) => {
   return o;
 };
 
+// Colour groups are derived, not enumerated. Enumerating them here silently
+// dropped hairline, hairlineStrong and shadow from the RN theme — so the app
+// had no token for the ledger's day rule, and the first person to build that
+// screen would have had to type a literal to get it done. That is precisely
+// the failure this pipeline exists to prevent, so the pipeline stopped
+// choosing which tokens the app is allowed to have.
+const colors = {};
+for (const [group, entries] of Object.entries(t.color)) {
+  if (entries.value !== undefined) colors[group] = entries.value;
+  else if (group === "state")
+    colors.state = Object.fromEntries(
+      Object.entries(entries).map(([k, v]) => [k, { color: v.value, glyph: v.glyph, label: v.label }])
+    );
+  else colors[group] = flat(entries);
+}
+
 const theme = {
-  surface: flat(t.color.surface),
-  scrim: t.color.scrim.value,
-  text: flat(t.color.text),
-  brand: flat(t.color.brand),
-  state: Object.fromEntries(
-    Object.entries(t.color.state).map(([k, v]) => [k, { color: v.value, glyph: v.glyph, label: v.label }])
-  ),
-  category: flat(t.color.category),
+  ...colors,
   font: t.type.family,
   type: t.type.scale,
   banglaLineHeightMultiplier: t.type.banglaLineHeightMultiplier,
@@ -53,7 +62,15 @@ export function lineHeight(step: TypeToken, script: "latin" | "bangla" = "latin"
 }
 `;
 
+// Every colour group in tokens.json must reach the app. Cheap, and it is the
+// check that would have caught the missing hairlines the day they went missing.
+const missing = Object.keys(t.color).filter((g) => !(g in theme));
+if (missing.length) {
+  console.error(`build-ts FAIL — colour group(s) not emitted: ${missing.join(", ")}`);
+  process.exit(1);
+}
+
 const dest = join(here, "..", "apps", "mobile", "src", "theme", "tokens.ts");
 mkdirSync(dirname(dest), { recursive: true });
 writeFileSync(dest, body);
-console.log(`ts   → ${dest}`);
+console.log(`ts   → ${dest} (${Object.keys(t.color).length} colour groups)`);

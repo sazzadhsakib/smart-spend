@@ -1,0 +1,84 @@
+<!-- @dsCard group="Foundations" name="Layout" subtitle="4 dp spacing scale, radius scale, the surface ramp with measured steps, and touch targets" viewport="640x1020" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Layout</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 460px; margin: 0 auto; padding: var(--space-6); }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); margin: var(--space-4) 0 0; }
+  .scale-row { display: flex; align-items: center; gap: var(--space-4); padding: 5px 0; }
+  .scale-row code { width: 92px; flex: none; color: var(--color-text-muted); font-family: var(--font-mono); font-size: 12px; }
+  .scale-row .bar-demo { height: 12px; border-radius: 3px; background: var(--color-brand-accent); }
+  .rad { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+  .rad div { width: 74px; height: 74px; background: var(--color-surface-2); display: grid; place-items: end center; padding-bottom: 6px; font-size: 11px; color: var(--color-text-subtle); font-family: var(--font-mono); }
+  .ramp { display: grid; }
+  .ramp div { padding: var(--space-4) var(--space-5); display: flex; justify-content: space-between; align-items: center; font-size: var(--text-caption-size); }
+  .ramp code { font-family: var(--font-mono); font-size: 12px; color: var(--color-text-muted); }
+  .target { position: relative; display: inline-grid; place-items: center; }
+  .target::before { content: ""; position: absolute; width: var(--size-touch-target); height: var(--size-touch-target); border: 1px dashed color-mix(in srgb, var(--color-brand-accent) 45%, transparent); border-radius: var(--radius-sm); }
+</style>
+</head>
+<body>
+<main class="demo">
+
+  <p class="t-overline c-muted demo-head">Spacing — 4 dp grid, named steps only</p>
+  <div class="scale-row"><code>space.1</code><span class="bar-demo" style="width:4px"></span><span class="c-subtle">4</span></div>
+  <div class="scale-row"><code>space.2</code><span class="bar-demo" style="width:8px"></span><span class="c-subtle">8</span></div>
+  <div class="scale-row"><code>space.3</code><span class="bar-demo" style="width:12px"></span><span class="c-subtle">12</span></div>
+  <div class="scale-row"><code>space.4</code><span class="bar-demo" style="width:16px"></span><span class="c-subtle">16 — the default gutter</span></div>
+  <div class="scale-row"><code>space.5</code><span class="bar-demo" style="width:20px"></span><span class="c-subtle">20</span></div>
+  <div class="scale-row"><code>space.6</code><span class="bar-demo" style="width:24px"></span><span class="c-subtle">24 — screen padding</span></div>
+  <div class="scale-row"><code>space.8</code><span class="bar-demo" style="width:32px"></span><span class="c-subtle">32</span></div>
+  <div class="scale-row"><code>space.10</code><span class="bar-demo" style="width:40px"></span><span class="c-subtle">40</span></div>
+  <div class="scale-row"><code>space.12</code><span class="bar-demo" style="width:48px"></span><span class="c-subtle">48</span></div>
+  <div class="scale-row"><code>space.16</code><span class="bar-demo" style="width:64px"></span><span class="c-subtle">64</span></div>
+  <p class="note">Named steps only. There is no <code>space.7</code>, and "just 2 px more" is how a grid dies — the first arbitrary value licenses every one after it. Vertical rhythm inside a row is the one exception: the 3 px gap between merchant and meta is optical, tuned to the cap height, and is baked into the component rather than exposed as a token.</p>
+
+  <p class="t-overline c-muted demo-head">Radius</p>
+  <div class="rad">
+    <div style="border-radius:var(--radius-xs)">xs 8</div>
+    <div style="border-radius:var(--radius-sm)">sm 10</div>
+    <div style="border-radius:var(--radius-md)">md 12</div>
+    <div style="border-radius:var(--radius-lg)">lg 16</div>
+    <div style="border-radius:var(--radius-xl)">xl 22</div>
+    <div style="border-radius:var(--radius-full)">full</div>
+  </div>
+  <p class="note"><code>md</code> is buttons and fields, <code>lg</code> is cards and toasts, <code>xl</code> is sheet tops only, <code>full</code> is anything circular — the capture button, chips, the confirm mark, the nav badge. Radius is not a decoration budget; it is how the eye tells a control from a container.</p>
+
+  <p class="t-overline c-muted demo-head">Surface ramp — and why it can't carry state</p>
+  <div class="ramp">
+    <div style="background:var(--color-surface-0)"><code>surface.0 #0c0e13</code><span class="c-subtle">app ground</span></div>
+    <div style="background:var(--color-surface-nav)"><code>surface.nav #101218</code><span class="c-subtle">1.03:1 from ground</span></div>
+    <div style="background:var(--color-surface-1)"><code>surface.1 #151820</code><span class="c-subtle">1.05:1 from nav</span></div>
+    <div style="background:var(--color-surface-2)"><code>surface.2 #1d212c</code><span class="c-subtle">1.10:1 from surface.1</span></div>
+    <div style="background:var(--color-surface-3)"><code>surface.3 #202530</code><span class="c-subtle">1.05:1 from surface.2</span></div>
+  </div>
+  <p class="note">Measured, not estimated: adjacent steps are <strong>1.03–1.10:1</strong>, and the whole ramp end to end is only <strong>1.26:1</strong>. That is enough to separate a sheet from the page and nowhere near enough to say "selected", "active", or "needs review". <strong>Surface lightness is never the sole encoding of state.</strong> The segmented control was built breaking that rule — its selected pill was surface.3 on surface.2, 1.05:1 — and now uses a text-alpha fill at 1.43:1 plus a label colour change.</p>
+  <p class="note">This is also why elevation here is lightness rather than shadow: on a near-black ground a drop shadow is invisible, so shadows are used only where something genuinely floats above content — the toast, the coach mark, the capture button's accent glow.</p>
+
+  <p class="t-overline c-muted demo-head">Touch targets — 44 pt floor, whatever the glyph does</p>
+  <div style="display:flex;align-items:center;gap:var(--space-6);padding:var(--space-4) 0">
+    <span class="target">
+      <span class="mark"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+    </span>
+    <span class="target"><span class="cdot cdot--food" style="width:6px;height:6px"></span></span>
+    <span class="target">
+      <button class="btn btn--icon" aria-label="More"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
+    </span>
+  </div>
+  <p class="note">The dashed square is 44 pt. A 22 px confirm mark and a 6 px category dot both sit inside one — the drawn size and the tappable size are separate decisions, and in a ledger the drawn size should usually lose.</p>
+
+  <p class="t-overline c-muted demo-head">Screen frame</p>
+  <div style="background:var(--color-surface-1);border-radius:var(--radius-lg);padding:var(--space-4);position:relative">
+    <div style="position:absolute;inset-block:var(--space-4);inset-inline:calc(var(--space-4) + var(--space-6));background:color-mix(in srgb, var(--color-brand-accent) 8%, transparent);border-inline:1px dashed color-mix(in srgb, var(--color-brand-accent) 40%, transparent)"></div>
+    <p class="t-body" style="margin:0;padding:var(--space-6) 0;position:relative;text-align:center">content column</p>
+  </div>
+  <p class="note"><code>space.6</code> (24 dp) each side, and the ledger's money column ends flush on the right edge of it. Rows extend their press highlight past the gutter but never their text — the alignment the eye scans by is the one thing that may not move.</p>
+</main>
+</body>
+</html>

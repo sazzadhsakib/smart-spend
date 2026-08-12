@@ -1,0 +1,133 @@
+<!-- @dsCard group="Components" name="Budget meter" subtitle="70 / 90 / 100 %, the hatched unconfirmed segment, per-category limits, and no budget set" viewport="640x980" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Budget meter</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 420px; margin: 0 auto; padding: var(--space-6); }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); margin: var(--space-4) 0 0; }
+  .well { background: var(--color-surface-1); border-radius: var(--radius-lg); padding: var(--space-5); }
+  .grey { filter: grayscale(1); }
+</style>
+</head>
+<body>
+<main class="demo">
+
+  <p class="t-overline c-muted demo-head">Under — the state it is in most of the month</p>
+  <div class="well">
+    <div class="meter">
+      <div class="meter__head">
+        <span class="t-num"><span class="cur n">৳</span><span class="n">12,847</span></span>
+        <span class="t-caption c-subtle">of <span class="n">৳</span>25,000</span>
+      </div>
+      <div class="bar"><span class="bar__confirmed" style="width:47%"></span><span class="bar__unconfirmed" style="width:4%"></span></div>
+      <div class="meter__foot"><span><span class="n">৳</span>12,153 left</span><span>18 days to go</span></div>
+    </div>
+  </div>
+  <p class="note">No percentage, no emoji, no encouragement. Two numbers and a bar. "18 days to go" is the second half of the sentence — a remaining balance without a remaining time is only half an answer.</p>
+
+  <p class="t-overline c-muted demo-head">70% — the first threshold, and it says nothing</p>
+  <div class="well">
+    <div class="meter">
+      <div class="meter__head">
+        <span class="t-num"><span class="cur n">৳</span><span class="n">17,500</span></span>
+        <span class="t-caption c-subtle">of <span class="n">৳</span>25,000</span>
+      </div>
+      <div class="bar"><span class="bar__confirmed" style="width:70%"></span></div>
+      <div class="meter__foot"><span><span class="n">৳</span>7,500 left</span><span>11 days to go</span></div>
+    </div>
+  </div>
+  <p class="note">BUD-3 names 70% as a threshold; the design chooses to mark it in the bar's length and nowhere else. At 70% through the month, 70% spent is exactly on pace — warning someone for being on pace is how an app teaches you to ignore it.</p>
+
+  <p class="t-overline c-muted demo-head">90% — words change, colour does not</p>
+  <div class="well">
+    <div class="meter">
+      <div class="meter__head">
+        <span class="t-num"><span class="cur n">৳</span><span class="n">22,500</span></span>
+        <span class="t-caption c-subtle">of <span class="n">৳</span>25,000</span>
+      </div>
+      <div class="bar"><span class="bar__confirmed" style="width:88%"></span><span class="bar__unconfirmed" style="width:2%"></span></div>
+      <div class="meter__foot meter__foot--alert">
+        <span><span class="n">৳</span>2,500 left</span><span>9 days to go</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">Here the pace is genuinely off — 90% spent with 30% of the month left. The line goes amber and stays factual. It does not tell the user to stop, because it does not know what the money was for.</p>
+
+  <p class="t-overline c-muted demo-head">Over</p>
+  <div class="well">
+    <div class="meter">
+      <div class="meter__head">
+        <span class="t-num"><span class="cur n">৳</span><span class="n">27,310</span></span>
+        <span class="t-caption c-subtle">of <span class="n">৳</span>25,000</span>
+      </div>
+      <div class="bar bar--over"><span class="bar__confirmed" style="width:100%"></span></div>
+      <div class="meter__foot meter__foot--alert">
+        <span><span class="n">৳</span>2,310 over</span><span>4 days to go</span>
+      </div>
+    </div>
+  </div>
+  <p class="note"><strong>Over budget is amber, never red.</strong> Red is reserved for discarding data and for a capture that failed — things the app did. Overspending is the user's own life, already spent, and unfixable by the time they see it. P1: calm, not alarming.</p>
+
+  <p class="t-overline c-muted demo-head">Unconfirmed spend — visible, but it never fires the alert</p>
+  <div class="well">
+    <div class="meter">
+      <div class="meter__head">
+        <span class="t-num"><span class="cur n">৳</span><span class="n">24,100</span></span>
+        <span class="t-caption c-subtle">of <span class="n">৳</span>25,000</span>
+      </div>
+      <div class="bar"><span class="bar__confirmed" style="width:78%"></span><span class="bar__unconfirmed" style="width:18%"></span></div>
+      <div class="meter__foot">
+        <span><span class="n">৳</span>900 left</span>
+        <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:8px;border-radius:2px;background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-brand-accent) 55%, transparent) 0 4px, transparent 4px 8px)"></span><span class="n">৳</span>4,500 not checked yet</span>
+      </div>
+    </div>
+  </div>
+  <p class="note">BUD-3. The hatched segment is spend the AI wrote and nobody has confirmed. It is shown, because hiding it would understate the month — but it cannot trip the 90% or 100% alert, because an alert fired by a number the model got wrong is exactly the failure that makes people delete a finance app. The bar is full width here, so the hatch is legible; the LED-6 trend strip at ~9 dp uses a luminance step instead, for the same meaning.</p>
+
+  <p class="t-overline c-muted demo-head">Per-category limits (BUD-2)</p>
+  <div class="well" style="display:grid;gap:var(--space-5)">
+    <div class="meter">
+      <div class="meter__head"><span class="t-body-lg" style="display:flex;align-items:center;gap:8px"><span class="cdot cdot--food"></span>Eating out</span><span class="t-caption c-subtle"><span class="n">৳</span>6,200 of <span class="n">৳</span>6,000</span></div>
+      <div class="bar bar--over"><span class="bar__confirmed" style="width:100%"></span></div>
+    </div>
+    <div class="meter">
+      <div class="meter__head"><span class="t-body-lg" style="display:flex;align-items:center;gap:8px"><span class="cdot cdot--transport"></span>Ride-hailing</span><span class="t-caption c-subtle"><span class="n">৳</span>2,840 of <span class="n">৳</span>5,000</span></div>
+      <div class="bar"><span class="bar__confirmed" style="width:57%"></span></div>
+    </div>
+    <div class="meter">
+      <div class="meter__head"><span class="t-body-lg" style="display:flex;align-items:center;gap:8px"><span class="cdot cdot--home"></span>Utilities</span><span class="t-caption c-subtle"><span class="n">৳</span>3,237 of <span class="n">৳</span>4,000</span></div>
+      <div class="bar"><span class="bar__confirmed" style="width:81%"></span><span class="bar__unconfirmed" style="width:3%"></span></div>
+    </div>
+  </div>
+
+  <p class="t-overline c-muted demo-head">No budget set</p>
+  <div class="well">
+    <div class="state-block" style="padding:var(--space-6) var(--space-4)">
+      <p class="t-title-sm" style="margin:0">No budget yet</p>
+      <p class="t-body c-muted" style="margin:0;max-width:28ch">Set one monthly number. You can change it whenever.</p>
+      <button class="btn btn--primary" style="margin-top:var(--space-3)">Set a budget</button>
+    </div>
+  </div>
+  <p class="note">One monthly total (BUD-1) — the per-category limits above are optional and come second. Resist the second budget: weekly, per-trip, envelope, rollover. Each one doubles the states this component has to render and none of them is why anyone installs a capture app.</p>
+
+  <p class="t-overline c-muted demo-head">Greyscale</p>
+  <div class="well grey" style="display:grid;gap:var(--space-5)">
+    <div class="meter">
+      <div class="bar"><span class="bar__confirmed" style="width:78%"></span><span class="bar__unconfirmed" style="width:18%"></span></div>
+      <div class="meter__foot"><span><span class="n">৳</span>900 left</span><span><span class="n">৳</span>4,500 not checked yet</span></div>
+    </div>
+    <div class="meter">
+      <div class="bar bar--over"><span class="bar__confirmed" style="width:100%"></span></div>
+      <div class="meter__foot meter__foot--alert"><span><span class="n">৳</span>2,310 over</span><span>4 days to go</span></div>
+    </div>
+  </div>
+  <p class="note">With no hue at all: confirmed and unconfirmed separate by texture, and over-budget separates by the bar being full and the words saying "over". Nothing here depends on being able to tell amber from violet.</p>
+</main>
+</body>
+</html>

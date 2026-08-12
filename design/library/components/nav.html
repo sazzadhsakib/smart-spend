@@ -1,0 +1,87 @@
+<!-- @dsCard group="Components" name="Navigation" subtitle="Three tabs, the review badge, the capture button that sits above it, and 200% text" viewport="640x820" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Navigation</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 420px; margin: 0 auto; padding: var(--space-6); }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); margin: var(--space-4) 0 0; }
+  .well { background: var(--color-surface-0); border-radius: var(--radius-lg); border: 1px solid var(--color-hairline); padding-top: var(--space-8); position: relative; overflow: hidden; }
+  .fab { position: absolute; inset-inline-end: var(--space-5); bottom: 86px; width: 58px; height: 58px; border-radius: var(--radius-full);
+    background: var(--color-brand-accent); color: var(--color-text-on-accent); border: 0; display: grid; place-items: center;
+    box-shadow: 0 14px 34px -8px color-mix(in srgb, var(--color-brand-accent) 60%, transparent); }
+  .grey { filter: grayscale(1); }
+</style>
+</head>
+<body>
+<main class="demo">
+
+  <p class="t-overline c-muted demo-head">Three tabs, and that is the whole app</p>
+  <div class="well" style="height:190px">
+    <button class="fab" aria-label="Capture">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+    </button>
+    <nav class="nav" style="position:absolute;inset-inline:0;bottom:0">
+      <button class="nav__item" aria-current="page">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
+        Ledger<span class="nav__badge">3</span>
+      </button>
+      <button class="nav__item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/></svg>
+        Budget
+      </button>
+      <button class="nav__item">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        Settings
+      </button>
+    </nav>
+  </div>
+  <p class="note">Three, not five. There is no Home, no Insights, no Accounts — the ledger <em>is</em> home, and the two things anyone came to do (capture, then check) are the button and the first tab. The bar has no filled background of its own; it fades into the ground so the list reads as one continuous column.</p>
+
+  <p class="t-overline c-muted demo-head">The badge counts rows that need a look</p>
+  <div class="well" style="height:130px">
+    <nav class="nav" style="position:absolute;inset-inline:0;bottom:0">
+      <button class="nav__item"><span style="height:21px"></span>Ledger<span class="nav__badge">12</span></button>
+      <button class="nav__item" aria-current="page"><span style="height:21px"></span>Budget</button>
+      <button class="nav__item"><span style="height:21px"></span>Settings</button>
+    </nav>
+  </div>
+  <p class="note">It counts unconfirmed rows (REV-1) and nothing else — never unread anything, never a marketing dot. It clears by confirming, which is the only action that should ever clear it. Amber on <code>onReview</code> ink measures 11.81:1.</p>
+
+  <p class="t-overline c-muted demo-head">Active state — accent plus position, never accent alone</p>
+  <div class="well grey" style="height:130px">
+    <nav class="nav" style="position:absolute;inset-inline:0;bottom:0">
+      <button class="nav__item" aria-current="page"><span style="height:21px"></span>Ledger<span class="nav__badge">3</span></button>
+      <button class="nav__item"><span style="height:21px"></span>Budget</button>
+      <button class="nav__item"><span style="height:21px"></span>Settings</button>
+    </nav>
+  </div>
+  <p class="note">In greyscale the active tab is still the lightest label on the bar, because the accent is far brighter than <code>text.subtle</code> — 8.13:1 against 5.18:1. <code>aria-current="page"</code> carries it for a screen reader.</p>
+
+  <p class="t-overline c-muted demo-head">200% text</p>
+  <div class="well" style="height:150px;font-size:200%">
+    <nav class="nav" style="position:absolute;inset-inline:0;bottom:0">
+      <button class="nav__item" aria-current="page" style="font-size:11px">Ledger<span class="nav__badge">3</span></button>
+      <button class="nav__item" style="font-size:11px">Budget</button>
+      <button class="nav__item" style="font-size:11px">Settings</button>
+    </nav>
+  </div>
+  <p class="note">Tab labels are one of the few places the type scale is deliberately capped rather than scaled — three labels that grow to 22 px collide before they truncate, and a truncated tab label is unreadable in a way a small one is not. The tap targets stay at 44 pt regardless.</p>
+
+  <p class="t-overline c-muted demo-head">Bangla</p>
+  <div class="well" style="height:130px">
+    <nav class="nav" style="position:absolute;inset-inline:0;bottom:0">
+      <button class="nav__item bn" aria-current="page"><span style="height:21px"></span>খাতা<span class="nav__badge">৩</span></button>
+      <button class="nav__item bn"><span style="height:21px"></span>বাজেট</button>
+      <button class="nav__item bn"><span style="height:21px"></span>সেটিংস</button>
+    </nav>
+  </div>
+  <p class="note">The badge takes Bengali numerals with the rest of the UI (CFG-2). Note the labels are not the <code>overline</code> step — all-caps is meaningless in Bengali and the tracking breaks conjunct shaping.</p>
+</main>
+</body>
+</html>

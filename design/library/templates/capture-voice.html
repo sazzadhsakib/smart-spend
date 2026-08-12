@@ -1,0 +1,188 @@
+<!-- @dsCard group="Screens" name="Capture — voice (SCR-2)" subtitle="Armed, recording, saved, offline (identical by design), and the denied-mic route" viewport="640x980" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Capture (voice)</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 620px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
+  .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
+  .mini { width: 100%; height: 620px; position: relative; }
+  .pairing { outline: 1px dashed color-mix(in srgb, var(--color-brand-accent) 40%, transparent); outline-offset: 6px; border-radius: 32px; }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Capture — voice · SCR-2</h1>
+  <p class="note" style="margin-top:0">The P0 surface, and the one screen the whole product is built around. Armed within 2.5 s of a cold launch (CAP-1). Nothing on this path touches the network (CAP-6).</p>
+
+  <div class="grid" style="margin-top:var(--space-6)">
+
+    <!-- ── ARMED ─────────────────────────────────────────── -->
+    <div>
+      <div class="phone mini pairing">
+        <div class="capture">
+          <div class="capture__top">
+            <button class="glass" aria-label="Close">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <div class="seg">
+              <button aria-pressed="true">Speak</button>
+              <button aria-pressed="false">Photo</button>
+            </div>
+            <span style="width:var(--size-touch-target)"></span>
+          </div>
+
+          <div class="capture__stage">
+            <div class="level level--idle">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <p class="capture__hint">Say what you spent.<br /><span class="c-subtle">"Star Kabab e chhoy sho chollish"</span></p>
+          </div>
+
+          <div class="capture__foot">
+            <button class="capture-btn" aria-label="Start recording">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            </button>
+            <button class="btn btn--ghost">Type it instead</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Armed — online</p>
+    </div>
+
+    <!-- ── OFFLINE: DELIBERATELY IDENTICAL ───────────────── -->
+    <div>
+      <div class="phone mini pairing">
+        <div class="capture">
+          <div class="capture__top">
+            <button class="glass" aria-label="Close">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <div class="seg">
+              <button aria-pressed="true">Speak</button>
+              <button aria-pressed="false">Photo</button>
+            </div>
+            <span style="width:var(--size-touch-target)"></span>
+          </div>
+
+          <div class="capture__stage">
+            <div class="level level--idle">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <p class="capture__hint">Say what you spent.<br /><span class="c-subtle">"Star Kabab e chhoy sho chollish"</span></p>
+          </div>
+
+          <div class="capture__foot">
+            <button class="capture-btn" aria-label="Start recording">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            </button>
+            <button class="btn btn--ghost">Type it instead</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Armed — <strong>offline</strong></p>
+    </div>
+  </div>
+
+  <p class="note"><strong>Those two frames are byte-identical, and that is the design.</strong> No banner, no "you're offline" chip, no greyed control. Recording writes an <code>.m4a</code> and a local row before anything is sent (CAP-6), so connectivity genuinely does not change what this screen can do. A status line here would be honest about the radio and dishonest about the app — it would teach the user to hesitate at the exact moment we need them not to. The offline signal belongs on the ledger, where it changes what the user sees, and it is already there.</p>
+
+  <div class="grid" style="margin-top:var(--space-8)">
+
+    <!-- ── RECORDING ─────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="capture">
+          <div class="capture__top">
+            <button class="glass" aria-label="Cancel">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <span class="capture__timer">0:07</span>
+            <span style="width:var(--size-touch-target)"></span>
+          </div>
+
+          <div class="capture__stage">
+            <div class="level" aria-hidden="true">
+              <i style="height:6px"></i><i style="height:14px"></i><i style="height:9px"></i><i style="height:26px"></i><i style="height:34px"></i><i style="height:19px"></i><i style="height:11px"></i><i style="height:30px"></i><i style="height:38px"></i><i style="height:22px"></i><i style="height:15px"></i><i style="height:29px"></i><i style="height:40px"></i><i style="height:24px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:8px"></i><i style="height:21px"></i><i style="height:13px"></i><i style="height:5px"></i>
+            </div>
+            <p class="capture__hint" role="status">Listening…</p>
+          </div>
+
+          <div class="capture__foot">
+            <button class="capture-btn" data-recording="true" aria-label="Stop recording">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3.5"/></svg>
+            </button>
+            <span class="helper">Tap to stop · stops itself at 2:00</span>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Recording</p>
+    </div>
+
+    <!-- ── SAVED ─────────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="capture">
+          <div class="capture__top"><span></span></div>
+          <div class="capture__stage">
+            <div class="saved">
+              <div class="saved__ring">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </div>
+              <p class="t-title-md" style="margin:0">Saved</p>
+              <p class="helper" style="max-width:24ch">Reading it now. You'll find it in the ledger.</p>
+            </div>
+          </div>
+          <div class="capture__foot"><span class="helper">Closing…</span></div>
+        </div>
+      </div>
+      <p class="cap">Saved — on screen ~900 ms, then it closes itself</p>
+    </div>
+
+    <!-- ── MIC UNAVAILABLE ───────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="capture">
+          <div class="capture__top">
+            <button class="glass" aria-label="Close">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <div class="seg"><button aria-pressed="true">Speak</button><button aria-pressed="false">Photo</button></div>
+            <span style="width:var(--size-touch-target)"></span>
+          </div>
+
+          <div class="capture__stage">
+            <div class="state-block" style="padding:0">
+              <div class="state-block__icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20"/><path d="M9 9v3a3 3 0 0 0 5.1 2.1"/><path d="M15 9.3V5a3 3 0 0 0-5.9-.7"/><path d="M19 10v2a7 7 0 0 1-.7 3"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M12 19v3"/></svg>
+              </div>
+              <p class="t-title-sm" style="margin:0">The mic isn't available</p>
+              <p class="t-body c-muted" style="margin:0;max-width:28ch">Another app may be using it. Photograph the receipt, or type it — both take a few seconds.</p>
+            </div>
+          </div>
+
+          <div class="capture__foot" style="width:100%">
+            <div style="display:grid;gap:10px;width:100%">
+              <button class="btn btn--primary btn--block">Use the camera</button>
+              <button class="btn btn--secondary btn--block">Type it</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Mic unavailable — never a dead end</p>
+    </div>
+  </div>
+
+  <p class="note"><strong>Recording is not red.</strong> The destructive token has exactly two permitted meanings — discard confirm and failed capture — so a red record button would make "recording" and "something broke" the same colour. It also dates a voice UI faster than anything else on screen. Four cues carry the state instead, none of them hue: the glyph swaps mic → stop, the level meter comes alive, a timer counts, and the ring pulses. Kill the colour entirely and all four survive.</p>
+
+  <p class="note"><strong>P4 on the error frame.</strong> "The mic isn't available" names the situation and hands over two working alternatives. It does not say the user did anything, and it never leaves them on a screen whose only button is "OK". Note there is no <em>retry</em> — retrying a busy mic is a coin flip, and offering it as the primary action would waste the moment the user is trying to record.</p>
+
+  <p class="note"><strong>Bengali check.</strong> The hint line renders "স্টার কাবাবে ছয়শো চল্লিশ" at <code>body</code> with the Bengali stack and 1.15× leading — the conjuncts in ছয়শো are the ones that clip when a Latin line-height is inherited.</p>
+  <p class="capture__hint bn" style="margin:var(--space-3) auto 0;text-align:center">যা খরচ করেছেন বলুন<br /><span class="c-subtle">"স্টার কাবাবে ছয়শো চল্লিশ"</span></p>
+</main>
+</body>
+</html>

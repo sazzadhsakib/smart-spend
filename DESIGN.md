@@ -165,6 +165,11 @@ frames cannot answer that. Ask for the link, put it on a real phone, and use it 
 
 ## 5. Screen inventory
 
+> **Status: phases 0–4 are done for M1.** Four foundations, nine components, five M1 screens and the
+> capture-flow prototype are built and pushed. The `Screens` tab's `Design` column points at the file
+> for each one. M2/M3 screens are deliberately still undesigned — see Phase 3. **The next move is
+> Expo, not more screens.**
+
 Full list with milestones and states in `features-matrix.xlsx` → `Screens` tab. Summary:
 
 - **M1 (6 screens):** first run · capture (voice) · capture (camera) · permission primer · ledger
@@ -343,6 +348,17 @@ yourself, not a meeting.
 5. Contains one long Bangla string and one long English string, both wrapping correctly.
 6. Interactive elements have a visible focus ring (2 dp, with the 2 dp surface-coloured gap) and
    touch targets ≥ 44 pt.
+
+**Rules 2 and half of 1 are machine-checked. Run `npm run design`** — it rebuilds both outputs and
+then fails on: a class used but defined nowhere, a literal hex in a declaration, a `<button>` nested
+in a `<button>`, a preview missing its `@dsCard` marker, and any drift between the type sheet's
+printed sizes and `tokens.json`. Every one of those checks exists because that exact bug shipped
+into the library and was found by accident — a renamed class left three previews rendering
+unstyled, and the type foundation documented sizes the tokens no longer had. Reading a preview does
+not catch either.
+
+The rest — greyscale, 200%, Bangla — still needs your eyes. Several previews carry a greyscale
+frame so that check is one glance rather than a screenshot round-trip.
 
 ---
 
