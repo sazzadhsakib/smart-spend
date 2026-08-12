@@ -72,11 +72,11 @@ export const theme = {
   },
   "type": {
     "displayBalance": {
-      "size": 40,
-      "line": 44,
-      "weight": 630,
-      "tracking": "-0.045em",
-      "use": "The one balance figure on the ledger header"
+      "size": 56,
+      "line": 58,
+      "weight": 600,
+      "tracking": "-0.05em",
+      "use": "The period total. Deliberately oversized — the number is the subject"
     },
     "numericXl": {
       "size": 28,
@@ -86,11 +86,11 @@ export const theme = {
       "use": "Stat figure, budget total"
     },
     "numericMd": {
-      "size": 17,
+      "size": 21,
       "line": 24,
-      "weight": 600,
-      "tracking": "-0.02em",
-      "use": "Transaction row amount"
+      "weight": 560,
+      "tracking": "-0.035em",
+      "use": "Transaction row amount — the hero of the row"
     },
     "titleLg": {
       "size": 24,
@@ -114,11 +114,11 @@ export const theme = {
       "use": "Card / panel header"
     },
     "bodyLg": {
-      "size": 17,
+      "size": 18,
       "line": 24,
-      "weight": 400,
-      "tracking": "0",
-      "use": "Merchant name, primary list text"
+      "weight": 520,
+      "tracking": "-0.015em",
+      "use": "Merchant name"
     },
     "body": {
       "size": 15,
@@ -167,8 +167,8 @@ export const theme = {
     "xs": 8,
     "sm": 10,
     "md": 12,
-    "lg": 14,
-    "xl": 18,
+    "lg": 16,
+    "xl": 22,
     "full": 999
   },
   "size": {

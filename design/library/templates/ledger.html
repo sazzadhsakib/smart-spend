@@ -1,4 +1,4 @@
-<!-- @dsCard group="Screens" name="Ledger (SCR-5)" subtitle="Ideal, empty, loading and offline — the M1 main screen" viewport="640x920" -->
+<!-- @dsCard group="Screens" name="Ledger (SCR-5)" subtitle="Ideal, empty and offline — the M1 main screen" viewport="640x900" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,114 +7,110 @@
 <title>SmartSpend — Ledger</title>
 <link rel="stylesheet" href="../styles.css" />
 <style>
-  .demo { max-width: 600px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-10); }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-5); }
-  .cap { margin: var(--space-2) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
-  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-5) 0 0; }
-  .mini { width: 100%; height: 620px; }
-  .head { padding: var(--space-5) var(--space-4) var(--space-3); }
-  .month { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
-  .body { padding: 0 var(--space-4) var(--space-6); }
-  .fab { position: absolute; inset-inline-end: var(--space-4); bottom: 84px; }
+  .demo { max-width: 620px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-6); }
+  .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
+  .mini { width: 100%; height: 640px; position: relative; }
+  .fab { position: absolute; inset-inline-end: var(--space-6); bottom: 88px; width: 58px; height: 58px; border-radius: var(--radius-full);
+    background: var(--color-brand-accent); color: var(--color-text-on-accent); border: 0; display: grid; place-items: center;
+    box-shadow: 0 14px 34px -8px color-mix(in srgb, var(--color-brand-accent) 60%, transparent); }
 </style>
 </head>
 <body>
 <main class="demo">
   <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Ledger — SCR-5</h1>
-  <p class="note" style="margin-top:0">Day-grouped, newest first, with the period total in the header. Flagged rows live inline — there is deliberately no separate review queue to empty.</p>
+  <p class="note" style="margin-top:0">Day-grouped, newest first, period total as the hero. Flagged rows live inline — there is deliberately no separate review queue to empty.</p>
 
-  <div class="grid" style="margin-top:var(--space-5)">
+  <div class="grid" style="margin-top:var(--space-6)">
 
-    <!-- ── IDEAL ─────────────────────────────────────────────── -->
+    <!-- ── IDEAL ─────────────────────────────────────────── -->
     <div>
-      <div class="phone mini" style="position:relative">
-        <div class="head">
-          <div class="month t-caption">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
-            AUGUST 2026
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
-          </div>
-          <div class="t-display amount" style="margin-top:var(--space-1)">৳12,847</div>
-          <div class="t-caption c-subtle">spent so far · 3 need a look</div>
-        </div>
-        <div class="phone__body body">
-          <div class="day-head"><span class="t-overline c-muted">Today</span><span class="t-caption c-subtle amount">৳1,430</span></div>
-          <div style="border-radius:var(--radius-lg);overflow:hidden">
-            <button class="txn" data-state="review">
-              <span class="txn__avatar txn__avatar--food" aria-hidden="true">S</span>
-              <span class="txn__main">
-                <span class="txn__merchant">Shwapno</span>
-                <span class="txn__meta">
-                  <span class="pill pill--review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Needs a look</span>
-                </span>
-              </span>
-              <span class="txn__right">
-                <span class="txn__amount txn__amount--spend amount amount--provisional">৳1,250</span>
-                <span class="txn__confirm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Confirm</span>
-              </span>
-            </button>
-            <button class="txn" data-state="confirmed">
-              <span class="txn__avatar txn__avatar--transport" aria-hidden="true">P</span>
-              <span class="txn__main">
-                <span class="txn__merchant">Pathao</span>
-                <span class="txn__meta"><span>Ride-hailing · 11:02 AM</span></span>
-              </span>
-              <span class="txn__right"><span class="txn__amount txn__amount--spend amount">৳180</span></span>
-            </button>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="period">
+            <div class="period__label">August</div>
+            <div class="period__total n"><span class="cur">৳</span>12,847</div>
+            <div class="period__sub">
+              <span class="t-caption c-subtle">spent this month</span>
+              <span class="flagcount"><i></i>3 to check</span>
+            </div>
           </div>
 
-          <div class="day-head"><span class="t-overline c-muted">Yesterday</span><span class="t-caption c-subtle amount">৳3,237</span></div>
-          <div style="border-radius:var(--radius-lg);overflow:hidden">
-            <button class="txn" data-state="confirmed">
-              <span class="txn__avatar txn__avatar--home" aria-hidden="true">D</span>
-              <span class="txn__main">
-                <span class="txn__merchant">DESCO prepaid</span>
-                <span class="txn__meta"><span>Utilities · 6:41 PM</span></span>
-              </span>
-              <span class="txn__right"><span class="txn__amount txn__amount--spend amount">৳3,200</span></span>
-            </button>
-            <button class="txn txn--child" data-state="confirmed">
-              <span class="txn__main"><span class="txn__merchant">↳ bKash charge</span></span>
-              <span class="txn__right"><span class="txn__amount txn__amount--spend amount">৳37</span></span>
-            </button>
-          </div>
+          <div class="day-head"><span class="day-head__label">Today</span><span class="day-head__total n"><span class="cur">৳</span>820</span></div>
+          <hr class="rule" />
+
+          <button class="txn">
+            <span class="txn__main">
+              <span class="txn__merchant">Pathao</span>
+              <span class="txn__meta"><span class="cdot cdot--transport"></span><span>ride-hailing · 11:02</span></span>
+            </span>
+            <span class="txn__amount n"><span class="cur">৳</span>180</span><span class="ok-spacer"></span>
+          </button>
+
+          <button class="txn">
+            <span class="txn__main">
+              <span class="txn__merchant">Star Kabab</span>
+              <span class="txn__meta"><span class="cdot cdot--food"></span><span>eating out</span><span class="tag">· needs a look</span></span>
+            </span>
+            <span class="txn__amount txn__amount--unsettled n"><span class="cur">৳</span>640</span>
+            <button class="ok" aria-label="Confirm"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+          </button>
+
+          <div class="day-head"><span class="day-head__label">Yesterday</span><span class="day-head__total n"><span class="cur">৳</span>3,237</span></div>
+          <hr class="rule" />
+
+          <button class="txn">
+            <span class="txn__main">
+              <span class="txn__merchant">DESCO prepaid</span>
+              <span class="txn__meta"><span class="cdot cdot--home"></span><span>utilities · 18:41</span></span>
+            </span>
+            <span class="txn__amount n"><span class="cur">৳</span>3,200</span><span class="ok-spacer"></span>
+          </button>
+
+          <button class="txn txn--child">
+            <span class="txn__main"><span class="txn__merchant">bKash charge</span></span>
+            <span class="txn__amount n"><span class="cur">৳</span>37</span><span class="ok-spacer"></span>
+          </button>
         </div>
+
+        <button class="fab" aria-label="Capture">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        </button>
+
         <nav class="nav">
           <button class="nav__item" aria-current="page">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/></svg>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
             Ledger<span class="nav__badge">3</span>
           </button>
           <button class="nav__item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/></svg>
             Budget
           </button>
           <button class="nav__item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 9 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 9a1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
             Settings
           </button>
         </nav>
-        <button class="capture-btn fab" style="width:56px;height:56px" aria-label="Capture">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-        </button>
       </div>
       <p class="cap">Ideal</p>
     </div>
 
-    <!-- ── EMPTY ─────────────────────────────────────────────── -->
+    <!-- ── EMPTY ─────────────────────────────────────────── -->
     <div>
       <div class="phone mini">
-        <div class="head">
-          <div class="month t-caption">AUGUST 2026</div>
-          <div class="t-display amount c-subtle" style="margin-top:var(--space-1)">৳0</div>
-        </div>
         <div class="phone__body">
+          <div class="period">
+            <div class="period__label">August</div>
+            <div class="period__total n c-subtle"><span class="cur">৳</span>0</div>
+          </div>
           <div class="state-block">
             <div class="state-block__icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
             </div>
             <p class="t-title-sm" style="margin:0">Nothing here yet</p>
             <p class="t-body c-muted" style="margin:0;max-width:26ch">Tap the button and say what you spent. You don't have to type anything.</p>
-            <button class="btn btn--primary" style="margin-top:var(--space-2)">Try it — say a spend</button>
+            <button class="btn btn--primary" style="margin-top:var(--space-3)">Say a spend</button>
           </div>
         </div>
         <nav class="nav">
@@ -126,62 +122,47 @@
       <p class="cap">Empty — carries the first-capture prompt</p>
     </div>
 
-    <!-- ── LOADING ───────────────────────────────────────────── -->
+    <!-- ── OFFLINE ───────────────────────────────────────── -->
     <div>
       <div class="phone mini">
-        <div class="head">
-          <div class="skeleton" style="width:110px;height:14px"></div>
-          <div class="skeleton" style="width:180px;height:40px;margin-top:var(--space-2)"></div>
-        </div>
-        <div class="phone__body body">
-          <div class="day-head"><span class="skeleton" style="width:60px;height:12px"></span></div>
-          <div style="border-radius:var(--radius-lg);overflow:hidden">
-            <div class="txn"><span class="skeleton txn__avatar"></span><span class="txn__main"><span class="skeleton" style="display:block;width:60%;height:16px"></span><span class="skeleton" style="display:block;width:40%;height:11px;margin-top:6px"></span></span><span class="skeleton" style="width:64px;height:18px"></span></div>
-            <div class="txn"><span class="skeleton txn__avatar"></span><span class="txn__main"><span class="skeleton" style="display:block;width:45%;height:16px"></span><span class="skeleton" style="display:block;width:55%;height:11px;margin-top:6px"></span></span><span class="skeleton" style="width:52px;height:18px"></span></div>
-            <div class="txn"><span class="skeleton txn__avatar"></span><span class="txn__main"><span class="skeleton" style="display:block;width:70%;height:16px"></span><span class="skeleton" style="display:block;width:35%;height:11px;margin-top:6px"></span></span><span class="skeleton" style="width:70px;height:18px"></span></div>
+        <div class="phone__body">
+          <div class="banner" style="padding-top:var(--space-4)"><i></i>Offline — saving to your phone</div>
+          <div class="period" style="padding-top:var(--space-3)">
+            <div class="period__label">August</div>
+            <div class="period__total n"><span class="cur">৳</span>12,847</div>
+            <div class="period__sub"><span class="t-caption c-subtle">2 captures waiting to send</span></div>
           </div>
-        </div>
-        <nav class="nav"><button class="nav__item" aria-current="page">Ledger</button><button class="nav__item">Budget</button><button class="nav__item">Settings</button></nav>
-      </div>
-      <p class="cap">Loading — shape of the content, not a spinner</p>
-    </div>
 
-    <!-- ── OFFLINE ───────────────────────────────────────────── -->
-    <div>
-      <div class="phone mini">
-        <div class="banner banner--offline">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 20h.01"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 14 0"/><path d="m2 2 20 20"/></svg>
-          Offline — 2 captures waiting to send
+          <div class="day-head"><span class="day-head__label">Today</span></div>
+          <hr class="rule" />
+
+          <button class="txn">
+            <span class="txn__main">
+              <span class="txn__merchant c-muted">Waiting for network</span>
+              <span class="txn__meta"><span class="cdot cdot--ghost"></span><span class="tag tag--queued">saved on your phone</span></span>
+            </span>
+            <span class="txn__amount txn__amount--pending n">—</span><span class="ok-spacer"></span>
+          </button>
+
+          <button class="txn">
+            <span class="txn__main">
+              <span class="txn__merchant">Pathao</span>
+              <span class="txn__meta"><span class="cdot cdot--transport"></span><span>ride-hailing · 11:02</span></span>
+            </span>
+            <span class="txn__amount n"><span class="cur">৳</span>180</span><span class="ok-spacer"></span>
+          </button>
         </div>
-        <div class="head" style="padding-top:var(--space-3)">
-          <div class="month t-caption">AUGUST 2026</div>
-          <div class="t-display amount" style="margin-top:var(--space-1)">৳12,847</div>
-        </div>
-        <div class="phone__body body">
-          <div class="day-head"><span class="t-overline c-muted">Today</span></div>
-          <div style="border-radius:var(--radius-lg);overflow:hidden">
-            <button class="txn" data-state="queued">
-              <span class="txn__avatar txn__avatar--other" aria-hidden="true">?</span>
-              <span class="txn__main">
-                <span class="txn__merchant c-muted">Waiting for network</span>
-                <span class="txn__meta"><span class="pill pill--queued"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Saved on your phone</span></span>
-              </span>
-              <span class="txn__right"><span class="txn__amount c-subtle amount">—</span></span>
-            </button>
-            <button class="txn" data-state="confirmed">
-              <span class="txn__avatar txn__avatar--transport" aria-hidden="true">P</span>
-              <span class="txn__main"><span class="txn__merchant">Pathao</span><span class="txn__meta"><span>Ride-hailing · 11:02 AM</span></span></span>
-              <span class="txn__right"><span class="txn__amount txn__amount--spend amount">৳180</span></span>
-            </button>
-          </div>
-        </div>
-        <nav class="nav"><button class="nav__item" aria-current="page">Ledger</button><button class="nav__item">Budget</button><button class="nav__item">Settings</button></nav>
+        <nav class="nav">
+          <button class="nav__item" aria-current="page">Ledger</button>
+          <button class="nav__item">Budget</button>
+          <button class="nav__item">Settings</button>
+        </nav>
       </div>
       <p class="cap">Offline — a fact, not an error</p>
     </div>
   </div>
 
-  <p class="note">Note what the offline state does <em>not</em> do: no red, no modal, no retry button, no blocked UI. It states a fact in the queued state colour and keeps working. The captures are already safe on the phone — the banner exists to reassure, not to warn.</p>
+  <p class="note">Note what the offline state does <em>not</em> do: no red, no modal, no retry button, no blocked UI. It states a fact in the queued colour and keeps working. The captures are already safe on the phone — the banner reassures, it does not warn.</p>
 </main>
 </body>
 </html>

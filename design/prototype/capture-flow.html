@@ -1,223 +1,238 @@
 <title>SmartSpend AI — capture flow prototype</title>
 <style>
 /* ───────────────────────────────────────────────────────────────
-   Tokens — mirrored from design/tokens.json. Single source of truth
-   lives in the repo; this file is a self-contained prototype so it
-   inlines them. Dark-only by product decision (PRD: v1 dark-first).
+   SmartSpend — dark, typographic, money-first.
+   Palette from design/tokens.json (WCAG-verified). The composition
+   is deliberately NOT a Material list: no avatars, no cards, no
+   dividers, no stripes. Type and space carry the whole screen.
    ─────────────────────────────────────────────────────────────── */
 :root {
-  --s0: #0c0e13; --s-nav: #101218; --s1: #151820; --s2: #1d212c; --s3: #202530;
-  --page: #08090c;
-  --t-pri: #f5f7fa; --t-sec: #e9edf5; --t-mut: #9299ab; --t-sub: #8f96a8;
-  --on-accent: #15121f; --on-review: #1f1708;
-  --accent: #b7a2ff; --positive: #83dfc6; --destructive: #ff7d8d;
-  --border: #252a35; --border-strong: #6a7794;
-  --queued: #8fa2c9; --processing: #b7a2ff; --review: #ffca7a; --confirmed: #83dfc6; --failed: #ff7d8d;
-  --cat-food: #b7a2ff; --cat-transport: #75c8c1; --cat-home: #e7a7c7; --cat-other: #e0b36c;
+  --s0:#0c0e13; --s-nav:#0e1016; --s1:#151820; --s2:#1d212c; --s3:#202530;
+  --page:#07080b;
+  --t-pri:#f5f7fa; --t-sec:#e9edf5; --t-mut:#9299ab; --t-sub:#8f96a8;
+  --on-accent:#15121f; --on-review:#1f1708;
+  --accent:#b7a2ff; --positive:#83dfc6; --destructive:#ff7d8d;
+  --hair:rgba(245,247,250,.07); --hair-2:rgba(245,247,250,.12);
+  --queued:#8fa2c9; --processing:#b7a2ff; --review:#ffca7a; --confirmed:#83dfc6;
+  --cat-food:#b7a2ff; --cat-transport:#75c8c1; --cat-home:#e7a7c7; --cat-other:#e0b36c;
   --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:20px; --sp6:24px; --sp8:32px; --sp12:48px;
-  --r-xs:8px; --r-sm:10px; --r-md:12px; --r-lg:14px; --r-xl:18px; --r-full:999px;
-  --ease: cubic-bezier(.2,0,0,1);
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --bangla: "Noto Sans Bengali", "Hind Siliguri", -apple-system, system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --r-xs:8px; --r-sm:10px; --r-md:12px; --r-lg:16px; --r-xl:22px; --r-full:999px;
+  --ease:cubic-bezier(.2,0,0,1);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --bangla:"Noto Sans Bengali","Hind Siliguri",-apple-system,system-ui,sans-serif;
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body {
-  margin: 0; background: var(--page); color: var(--t-pri);
-  font-family: var(--sans); font-size: 15px; line-height: 22px;
-  -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
-  display: grid; grid-template-columns: 1fr; justify-items: center;
-  gap: var(--sp6); padding: var(--sp6) var(--sp4) var(--sp12);
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--page);color:var(--t-pri);
+  font-family:var(--sans);font-size:15px;line-height:22px;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  min-height:100vh;display:grid;justify-items:center;gap:var(--sp6);
+  padding:var(--sp6) var(--sp4) var(--sp12);
 }
-:where(button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
-.amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bn { font-family: var(--bangla); line-height: 1.5; }
+:where(button):focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-sm)}
 
-/* ── page chrome ─────────────────────────────────────────── */
-.masthead { max-width: 390px; width: 100%; }
-.masthead h1 { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
-.masthead p { margin: var(--sp2) 0 0; color: var(--t-mut); font-size: 13px; line-height: 18px; }
+/* Money: tabular, tight, with a de-emphasised currency mark. */
+.n{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;white-space:nowrap;letter-spacing:-.035em}
+.n .cur{font-size:.62em;opacity:.45;margin-right:.1em;letter-spacing:0;font-weight:500}
+.bn{font-family:var(--bangla);line-height:1.45}
 
-/* ── device ──────────────────────────────────────────────── */
-.device {
-  width: 390px; max-width: 100%; height: 780px; max-height: 84vh;
-  background: var(--s0); border-radius: 30px; overflow: hidden;
-  box-shadow: 0 0 0 1px var(--border), 0 30px 70px -20px rgba(0,0,0,.9);
-  display: flex; flex-direction: column; position: relative;
+.masthead{max-width:400px;width:100%}
+.masthead h1{font-size:19px;line-height:25px;font-weight:600;letter-spacing:-.02em;margin:0}
+.masthead p{margin:6px 0 0;color:var(--t-mut);font-size:13px;line-height:18px}
+
+.device{
+  width:400px;max-width:100%;height:800px;max-height:85vh;
+  background:var(--s0);border-radius:34px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 1px var(--hair),0 40px 90px -24px rgba(0,0,0,.95);
+  display:flex;flex-direction:column;
 }
-.statusbar {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: var(--sp3) var(--sp5) var(--sp1); font-size: 12px; color: var(--t-sub);
-  font-variant-numeric: tabular-nums;
+.statusbar{display:flex;justify-content:space-between;padding:var(--sp3) var(--sp6) 0;font-size:12px;color:var(--t-sub);font-variant-numeric:tabular-nums}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.scroll{flex:1;overflow-y:auto;padding:0 var(--sp6) 120px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── header: the number is the hero ───────────────────────── */
+.head{padding:var(--sp5) var(--sp6) var(--sp6);position:relative}
+.head::before{
+  content:"";position:absolute;left:8%;top:-30px;width:200px;height:200px;
+  background:radial-gradient(circle,rgba(183,162,255,.16),transparent 68%);
+  filter:blur(14px);pointer-events:none;
 }
-.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
-.scroll { flex: 1; overflow-y: auto; padding: 0 var(--sp4) 90px; }
-
-/* ── ledger ──────────────────────────────────────────────── */
-.head { padding: var(--sp4) var(--sp4) var(--sp3); }
-.month { display: flex; align-items: center; gap: var(--sp2); color: var(--t-mut); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
-.total { font-size: 40px; line-height: 44px; font-weight: 630; letter-spacing: -.045em; margin-top: var(--sp1); }
-.subtot { color: var(--t-sub); font-size: 13px; line-height: 18px; }
-.subtot b { color: var(--review); font-weight: 600; }
-
-.dayhead { display: flex; justify-content: space-between; align-items: baseline; padding: var(--sp6) var(--sp1) var(--sp2); }
-.dayhead span:first-child { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--t-mut); }
-.dayhead span:last-child { font-size: 13px; color: var(--t-sub); }
-.group { border-radius: var(--r-lg); overflow: hidden; }
-
-.txn {
-  display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: var(--sp3);
-  width: 100%; padding: var(--sp3) var(--sp4); min-height: 64px;
-  background: var(--s1); border: 0; text-align: left; font-family: inherit; color: inherit;
-  cursor: pointer; position: relative;
-  animation: rowin .28s var(--ease) both;
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--t-sub);position:relative}
+.total{font-size:56px;line-height:58px;font-weight:600;letter-spacing:-.05em;margin-top:6px;position:relative}
+.sub{margin-top:var(--sp3);display:flex;align-items:center;gap:var(--sp2);position:relative}
+.sub-txt{font-size:13px;color:var(--t-sub)}
+.flagcount{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:var(--r-full);
+  background:rgba(255,202,122,.12);color:var(--review);font-size:12px;font-weight:600;
 }
-@keyframes rowin { from { opacity: 0; transform: translateY(-6px); } }
-.txn + .txn { box-shadow: inset 0 1px 0 var(--border); }
-.txn::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: transparent; transition: background .18s var(--ease); }
-.txn[data-state="review"]::before { background: var(--review); }
-.txn[data-state="queued"]::before { background: var(--queued); }
-.txn[data-state="processing"]::before { background: var(--processing); }
+.flagcount i{width:5px;height:5px;border-radius:var(--r-full);background:currentColor;display:block}
 
-.av { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; font-weight: 620; font-size: 15px; color: var(--on-accent); }
-.av--food { background: var(--cat-food); } .av--transport { background: var(--cat-transport); }
-.av--home { background: var(--cat-home); } .av--other { background: var(--cat-other); }
-.av--ghost { background: var(--s3); color: var(--t-sub); }
+/* ── day group: editorial, hairline that fades ────────────── */
+.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp4);padding:var(--sp8) 0 var(--sp2)}
+.dayhead .d{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t-mut)}
+.dayhead .s{font-size:13px;color:var(--t-sub)}
+.rule{height:1px;background:linear-gradient(90deg,var(--hair-2),transparent);margin-bottom:var(--sp2)}
 
-.main { min-width: 0; }
-.merchant { font-size: 17px; line-height: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.meta { display: flex; align-items: center; gap: var(--sp2); flex-wrap: wrap; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--t-sub); }
-.right { display: grid; justify-items: end; gap: var(--sp1); }
-.amt { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
-.amt--prov { padding-bottom: 2px; border-bottom: 1.5px dotted currentColor; }
-.amt--income { color: var(--positive); }
-.amt--muted { color: var(--t-sub); }
-
-.pill { display: inline-flex; align-items: center; gap: var(--sp1); padding: 3px var(--sp2); border-radius: var(--r-xs); font-size: 12px; font-weight: 600; line-height: 1; }
-.pill svg { width: 11px; height: 11px; }
-.pill--review { color: var(--review); background: rgba(255,202,122,.14); }
-.pill--queued { color: var(--queued); background: rgba(143,162,201,.14); }
-.pill--processing { color: var(--processing); background: rgba(183,162,255,.14); }
-
-.confirm {
-  min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--r-xs); cursor: pointer;
-  background: rgba(131,223,198,.16); color: var(--confirmed);
-  font-family: inherit; font-size: 12px; font-weight: 600;
-  display: inline-flex; align-items: center; gap: var(--sp1);
+/* ── the row: no box, no avatar, no divider ───────────────── */
+.txn{
+  display:grid;grid-template-columns:1fr auto auto;align-items:center;
+  gap:var(--sp4);width:100%;padding:var(--sp4) 0;
+  background:none;border:0;text-align:left;font-family:inherit;color:inherit;cursor:pointer;
+  position:relative;animation:rowin .32s var(--ease) both;
 }
-.confirm:active { transform: scale(.96); }
-
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* ── capture ─────────────────────────────────────────────── */
-.capture { position: absolute; inset: 0; background: var(--s0); display: grid; grid-template-rows: auto 1fr auto; z-index: 5; animation: rise .26s var(--ease); }
-@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
-.capture__top { display: flex; justify-content: flex-end; padding: var(--sp4); }
-.capture__mid { display: grid; place-content: center; justify-items: center; gap: var(--sp6); text-align: center; padding: 0 var(--sp6); }
-.capture__hint { color: var(--t-mut); font-size: 17px; margin: 0; }
-.capture__timer { color: var(--t-sub); font-size: 13px; margin: 0; font-variant-numeric: tabular-nums; }
-.capture__bottom { display: flex; justify-content: center; gap: var(--sp4); padding: 0 var(--sp6) var(--sp12); }
-
-.mic {
-  width: 96px; height: 96px; border-radius: var(--r-full); border: 0; cursor: pointer;
-  background: var(--accent); color: var(--on-accent); display: grid; place-items: center;
-  transition: transform .12s var(--ease), background .18s var(--ease);
+@keyframes rowin{from{opacity:0;transform:translateY(-8px)}}
+.txn::after{
+  content:"";position:absolute;left:-12px;right:-12px;top:2px;bottom:2px;
+  border-radius:var(--r-lg);background:transparent;transition:background .16s var(--ease);z-index:-1;
 }
-.mic:active { transform: scale(.94); }
-.mic[data-rec="true"] { background: var(--destructive); color: #180b0e; animation: pulse 1.6s var(--ease) infinite; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,125,141,.45); } 70% { box-shadow: 0 0 0 26px rgba(255,125,141,0); } 100% { box-shadow: 0 0 0 0 rgba(255,125,141,0); } }
+.txn:active::after{background:rgba(245,247,250,.04)}
 
-.wave { display: flex; align-items: center; gap: 3px; height: 30px; }
-.wave i { width: 3px; border-radius: 2px; background: var(--destructive); animation: w 1s ease-in-out infinite; }
-@keyframes w { 0%,100% { height: 6px } 50% { height: 28px } }
-
-.alt { width: 44px; height: 44px; border-radius: var(--r-sm); cursor: pointer; display: grid; place-items: center;
-  background: var(--s2); color: var(--t-sec); border: 1px solid var(--border-strong); }
-.iconbtn { width: 40px; height: 40px; border-radius: var(--r-sm); background: transparent; border: 0; color: var(--t-mut); cursor: pointer; display: grid; place-items: center; }
-
-.saved { display: grid; justify-items: center; gap: var(--sp3); text-align: center; animation: pop .3s var(--ease); }
-@keyframes pop { from { transform: scale(.9); opacity: 0; } }
-.saved__ring { width: 72px; height: 72px; border-radius: var(--r-full); display: grid; place-items: center; background: rgba(131,223,198,.16); color: var(--confirmed); }
-
-/* ── chrome: fab, nav, banner, toast, sheet ──────────────── */
-.fab { position: absolute; right: var(--sp4); bottom: 84px; width: 60px; height: 60px; border-radius: var(--r-full);
-  background: var(--accent); color: var(--on-accent); border: 0; cursor: pointer; display: grid; place-items: center;
-  box-shadow: 0 8px 24px -6px rgba(183,162,255,.5); z-index: 3; transition: transform .12s var(--ease); }
-.fab:active { transform: scale(.94); }
-
-.nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--s-nav); padding: var(--sp2) 0 var(--sp3); }
-.nav button { display: grid; justify-items: center; gap: 2px; min-height: 44px; background: none; border: 0; cursor: pointer;
-  color: var(--t-mut); font-family: inherit; font-size: 12px; position: relative; }
-.nav button[aria-current="page"] { color: var(--accent); }
-.badge { position: absolute; top: -3px; left: 50%; margin-left: 7px; min-width: 17px; height: 17px; padding: 0 4px;
-  border-radius: var(--r-full); background: var(--review); color: var(--on-review); font-size: 11px; font-weight: 700; line-height: 17px; }
-
-.banner { display: flex; align-items: center; gap: var(--sp2); padding: var(--sp2) var(--sp4); font-size: 13px;
-  background: rgba(143,162,201,.16); color: var(--queued); }
-
-.toast { position: absolute; left: var(--sp4); right: var(--sp4); bottom: 78px; z-index: 8;
-  background: var(--s3); border: 1px solid var(--border-strong); border-radius: var(--r-md);
-  padding: var(--sp3) var(--sp4); display: flex; align-items: center; justify-content: space-between; gap: var(--sp3);
-  font-size: 13px; animation: rise .22s var(--ease); }
-.toast button { background: none; border: 0; color: var(--accent); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: var(--sp1) 0; }
-
-.scrim { position: absolute; inset: 0; background: rgba(12,14,19,.72); z-index: 9; animation: fade .2s var(--ease); }
-@keyframes fade { from { opacity: 0 } }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--s1);
-  border-radius: var(--r-xl) var(--r-xl) 0 0; padding: var(--sp5) var(--sp4) var(--sp8); animation: up .26s var(--ease); }
-@keyframes up { from { transform: translateY(100%); } }
-.grabber { width: 36px; height: 4px; border-radius: var(--r-full); background: var(--border-strong); margin: 0 auto var(--sp5); }
-.evidence { background: var(--s3); border-radius: var(--r-md); padding: var(--sp4); display: grid; gap: var(--sp2); }
-.kv { display: flex; justify-content: space-between; gap: var(--sp4); font-size: 15px; padding: var(--sp2) 0; }
-.kv + .kv { box-shadow: inset 0 1px 0 var(--border); }
-.kv span:first-child { color: var(--t-mut); }
-
-/* ── try-this rail ───────────────────────────────────────── */
-.rail { width: 390px; max-width: 100%; display: grid; gap: var(--sp3); }
-.rail h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--t-mut); margin: 0; }
-.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp2); counter-reset: s; }
-.steps li { display: grid; grid-template-columns: 22px 1fr; gap: var(--sp3); align-items: start;
-  font-size: 13px; line-height: 19px; color: var(--t-mut); counter-increment: s; }
-.steps li::before { content: counter(s); width: 22px; height: 22px; border-radius: var(--r-full);
-  background: var(--s2); color: var(--t-sub); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
-.steps b { color: var(--t-pri); font-weight: 600; }
-.controls { display: flex; gap: var(--sp2); flex-wrap: wrap; }
-.ctl { min-height: 36px; padding: 0 var(--sp3); border-radius: var(--r-xs); cursor: pointer;
-  background: var(--s2); color: var(--t-sec); border: 1px solid var(--border-strong);
-  font-family: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: var(--sp2); }
-.ctl[aria-pressed="true"] { background: var(--queued); color: var(--on-accent); border-color: transparent; }
-.dot { width: 8px; height: 8px; border-radius: var(--r-full); background: currentColor; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before { animation: none !important; transition: none !important; }
+.mrc{min-width:0}
+.mrc .name{
+  font-size:18px;line-height:24px;font-weight:520;letter-spacing:-.015em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-@media (max-width: 430px) {
-  body { padding: var(--sp4) 0 var(--sp8); gap: var(--sp4); }
-  .device { border-radius: 0; height: 88vh; box-shadow: none; }
-  .masthead, .rail { padding: 0 var(--sp4); }
+.mrc .sub2{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:13px;line-height:18px;color:var(--t-sub)}
+.cdot{width:6px;height:6px;border-radius:var(--r-full);flex:none}
+.cdot--food{background:var(--cat-food)}.cdot--transport{background:var(--cat-transport)}
+.cdot--home{background:var(--cat-home)}.cdot--other{background:var(--cat-other)}
+.cdot--ghost{background:var(--t-sub);opacity:.5}
+
+.val{font-size:21px;line-height:24px;font-weight:560;text-align:right}
+.val--income{color:var(--positive)}
+.val--muted{color:var(--t-sub);font-weight:500}
+/* Unsettled money: a hairline baseline in review amber. Not dotted — dotted reads as an error. */
+.val--unsettled{padding-bottom:3px;box-shadow:0 1.5px 0 var(--review)}
+
+/* Confirm: a compact ring that sits IN the grid and morphs on tap. */
+.ok{
+  width:32px;height:32px;border-radius:var(--r-full);flex:none;cursor:pointer;
+  background:transparent;border:1.5px solid rgba(255,202,122,.45);color:var(--review);
+  display:grid;place-items:center;transition:all .18s var(--ease);
+}
+.ok:active{transform:scale(.9)}
+.ok.done{background:var(--confirmed);border-color:var(--confirmed);color:var(--on-accent);transform:scale(1)}
+.spacer{width:32px;height:1px}
+
+.tag{font-size:12px;font-weight:600;color:var(--review)}
+.tag--queued{color:var(--queued)}.tag--proc{color:var(--processing)}
+.spin{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.shim{display:inline-block;border-radius:5px;background:linear-gradient(90deg,var(--s2) 25%,var(--s3) 37%,var(--s2) 63%);background-size:400% 100%;animation:sh 1.4s ease infinite}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+
+/* ── capture ──────────────────────────────────────────────── */
+.capture{position:absolute;inset:0;background:var(--s0);display:grid;grid-template-rows:auto 1fr auto;z-index:5;animation:rise .28s var(--ease)}
+@keyframes rise{from{transform:translateY(16px);opacity:0}}
+.capture::before{content:"";position:absolute;left:50%;top:38%;width:320px;height:320px;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(183,162,255,.14),transparent 70%);filter:blur(20px);pointer-events:none}
+.cap-top{display:flex;justify-content:flex-end;padding:var(--sp5) var(--sp5) 0}
+.cap-mid{display:grid;place-content:center;justify-items:center;gap:var(--sp6);text-align:center;padding:0 var(--sp8);position:relative}
+.cap-hint{color:var(--t-mut);font-size:18px;margin:0;letter-spacing:-.01em}
+.cap-time{color:var(--t-sub);font-size:13px;margin:0;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cap-bot{display:flex;justify-content:center;gap:var(--sp4);padding:0 var(--sp8) var(--sp12)}
+
+.mic{width:104px;height:104px;border-radius:var(--r-full);border:0;cursor:pointer;
+  background:var(--accent);color:var(--on-accent);display:grid;place-items:center;
+  transition:transform .14s var(--ease),background .2s var(--ease);
+  box-shadow:0 12px 40px -8px rgba(183,162,255,.55)}
+.mic:active{transform:scale(.93)}
+.mic[data-rec="true"]{background:var(--destructive);color:#180b0e;box-shadow:0 12px 40px -8px rgba(255,125,141,.5);animation:pulse 1.7s var(--ease) infinite}
+@keyframes pulse{0%{box-shadow:0 12px 40px -8px rgba(255,125,141,.5),0 0 0 0 rgba(255,125,141,.4)}70%{box-shadow:0 12px 40px -8px rgba(255,125,141,.5),0 0 0 30px rgba(255,125,141,0)}100%{box-shadow:0 12px 40px -8px rgba(255,125,141,.5),0 0 0 0 rgba(255,125,141,0)}}
+
+.wave{display:flex;align-items:center;gap:4px;height:36px}
+.wave i{width:3px;border-radius:2px;background:var(--destructive);animation:w 1.05s ease-in-out infinite}
+@keyframes w{0%,100%{height:5px}50%{height:34px}}
+
+.alt{width:48px;height:48px;border-radius:var(--r-md);cursor:pointer;display:grid;place-items:center;
+  background:rgba(245,247,250,.05);color:var(--t-mut);border:1px solid var(--hair-2)}
+.iconbtn{width:40px;height:40px;border-radius:var(--r-full);background:rgba(245,247,250,.05);border:0;color:var(--t-mut);cursor:pointer;display:grid;place-items:center}
+
+.saved{display:grid;justify-items:center;gap:var(--sp4);text-align:center;animation:pop .34s var(--ease)}
+@keyframes pop{from{transform:scale(.88);opacity:0}}
+.saved-ring{width:84px;height:84px;border-radius:var(--r-full);display:grid;place-items:center;
+  background:rgba(131,223,198,.14);color:var(--confirmed);box-shadow:0 0 0 1px rgba(131,223,198,.25)}
+
+/* ── chrome ───────────────────────────────────────────────── */
+.fab{position:absolute;right:var(--sp6);bottom:96px;width:62px;height:62px;border-radius:var(--r-full);
+  background:var(--accent);color:var(--on-accent);border:0;cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 14px 34px -8px rgba(183,162,255,.6);z-index:3;transition:transform .14s var(--ease)}
+.fab:active{transform:scale(.93)}
+
+.nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:var(--sp3) 0 var(--sp5);
+  background:linear-gradient(to top,var(--s0) 62%,transparent);position:relative}
+.nav::before{content:"";position:absolute;top:0;left:var(--sp6);right:var(--sp6);height:1px;background:var(--hair)}
+.nav button{display:grid;justify-items:center;gap:4px;min-height:44px;background:none;border:0;cursor:pointer;
+  color:var(--t-sub);font-family:inherit;font-size:11px;font-weight:500;letter-spacing:.02em;position:relative}
+.nav button[aria-current="page"]{color:var(--t-pri)}
+.badge{position:absolute;top:-2px;left:50%;margin-left:8px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:var(--r-full);background:var(--review);color:var(--on-review);font-size:10px;font-weight:700;line-height:16px}
+
+.banner{display:flex;align-items:center;gap:var(--sp2);padding:var(--sp2) var(--sp6);font-size:12.5px;color:var(--queued)}
+.banner i{width:5px;height:5px;border-radius:var(--r-full);background:currentColor;flex:none}
+
+.toast{position:absolute;left:var(--sp5);right:var(--sp5);bottom:92px;z-index:8;
+  background:rgba(32,37,48,.94);backdrop-filter:blur(12px);border:1px solid var(--hair-2);border-radius:var(--r-md);
+  padding:var(--sp3) var(--sp4);display:flex;align-items:center;justify-content:space-between;gap:var(--sp3);
+  font-size:13px;animation:rise .24s var(--ease)}
+.toast button{background:none;border:0;color:var(--accent);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+
+.scrim{position:absolute;inset:0;background:rgba(7,8,11,.7);backdrop-filter:blur(3px);z-index:9;animation:fade .2s var(--ease)}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--s1);
+  border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp5) var(--sp6) var(--sp8);
+  box-shadow:0 -1px 0 var(--hair-2);animation:up .3s var(--ease)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:34px;height:4px;border-radius:var(--r-full);background:var(--hair-2);margin:0 auto var(--sp6)}
+.ev{background:rgba(245,247,250,.04);border-radius:var(--r-md);padding:var(--sp4);display:grid;gap:var(--sp3)}
+.kv{display:flex;justify-content:space-between;gap:var(--sp4);font-size:14.5px;padding:var(--sp3) 0}
+.kv+.kv{box-shadow:inset 0 1px 0 var(--hair)}
+.kv span:first-child{color:var(--t-sub)}
+.btn{min-height:48px;border-radius:var(--r-md);cursor:pointer;font-family:inherit;font-size:15px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:var(--sp2);border:0}
+.btn--pri{background:var(--accent);color:var(--on-accent)}
+.btn--gho{background:rgba(245,247,250,.05);color:var(--t-sec);border:1px solid var(--hair-2)}
+
+/* ── rail ─────────────────────────────────────────────────── */
+.rail{width:400px;max-width:100%;display:grid;gap:var(--sp3)}
+.rail h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--t-sub);margin:0}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:20px 1fr;gap:var(--sp3);align-items:start;font-size:13px;line-height:19px;color:var(--t-mut);counter-increment:s}
+.steps li::before{content:counter(s);width:20px;height:20px;border-radius:var(--r-full);background:rgba(245,247,250,.06);color:var(--t-sub);font-size:10px;font-weight:700;display:grid;place-items:center}
+.steps b{color:var(--t-pri);font-weight:600}
+.controls{display:flex;gap:var(--sp2);flex-wrap:wrap;margin-top:var(--sp1)}
+.ctl{min-height:36px;padding:0 14px;border-radius:var(--r-full);cursor:pointer;background:rgba(245,247,250,.05);
+  color:var(--t-sec);border:1px solid var(--hair-2);font-family:inherit;font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px}
+.ctl[aria-pressed="true"]{background:var(--queued);color:var(--on-accent);border-color:transparent}
+.dot{width:7px;height:7px;border-radius:var(--r-full);background:currentColor}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:440px){
+  body{padding:var(--sp4) 0 var(--sp8);gap:var(--sp4)}
+  .device{border-radius:0;height:88vh;box-shadow:none;width:100%}
+  .masthead,.rail{padding:0 var(--sp5)}
 }
 </style>
 
 <header class="masthead">
   <h1>Capture flow</h1>
-  <p>The one flow that has to feel like a single gesture. Everything else in the app is table stakes.</p>
+  <p>The one flow that has to feel like a single gesture.</p>
 </header>
 
 <div class="device" role="application" aria-label="SmartSpend prototype">
-  <div class="statusbar"><span>9:41</span><span>SmartSpend</span><span id="netlabel">LTE</span></div>
+  <div class="statusbar"><span>9:41</span><span id="netlabel">LTE</span></div>
   <div class="screen" id="screen"></div>
 </div>
 
 <section class="rail">
   <h2>Try this</h2>
   <ol class="steps">
-    <li><span>Tap the <b>microphone</b> button, then tap again to stop — as if saying <span class="bn">"চাল আর ডিম, দেড় হাজার"</span></span></li>
-    <li><span>Watch it save <b>instantly</b>, then parse in the background</span></li>
-    <li><span>Tap <b>Confirm</b> on the flagged row — the flag clears in the same frame</span></li>
-    <li><span>Turn on <b>Offline</b> below and capture again. Notice nothing about capture changes.</span></li>
+    <li><span>Tap the <b>mic</b>, then tap again to stop — as if saying <span class="bn">"চাল আর ডিম, দেড় হাজার"</span></span></li>
+    <li><span>It saves <b>instantly</b>, then parses in the background</span></li>
+    <li><span>Tap the <b>amber ring</b> to confirm — it clears in the same frame</span></li>
+    <li><span>Turn on <b>Offline</b> and capture again. Nothing about capture changes.</span></li>
   </ol>
   <div class="controls">
     <button class="ctl" id="net" aria-pressed="false"><span class="dot"></span>Offline</button>
@@ -231,175 +246,139 @@ body {
   const $ = (id) => document.getElementById(id);
   const screen = $("screen");
 
-  const ICON = {
-    mic:   '<path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>',
-    stop:  '',
-    check: '<path d="M20 6 9 17l-5-5"/>',
-    help:  '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-    load:  '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
-    cam:   '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
-    plus:  '<path d="M12 5v14"/><path d="M5 12h14"/>',
-    close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-    off:   '<path d="M12 20h.01"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 14 0"/><path d="m2 2 20 20"/>',
-    list:  '<path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/>',
-    chart: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
-    cog:   '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8 2 2 0 1 1-2.8 2.8 1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5 2 2 0 1 1-4 0 1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3 2 2 0 1 1-2.8-2.8 1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1 2 2 0 1 1 0-4 1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8 2 2 0 1 1 2.8-2.8 1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5 2 2 0 1 1 4 0 1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3 2 2 0 1 1 2.8 2.8 1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1 2 2 0 1 1 0 4 1.6 1.6 0 0 0-1.5 1Z"/>'
+  const P = {
+    mic:'<path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>',
+    load:'<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
+    cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
+    close:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    list:'<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/>',
+    chart:'<path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/>',
+    cog:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'
   };
-  const svg = (name, size = 20, w = 2, cls = "") =>
-    `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
+  const I = (n, s = 20, w = 1.9, c = "") =>
+    `<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
-  const money = (n) => "৳" + n.toLocaleString("en-US");
+  const money = (n) => `<span class="cur">৳</span>${n.toLocaleString("en-US")}`;
 
-  // What a captured voice note parses into. Cycles so a replay isn't identical.
   const RESULTS = [
-    { merchant: "কাঁচা বাজার",   bn: true,  cat: "Kacha bazar",  av: "কা", cls: "food",      amount: 1500, said: "চাল আর ডিম, দেড় হাজার", conf: "1,500" },
-    { merchant: "Shwapno",       bn: false, cat: "Groceries",    av: "S",  cls: "food",      amount: 1250, said: "Shwapno theke baaro sho poncash", conf: "1,250" },
-    { merchant: "CNG — Mirpur",  bn: false, cat: "CNG / auto",   av: "C",  cls: "transport", amount: 220,  said: "CNG te dui sho bish", conf: "220" }
+    { name:"কাঁচা বাজার", bn:true, cat:"kacha bazar", cls:"food", amount:1500, said:"চাল আর ডিম, দেড় হাজার" },
+    { name:"Shwapno", bn:false, cat:"groceries", cls:"food", amount:1250, said:"Shwapno theke baaro sho poncash" },
+    { name:"CNG — Mirpur", bn:false, cat:"cng / auto", cls:"transport", amount:220, said:"CNG te dui sho bish" }
   ];
 
   const seed = () => ([
-    { id: 2, state: "confirmed", merchant: "Pathao", cat: "Ride-hailing", time: "11:02 AM", av: "P", cls: "transport", amount: 180, day: "Today" },
-    { id: 3, state: "review", merchant: "Star Kabab", cat: "Eating out", time: "9:15 AM", av: "S", cls: "food", amount: 640, day: "Today", said: "Star Kabab e chhoy sho chollish" },
-    { id: 4, state: "confirmed", merchant: "DESCO prepaid", cat: "Utilities", time: "6:41 PM", av: "D", cls: "home", amount: 3200, day: "Yesterday" },
-    { id: 5, state: "confirmed", merchant: "↳ bKash charge", cat: "MFS charge", time: "6:41 PM", av: "b", cls: "other", amount: 37, day: "Yesterday" }
+    { id:2, state:"confirmed", name:"Pathao", cat:"ride-hailing", time:"11:02", cls:"transport", amount:180, day:"Today" },
+    { id:3, state:"review", name:"Star Kabab", cat:"eating out", time:"9:15", cls:"food", amount:640, day:"Today", said:"Star Kabab e chhoy sho chollish" },
+    { id:4, state:"confirmed", name:"DESCO prepaid", cat:"utilities", time:"18:41", cls:"home", amount:3200, day:"Yesterday" },
+    { id:5, state:"confirmed", name:"bKash charge", cat:"mfs charge", time:"18:41", cls:"other", amount:37, day:"Yesterday" }
   ]);
 
-  let state = {
-    view: "ledger",      // ledger | capture
-    cap: "armed",        // armed | recording | saved
-    online: true,
-    rows: seed(),
-    nextId: 6,
-    resultIdx: 0,
-    toast: null,         // { text, undo }
-    sheet: null,         // row id
-    seconds: 0
-  };
+  let st = { view:"ledger", cap:"armed", online:true, rows:seed(), nextId:6, ri:0, toast:null, sheet:null, secs:0, lastOk:null };
   const timers = new Set();
   const after = (ms, fn) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
-  const clearTimers = () => { timers.forEach(clearTimeout); timers.clear(); };
 
-  const needsReview = () => state.rows.filter(r => r.state === "review").length;
-  const total = () => state.rows.filter(r => r.state !== "queued" && r.amount).reduce((a, r) => a + r.amount, 0);
+  const flagged = () => st.rows.filter(r => r.state === "review").length;
+  const total = () => st.rows.filter(r => r.state !== "queued" && r.amount).reduce((a, r) => a + r.amount, 0);
 
-  /* ── rendering ─────────────────────────────────────────── */
-  function rowHTML(r) {
-    const prov = r.state === "review";
-    let pill = "", right = "", merchantCls = "", amtCls = "amt";
-    if (r.state === "review") {
-      pill = `<span class="pill pill--review">${svg("help", 11, 2.5)}Needs a look</span>`;
-      right = `<button class="confirm" data-confirm="${r.id}">${svg("check", 12, 3)}Confirm</button>`;
-      amtCls += " amt--prov";
-    } else if (r.state === "processing") {
-      pill = `<span class="pill pill--processing">${svg("load", 11, 2.5, "spin")}Reading this…</span>`;
-      merchantCls = "style=\"color:var(--t-mut)\"";
+  function row(r) {
+    const pend = r.state === "processing" || r.state === "queued";
+    let second, val, act = `<span class="spacer"></span>`;
+
+    if (r.state === "processing") {
+      second = `<span class="cdot cdot--ghost"></span><span class="tag tag--proc">${I("load",11,2.6,"spin")} reading this</span>`;
+      val = `<span class="shim" style="width:66px;height:19px"></span>`;
     } else if (r.state === "queued") {
-      pill = `<span class="pill pill--queued">${svg("clock", 11, 2.5)}Saved on your phone</span>`;
-      merchantCls = "style=\"color:var(--t-mut)\"";
+      second = `<span class="cdot cdot--ghost"></span><span class="tag tag--queued">saved on your phone</span>`;
+      val = `<span class="val val--muted n">—</span>`;
+    } else if (r.state === "review") {
+      second = `<span class="cdot cdot--${r.cls}"></span><span>${r.cat}</span><span class="tag">· needs a look</span>`;
+      val = `<span class="val val--unsettled n">${money(r.amount)}</span>`;
+      act = `<button class="ok" data-ok="${r.id}" aria-label="Confirm ${r.name}, ${r.amount} taka">${I("check",15,2.8)}</button>`;
+    } else {
+      second = `<span class="cdot cdot--${r.cls}"></span><span>${r.cat} · ${r.time}</span>`;
+      val = `<span class="val n">${money(r.amount)}</span>`;
     }
-    const amountCell = (r.state === "processing" || r.state === "queued")
-      ? `<span class="amt amt--muted">—</span>`
-      : `<span class="${amtCls}">${money(r.amount)}</span>`;
-    const meta = pill
-      ? `${pill}<span>${r.cat}</span>`
-      : `<span>${r.cat} · ${r.time}</span>`;
 
-    return `<button class="txn" data-state="${r.state}" data-row="${r.id}"
-      aria-label="${r.merchant}, ${r.amount ? money(r.amount) : "amount pending"}, ${r.state}">
-      <span class="av av--${r.cls}" aria-hidden="true">${r.av}</span>
-      <span class="main">
-        <span class="merchant ${r.bn ? "bn" : ""}" ${merchantCls}>${r.merchant}</span>
-        <span class="meta">${meta}</span>
+    return `<button class="txn" data-row="${r.id}" aria-label="${r.name}, ${pend ? "pending" : r.amount + " taka"}, ${r.state}">
+      <span class="mrc">
+        <span class="name ${r.bn ? "bn" : ""}" ${pend ? 'style="color:var(--t-mut)"' : ""}>${pend ? (r.state === "queued" ? "Waiting for network" : "Reading this…") : r.name}</span>
+        <span class="sub2">${second}</span>
       </span>
-      <span class="right">${amountCell}${right}</span>
+      ${val}${act}
     </button>`;
   }
 
-  function ledgerHTML() {
-    const days = ["Today", "Yesterday"];
-    const body = days.map(d => {
-      const rows = state.rows.filter(r => r.day === d);
-      if (!rows.length) return "";
-      const sum = rows.filter(r => r.amount).reduce((a, r) => a + r.amount, 0);
-      return `<div class="dayhead"><span>${d}</span><span class="amount">${money(sum)}</span></div>
-              <div class="group">${rows.map(rowHTML).join("")}</div>`;
+  function ledger() {
+    const body = ["Today", "Yesterday"].map(d => {
+      const rs = st.rows.filter(r => r.day === d);
+      if (!rs.length) return "";
+      const sum = rs.filter(r => r.amount).reduce((a, r) => a + r.amount, 0);
+      return `<div class="dayhead"><span class="d">${d}</span><span class="s n">${money(sum)}</span></div>
+              <div class="rule"></div>${rs.map(row).join("")}`;
     }).join("");
-
-    const nr = needsReview();
+    const f = flagged();
     return `
-      ${state.online ? "" : `<div class="banner">${svg("off", 14, 2.5)}Offline — captures are saving to your phone</div>`}
+      ${st.online ? "" : `<div class="banner"><i></i>Offline — saving to your phone</div>`}
       <div class="head">
-        <div class="month">August 2026</div>
-        <div class="total amount">${money(total())}</div>
-        <div class="subtot">spent so far${nr ? ` · <b>${nr} need${nr === 1 ? "s" : ""} a look</b>` : ""}</div>
+        <div class="eyebrow">August</div>
+        <div class="total n">${money(total())}</div>
+        <div class="sub">
+          <span class="sub-txt">spent this month</span>
+          ${f ? `<span class="flagcount"><i></i>${f} to check</span>` : ""}
+        </div>
       </div>
       <div class="scroll">${body}</div>
-      <button class="fab" id="fab" aria-label="Capture a spend">${svg("mic", 26, 2.5)}</button>
+      <button class="fab" id="fab" aria-label="Capture a spend">${I("mic",27,2.2)}</button>
       <nav class="nav">
-        <button aria-current="page">${svg("list", 20)}Ledger${nr ? `<span class="badge">${nr}</span>` : ""}</button>
-        <button>${svg("chart", 20)}Budget</button>
-        <button>${svg("cog", 20)}Settings</button>
+        <button aria-current="page">${I("list",21)}Ledger${f ? `<span class="badge">${f}</span>` : ""}</button>
+        <button>${I("chart",21)}Budget</button>
+        <button>${I("cog",21)}Settings</button>
       </nav>`;
   }
 
-  function captureHTML() {
-    if (state.cap === "saved") {
-      return `<div class="capture">
-        <div class="capture__top"></div>
-        <div class="capture__mid">
-          <div class="saved">
-            <div class="saved__ring">${svg("check", 30, 3)}</div>
-            <p style="margin:0;font-size:17px;font-weight:600">Saved</p>
-            <p style="margin:0;color:var(--t-sub);font-size:13px;line-height:18px">
-              ${state.online ? "We'll read it in the background.<br>You can close the app." : "It's on your phone.<br>We'll read it when you're back online."}
-            </p>
-          </div>
-        </div>
-        <div class="capture__bottom"></div>
-      </div>`;
-    }
-    const rec = state.cap === "recording";
-    const bars = Array.from({ length: 9 }, (_, i) =>
-      `<i style="animation-delay:${(i % 5) * .09}s"></i>`).join("");
+  function capture() {
+    if (st.cap === "saved") return `<div class="capture"><div class="cap-top"></div>
+      <div class="cap-mid"><div class="saved">
+        <div class="saved-ring">${I("check",34,2.8)}</div>
+        <p style="margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em">Saved</p>
+        <p style="margin:0;color:var(--t-sub);font-size:13.5px;line-height:19px">
+          ${st.online ? "We'll read it in the background." : "It's on your phone. We'll read it<br>when you're back online."}
+        </p></div></div><div class="cap-bot"></div></div>`;
+
+    const rec = st.cap === "recording";
+    const bars = Array.from({length:11}, (_,i) => `<i style="animation-delay:${(i%6)*.08}s"></i>`).join("");
     return `<div class="capture">
-      <div class="capture__top">
-        <button class="iconbtn" id="closecap" aria-label="Close">${svg("close", 20, 2.5)}</button>
-      </div>
-      <div class="capture__mid">
-        ${rec ? `<div class="wave" aria-hidden="true">${bars}</div>`
-               : `<p class="capture__hint">What did you spend?</p>`}
-        <button class="mic" id="mic" data-rec="${rec}" aria-label="${rec ? "Stop recording" : "Start recording"}">
-          ${rec ? '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
-                : svg("mic", 36, 2)}
+      <div class="cap-top"><button class="iconbtn" id="closecap" aria-label="Close">${I("close",19,2.2)}</button></div>
+      <div class="cap-mid">
+        ${rec ? `<div class="wave" aria-hidden="true">${bars}</div>` : `<p class="cap-hint">What did you spend?</p>`}
+        <button class="mic" id="mic" data-rec="${rec}" aria-label="${rec ? "Stop" : "Start recording"}">
+          ${rec ? '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>' : I("mic",38,2)}
         </button>
-        <p class="capture__timer">${rec ? `0:0${state.seconds} · tap to stop` : "Tap and say it out loud"}</p>
+        <p class="cap-time">${rec ? `0:0${st.secs} — tap to stop` : "Tap and say it out loud"}</p>
       </div>
-      <div class="capture__bottom">
-        ${rec ? "" : `<button class="alt" aria-label="Take a photo">${svg("cam", 20)}</button>
-                      <button class="alt" aria-label="Type it instead">${svg("plus", 20)}</button>`}
-      </div>
+      <div class="cap-bot">${rec ? "" : `<button class="alt" aria-label="Photo">${I("cam",21)}</button><button class="alt" aria-label="Type it">${I("plus",21)}</button>`}</div>
     </div>`;
   }
 
-  function sheetHTML() {
-    const r = state.rows.find(x => x.id === state.sheet);
-    if (!r) return "";
+  function sheet() {
+    const r = st.rows.find(x => x.id === st.sheet); if (!r) return "";
     return `<div class="scrim" data-close="1"></div>
-      <div class="sheet" role="dialog" aria-label="${r.merchant}">
-        <div class="grabber"></div>
+      <div class="sheet" role="dialog" aria-label="${r.name}">
+        <div class="grab"></div>
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp4)">
-          <span class="${r.bn ? "bn" : ""}" style="font-size:20px;font-weight:600">${r.merchant}</span>
-          <span class="amount" style="font-size:20px;font-weight:600">${money(r.amount)}</span>
+          <span class="${r.bn ? "bn" : ""}" style="font-size:22px;font-weight:600;letter-spacing:-.02em">${r.name}</span>
+          <span class="n" style="font-size:26px;font-weight:600">${money(r.amount)}</span>
         </div>
-        <div style="margin:var(--sp4) 0">
-          <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--t-mut);margin-bottom:var(--sp2)">What we heard</div>
-          <div class="evidence">
+        <div style="margin:var(--sp5) 0 var(--sp4)">
+          <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--t-sub);margin-bottom:10px">What we heard</div>
+          <div class="ev">
             <div style="display:flex;align-items:center;gap:var(--sp3)">
-              <span style="color:var(--accent)">${svg("mic", 18, 2)}</span>
-              <span style="flex:1;height:3px;border-radius:2px;background:var(--border-strong)"></span>
-              <span class="amount" style="color:var(--t-sub);font-size:12px">0:04</span>
+              <span style="color:var(--accent)">${I("mic",17,2)}</span>
+              <span style="flex:1;height:2px;border-radius:2px;background:var(--hair-2)"></span>
+              <span class="n" style="color:var(--t-sub);font-size:12px">0:04</span>
             </div>
             <p class="${r.bn ? "bn" : ""}" style="margin:0;color:var(--t-sec);font-size:15px">"${r.said || "—"}"</p>
           </div>
@@ -407,131 +386,89 @@ body {
         <div class="kv"><span>Category</span><span>${r.cat}</span></div>
         <div class="kv"><span>When</span><span>${r.day}, ${r.time}</span></div>
         <div class="kv"><span>Paid with</span><span>Cash</span></div>
-        <div style="display:grid;gap:var(--sp2);margin-top:var(--sp5)">
-          ${r.state === "review"
-            ? `<button class="ctl" data-confirm="${r.id}" style="justify-content:center;min-height:44px;background:var(--accent);color:var(--on-accent);border-color:transparent">Looks right — confirm</button>`
-            : ""}
-          <button class="ctl" data-close="1" style="justify-content:center;min-height:44px">Close</button>
+        <div style="display:grid;gap:10px;margin-top:var(--sp6)">
+          ${r.state === "review" ? `<button class="btn btn--pri" data-ok="${r.id}">Looks right</button>` : ""}
+          <button class="btn btn--gho" data-close="1">Close</button>
         </div>
       </div>`;
   }
 
   function render() {
-    let html = ledgerHTML();
-    if (state.view === "capture") html += captureHTML();
-    if (state.toast) {
-      html += `<div class="toast" role="status">
-        <span>${state.toast.text}</span>
-        ${state.toast.undo ? `<button id="undo">Undo</button>` : ""}
-      </div>`;
-    }
-    if (state.sheet) html += sheetHTML();
-    screen.innerHTML = html;
-    $("netlabel").textContent = state.online ? "LTE" : "Offline";
+    let h = ledger();
+    if (st.view === "capture") h += capture();
+    if (st.toast) h += `<div class="toast" role="status"><span>${st.toast.text}</span>${st.toast.undo ? `<button id="undo">Undo</button>` : ""}</div>`;
+    if (st.sheet) h += sheet();
+    screen.innerHTML = h;
+    $("netlabel").textContent = st.online ? "LTE" : "Offline";
   }
-
-  /* ── behaviour ─────────────────────────────────────────── */
-  function startCapture() { state.view = "capture"; state.cap = "armed"; render(); }
 
   function toggleRec() {
-    if (state.cap === "armed") {
-      state.cap = "recording"; state.seconds = 0; render();
-      const tick = () => {
-        if (state.cap !== "recording") return;
-        state.seconds = Math.min(state.seconds + 1, 9); render(); after(1000, tick);
-      };
-      after(1000, tick);
+    if (st.cap === "armed") {
+      st.cap = "recording"; st.secs = 0; render();
+      const tick = () => { if (st.cap !== "recording") return; st.secs = Math.min(st.secs + 1, 9); render(); after(1000, tick); };
+      after(1000, tick); return;
+    }
+    st.cap = "saved";
+    const res = RESULTS[st.ri++ % RESULTS.length];
+    const r = { id: st.nextId++, state: st.online ? "processing" : "queued", name:"", cat:"", time:"now",
+                cls:"other", amount:0, day:"Today", said:res.said, bn:false };
+    st.rows.unshift(r); render();
+    after(950, () => { st.view = "ledger"; st.cap = "armed"; render(); });
+    if (st.online) after(3200, () => resolve(r.id, res));
+  }
+
+  function resolve(id, res) {
+    const r = st.rows.find(x => x.id === id); if (!r || r.state === "confirmed") return;
+    Object.assign(r, { state:"review", name:res.name, bn:res.bn, cat:res.cat, cls:res.cls, amount:res.amount, time:"now" });
+    render();
+  }
+
+  function ok(id, el) {
+    const r = st.rows.find(x => x.id === id); if (!r) return;
+    // Morph the ring before the row settles — the confirm should feel physical.
+    if (el && el.classList.contains("ok")) {
+      el.classList.add("done");
+      after(160, () => finish(r));
       return;
     }
-    // Stop → the local commit. This is the moment that must feel instant.
-    state.cap = "saved";
-    const res = RESULTS[state.resultIdx % RESULTS.length];
-    state.resultIdx++;
-    const row = {
-      id: state.nextId++,
-      state: state.online ? "processing" : "queued",
-      merchant: state.online ? "Reading this…" : "Waiting for network",
-      bn: false, cat: "Voice · just now", time: "now", av: "?", cls: "ghost",
-      amount: 0, day: "Today", said: res.said
-    };
-    state.rows.unshift(row);
-    render();
-
-    after(900, () => { state.view = "ledger"; state.cap = "armed"; render(); });
-
-    if (state.online) after(3200, () => resolveRow(row.id, res));
+    finish(r);
   }
-
-  function resolveRow(id, res) {
-    const r = state.rows.find(x => x.id === id);
-    if (!r || r.state === "confirmed") return;
-    Object.assign(r, {
-      state: "review", merchant: res.merchant, bn: res.bn, cat: res.cat,
-      av: res.av, cls: res.cls, amount: res.amount, time: "now"
-    });
-    render();
-  }
-
-  function confirmRow(id) {
-    const r = state.rows.find(x => x.id === id);
-    if (!r) return;
-    r.state = "confirmed";
-    r.cat = r.cat.replace("Voice · just now", "Groceries");
-    state.sheet = null;
-    state.toast = { text: `${r.merchant} confirmed`, undo: true };
-    state.lastConfirmed = id;
-    render();
-    after(4000, () => { if (state.toast) { state.toast = null; render(); } });
-  }
-
-  function undo() {
-    const r = state.rows.find(x => x.id === state.lastConfirmed);
-    if (r) r.state = "review";
-    state.toast = null; render();
+  function finish(r) {
+    r.state = "confirmed"; st.sheet = null; st.lastOk = r.id;
+    st.toast = { text: `${r.name} confirmed`, undo: true }; render();
+    after(4200, () => { if (st.toast) { st.toast = null; render(); } });
   }
 
   function goOnline(on) {
-    state.online = on;
+    st.online = on;
     if (on) {
-      // Draining the queue is what the user should SEE happen.
-      const queued = state.rows.filter(r => r.state === "queued");
-      queued.forEach((r, i) => {
-        r.state = "processing"; r.merchant = "Reading this…";
-        const res = RESULTS[(state.resultIdx + i) % RESULTS.length];
-        after(1800 + i * 700, () => resolveRow(r.id, res));
-      });
-      if (queued.length) state.resultIdx += queued.length;
+      const q = st.rows.filter(r => r.state === "queued");
+      q.forEach((r, i) => { r.state = "processing"; after(1700 + i * 750, () => resolve(r.id, RESULTS[(st.ri + i) % RESULTS.length])); });
+      st.ri += q.length;
     }
     render();
   }
 
   screen.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-confirm], [data-row], [data-close], #fab, #mic, #closecap, #undo");
-    if (!t) return;
-    if (t.id === "fab") return startCapture();
+    const t = e.target.closest("[data-ok],[data-row],[data-close],#fab,#mic,#closecap,#undo"); if (!t) return;
+    if (t.id === "fab") { st.view = "capture"; st.cap = "armed"; return render(); }
     if (t.id === "mic") return toggleRec();
-    if (t.id === "closecap") { state.view = "ledger"; state.cap = "armed"; render(); return; }
-    if (t.id === "undo") return undo();
-    if (t.hasAttribute("data-close")) { state.sheet = null; render(); return; }
-    if (t.hasAttribute("data-confirm")) { e.stopPropagation(); return confirmRow(+t.getAttribute("data-confirm")); }
-    if (t.hasAttribute("data-row")) {
-      const r = state.rows.find(x => x.id === +t.getAttribute("data-row"));
-      if (r && r.amount) { state.sheet = r.id; render(); }
-    }
+    if (t.id === "closecap") { st.view = "ledger"; st.cap = "armed"; return render(); }
+    if (t.id === "undo") { const r = st.rows.find(x => x.id === st.lastOk); if (r) r.state = "review"; st.toast = null; return render(); }
+    if (t.hasAttribute("data-close")) { st.sheet = null; return render(); }
+    if (t.hasAttribute("data-ok")) { e.stopPropagation(); return ok(+t.getAttribute("data-ok"), t); }
+    if (t.hasAttribute("data-row")) { const r = st.rows.find(x => x.id === +t.getAttribute("data-row")); if (r && r.amount) { st.sheet = r.id; render(); } }
   });
 
   $("net").addEventListener("click", (e) => {
     const off = e.currentTarget.getAttribute("aria-pressed") === "true";
-    e.currentTarget.setAttribute("aria-pressed", String(!off));
-    goOnline(off);
+    e.currentTarget.setAttribute("aria-pressed", String(!off)); goOnline(off);
   });
-
   $("reset").addEventListener("click", () => {
-    clearTimers();
-    const online = state.online;
-    state = { view: "ledger", cap: "armed", online, rows: seed(), nextId: 6, resultIdx: 0, toast: null, sheet: null, seconds: 0 };
-    $("net").setAttribute("aria-pressed", String(!online));
-    render();
+    timers.forEach(clearTimeout); timers.clear();
+    const online = st.online;
+    st = { view:"ledger", cap:"armed", online, rows:seed(), nextId:6, ri:0, toast:null, sheet:null, secs:0, lastOk:null };
+    $("net").setAttribute("aria-pressed", String(!online)); render();
   });
 
   render();

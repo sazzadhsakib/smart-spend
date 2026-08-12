@@ -53,14 +53,34 @@
   <p class="note"><code>border</code> at 1.23:1 is fine as decoration and <strong>cannot</strong> be the only thing identifying a control. Every field outline, unselected chip, and checkbox uses <code>border.strong</code>.</p>
 
   <p class="t-overline c-muted demo-head">Capture states — colour is never alone</p>
-  <div style="display:grid;gap:var(--space-2)">
-    <span><span class="pill pill--queued"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Saved on your phone</span> <span class="hex">queued #8fa2c9 · clock</span></span>
-    <span><span class="pill pill--processing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>Processing</span> <span class="hex">processing #b7a2ff · spinner</span></span>
-    <span><span class="pill pill--review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Needs a look</span> <span class="hex">review #ffca7a · help-circle</span></span>
-    <span><span class="pill pill--confirmed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Confirmed</span> <span class="hex">confirmed #83dfc6 · check</span></span>
-    <span><span class="pill pill--failed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Couldn't read it</span> <span class="hex">failed #ff7d8d · alert-triangle</span></span>
+  <div style="display:grid;gap:var(--space-4)">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)">
+      <span><span class="txn__merchant c-muted">Waiting for network</span>
+        <span class="txn__meta"><span class="cdot cdot--ghost"></span><span class="tag tag--queued">saved on your phone</span></span></span>
+      <span class="hex">queued #8fa2c9</span>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)">
+      <span><span class="txn__merchant c-muted">Reading this&hellip;</span>
+        <span class="txn__meta"><span class="cdot cdot--ghost"></span><span class="tag tag--processing">reading this</span></span></span>
+      <span class="hex">processing #b7a2ff</span>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)">
+      <span><span class="txn__merchant">Star Kabab</span>
+        <span class="txn__meta"><span class="cdot cdot--food"></span><span>eating out</span><span class="tag">&middot; needs a look</span></span></span>
+      <span class="txn__amount txn__amount--unsettled n"><span class="cur">&#2547;</span>640</span>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)">
+      <span><span class="txn__merchant">Pathao</span>
+        <span class="txn__meta"><span class="cdot cdot--transport"></span><span>ride-hailing</span></span></span>
+      <span class="txn__amount n"><span class="cur">&#2547;</span>180</span>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-4)">
+      <span><span class="txn__merchant">Couldn't read this</span>
+        <span class="txn__meta"><span class="cdot cdot--ghost"></span><span class="tag tag--failed">tap to type it</span></span></span>
+      <span class="hex">failed #ff7d8d</span>
+    </div>
   </div>
-  <p class="note">The glyph is <strong>mandatory</strong>, not decorative. View this page in greyscale: every state must still be identifiable. Note also that over-budget uses <code>review</code> amber, not <code>destructive</code> — being over budget is information, not an error.</p>
+  <p class="note">State is carried by the <strong>amount's own treatment</strong> and a lowercase tag &mdash; not by a chip, a stripe, or a coloured avatar. View this page in greyscale: every state must still be identifiable. Over-budget uses <code>review</code> amber, never <code>destructive</code> &mdash; being over budget is information, not an error.</p>
 
   <p class="t-overline c-muted demo-head">Categories — always paired with a label</p>
   <div style="display:flex;gap:var(--space-2);flex-wrap:wrap">
