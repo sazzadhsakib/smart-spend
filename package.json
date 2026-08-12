@@ -11,6 +11,7 @@
   "scripts": {
     "trace": "node scripts/trace.mjs",
     "trace:check": "node scripts/trace.mjs --check",
-    "docs:size": "node --input-type=commonjs -e \"const n=require('node:fs').statSync('CLAUDE.md').size,max=6000;if(n>max){console.error('docs:size FAIL - CLAUDE.md is '+n+' bytes, budget '+max+'. Move content into a doc; CLAUDE.md holds pointers and protocol only.');process.exit(1)}console.log('docs:size OK - CLAUDE.md '+n+'/'+max+' bytes')\""
+    "docs:size": "node --input-type=commonjs -e \"const n=require('node:fs').statSync('CLAUDE.md').size,max=6000;if(n>max){console.error('docs:size FAIL - CLAUDE.md is '+n+' bytes, budget '+max+'. Move content into a doc; CLAUDE.md holds pointers and protocol only.');process.exit(1)}console.log('docs:size OK - CLAUDE.md '+n+'/'+max+' bytes')\"",
+    "design:build": "node design/build-css.mjs && node design/build-ts.mjs"
   }
 }

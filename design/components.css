@@ -1,0 +1,294 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   SmartSpend AI — component classes.
+   AUTHORED (unlike the token block above, which is generated).
+   Rule: only var(--…) values below. A literal hex or px size here is a bug,
+   except for hairlines and optical nudges that are not design decisions.
+   ───────────────────────────────────────────────────────────────────────── */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-surface-0);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(:focus-visible) {
+  outline: var(--size-focus-ring-width) solid var(--color-brand-focus-ring);
+  outline-offset: var(--size-focus-ring-gap);
+  border-radius: var(--radius-sm);
+}
+
+/* Bengali needs more leading than Latin at the same size, and never all-caps. */
+.bn { font-family: var(--font-bangla); line-height: 1.5; }
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.t-display  { font-size: var(--text-display-balance-size); line-height: var(--text-display-balance-line); font-weight: var(--text-display-balance-weight); letter-spacing: var(--text-display-balance-tracking); }
+.t-num-xl   { font-size: var(--text-numeric-xl-size); line-height: var(--text-numeric-xl-line); font-weight: var(--text-numeric-xl-weight); letter-spacing: var(--text-numeric-xl-tracking); }
+.t-num      { font-size: var(--text-numeric-md-size); line-height: var(--text-numeric-md-line); font-weight: var(--text-numeric-md-weight); letter-spacing: var(--text-numeric-md-tracking); }
+.t-title-lg { font-size: var(--text-title-lg-size); line-height: var(--text-title-lg-line); font-weight: var(--text-title-lg-weight); letter-spacing: var(--text-title-lg-tracking); }
+.t-title-md { font-size: var(--text-title-md-size); line-height: var(--text-title-md-line); font-weight: var(--text-title-md-weight); letter-spacing: var(--text-title-md-tracking); }
+.t-title-sm { font-size: var(--text-title-sm-size); line-height: var(--text-title-sm-line); font-weight: var(--text-title-sm-weight); }
+.t-body-lg  { font-size: var(--text-body-lg-size); line-height: var(--text-body-lg-line); }
+.t-body     { font-size: var(--text-body-size); line-height: var(--text-body-line); }
+.t-label    { font-size: var(--text-label-size); line-height: var(--text-label-line); font-weight: var(--text-label-weight); }
+.t-caption  { font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
+.t-overline { font-size: var(--text-overline-size); line-height: var(--text-overline-line); font-weight: var(--text-overline-weight); letter-spacing: var(--text-overline-tracking); text-transform: uppercase; }
+
+.c-primary { color: var(--color-text-primary); }
+.c-muted   { color: var(--color-text-muted); }
+.c-subtle  { color: var(--color-text-subtle); }
+
+/* Amounts are tabular so columns of numbers align. */
+.amount { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; white-space: nowrap; }
+
+/* P2 — an unconfirmed amount must NEVER render like a confirmed one. */
+.amount--provisional {
+  padding-bottom: 2px;
+  border-bottom: var(--size-provisional-rule) dotted currentColor;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--size-touch-target); padding: 0 var(--space-5);
+  border: 0; border-radius: var(--radius-md); cursor: pointer;
+  font-family: inherit; font-size: var(--text-label-size); font-weight: var(--text-label-weight);
+  transition: filter var(--motion-fast) var(--motion-easing), background var(--motion-fast) var(--motion-easing);
+}
+.btn:active { filter: brightness(0.92); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn--primary   { background: var(--color-brand-accent); color: var(--color-text-on-accent); }
+.btn--secondary { background: var(--color-surface-2); color: var(--color-text-primary); box-shadow: inset 0 0 0 1px var(--color-brand-border-strong); }
+.btn--ghost     { background: transparent; color: var(--color-brand-accent); }
+.btn--destructive { background: var(--color-brand-destructive); color: var(--color-text-on-destructive); }
+.btn--block     { display: flex; width: 100%; }
+.btn--icon      { width: var(--size-touch-target); padding: 0; border-radius: var(--radius-sm); }
+
+/* ── Surfaces ──────────────────────────────────────────────────────────── */
+.card {
+  background: var(--color-surface-1);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+.divider { height: 1px; background: var(--color-brand-border); border: 0; margin: 0; }
+
+/* ── State pill: colour is NEVER the only cue — glyph is mandatory ─────── */
+.pill {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-caption-size); line-height: 1;
+  font-weight: var(--text-label-weight);
+}
+.pill svg { width: 12px; height: 12px; flex: none; }
+.pill--queued     { color: var(--color-state-queued);     background: color-mix(in srgb, var(--color-state-queued) 14%, transparent); }
+.pill--processing { color: var(--color-state-processing); background: color-mix(in srgb, var(--color-state-processing) 14%, transparent); }
+.pill--review     { color: var(--color-state-review);     background: color-mix(in srgb, var(--color-state-review) 14%, transparent); }
+.pill--confirmed  { color: var(--color-state-confirmed);  background: color-mix(in srgb, var(--color-state-confirmed) 14%, transparent); }
+.pill--failed     { color: var(--color-state-failed);     background: color-mix(in srgb, var(--color-state-failed) 14%, transparent); }
+
+/* ── Transaction row — the most important component in the app ─────────── */
+.txn {
+  display: grid;
+  grid-template-columns: var(--size-avatar) 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-1);
+  min-height: 64px;
+  position: relative;
+  text-align: left;
+  width: 100%;
+  border: 0;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.txn + .txn { box-shadow: inset 0 1px 0 var(--color-brand-border); }
+.txn:first-of-type { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.txn:last-of-type  { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.txn:only-of-type  { border-radius: var(--radius-lg); }
+
+/* The state stripe: a second, non-colour-dependent cue at the row edge. */
+.txn[data-state="review"]::before,
+.txn[data-state="failed"]::before,
+.txn[data-state="queued"]::before,
+.txn[data-state="processing"]::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+.txn[data-state="review"]::before     { background: var(--color-state-review); }
+.txn[data-state="failed"]::before     { background: var(--color-state-failed); }
+.txn[data-state="queued"]::before     { background: var(--color-state-queued); }
+.txn[data-state="processing"]::before { background: var(--color-state-processing); }
+
+.txn__avatar {
+  width: var(--size-avatar); height: var(--size-avatar);
+  border-radius: var(--radius-sm);
+  display: grid; place-items: center;
+  font-weight: 620; font-size: var(--text-body-size);
+  color: var(--color-text-on-accent);
+}
+.txn__avatar--food      { background: var(--color-category-food); }
+.txn__avatar--transport { background: var(--color-category-transport); }
+.txn__avatar--home      { background: var(--color-category-home); }
+.txn__avatar--other     { background: var(--color-category-other); }
+
+.txn__main { min-width: 0; }
+.txn__merchant {
+  font-size: var(--text-body-lg-size); line-height: var(--text-body-lg-line);
+  color: var(--color-text-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.txn__meta {
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+  margin-top: 2px;
+  font-size: var(--text-caption-size); line-height: var(--text-caption-line);
+  color: var(--color-text-subtle);
+}
+.txn__right { display: grid; justify-items: end; gap: var(--space-1); }
+.txn__amount { font-size: var(--text-numeric-md-size); font-weight: var(--text-numeric-md-weight); letter-spacing: var(--text-numeric-md-tracking); }
+.txn__amount--spend    { color: var(--color-text-primary); }
+.txn__amount--income   { color: var(--color-brand-positive); }
+.txn__amount--transfer { color: var(--color-text-muted); }
+.txn__amount--failed   { color: var(--color-text-subtle); }
+
+/* Fee child row: indented, quieter, visually owned by the row above it. */
+.txn--child { padding-inline-start: calc(var(--space-4) + var(--size-avatar) + var(--space-3)); min-height: 48px; grid-template-columns: 1fr auto; }
+.txn--child .txn__merchant { font-size: var(--text-body-size); color: var(--color-text-muted); }
+
+/* One-tap confirm affordance on a flagged row. */
+.txn__confirm {
+  min-height: 32px; padding: 0 var(--space-3);
+  border-radius: var(--radius-xs); border: 0; cursor: pointer;
+  background: color-mix(in srgb, var(--color-state-confirmed) 18%, transparent);
+  color: var(--color-state-confirmed);
+  font-family: inherit; font-size: var(--text-caption-size); font-weight: var(--text-label-weight);
+  display: inline-flex; align-items: center; gap: var(--space-1);
+}
+.txn__confirm:active { filter: brightness(1.15); }
+
+.day-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding: var(--space-6) var(--space-1) var(--space-2);
+}
+
+/* ── Capture ───────────────────────────────────────────────────────────── */
+.capture-btn {
+  width: var(--size-capture-button); height: var(--size-capture-button);
+  border-radius: var(--radius-full); border: 0; cursor: pointer;
+  background: var(--color-brand-accent); color: var(--color-text-on-accent);
+  display: grid; place-items: center;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-accent) 40%, transparent);
+  transition: transform var(--motion-fast) var(--motion-easing);
+}
+.capture-btn:active { transform: scale(0.94); }
+.capture-btn[data-recording="true"] {
+  background: var(--color-brand-destructive); color: var(--color-text-on-destructive);
+  animation: pulse 1.6s var(--motion-easing) infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-destructive) 45%, transparent); }
+  70%  { box-shadow: 0 0 0 22px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capture-btn[data-recording="true"] { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-destructive) 45%, transparent); }
+}
+
+/* ── Fields — note: NO error state. Errors are the app's fault (P4). ───── */
+.field {
+  width: 100%; min-height: var(--size-touch-target);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-3); color: var(--color-text-primary);
+  border: 1px solid var(--color-brand-border-strong);
+  border-radius: var(--radius-md);
+  font-family: inherit; font-size: var(--text-body-size);
+}
+.field::placeholder { color: var(--color-text-subtle); }
+.field-label { display: block; margin-bottom: var(--space-2); font-size: var(--text-caption-size); color: var(--color-text-muted); }
+
+.chip {
+  min-height: 36px; padding: 0 var(--space-3);
+  border-radius: var(--radius-xs); cursor: pointer;
+  background: transparent; color: var(--color-text-secondary);
+  border: 1px solid var(--color-brand-border-strong);
+  font-family: inherit; font-size: var(--text-caption-size); font-weight: var(--text-label-weight);
+  display: inline-flex; align-items: center; gap: var(--space-2);
+}
+.chip[aria-pressed="true"] { background: var(--color-brand-accent); color: var(--color-text-on-accent); border-color: transparent; }
+.swatch { width: 10px; height: 10px; border-radius: var(--radius-full); flex: none; }
+
+/* ── Budget ────────────────────────────────────────────────────────────── */
+.bar { height: 10px; border-radius: var(--radius-full); background: var(--color-surface-3); overflow: hidden; display: flex; }
+.bar__confirmed { background: var(--color-brand-accent); height: 100%; }
+/* Unconfirmed spend shows in the bar but never fires the alert — hatched, not solid. */
+.bar__unconfirmed {
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--color-brand-accent) 55%, transparent) 0 4px,
+    transparent 4px 8px
+  );
+}
+.bar--over .bar__confirmed { background: var(--color-state-review); }
+
+/* ── Nav ───────────────────────────────────────────────────────────────── */
+.nav {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  background: var(--color-surface-nav);
+  padding: var(--space-2) 0 var(--space-3);
+}
+.nav__item {
+  display: grid; justify-items: center; gap: 2px;
+  min-height: var(--size-touch-target);
+  background: none; border: 0; cursor: pointer;
+  color: var(--color-text-muted); font-family: inherit;
+  font-size: var(--text-caption-size);
+  position: relative;
+}
+.nav__item[aria-current="page"] { color: var(--color-brand-accent); }
+.nav__badge {
+  position: absolute; top: -2px; inset-inline-start: 50%; margin-inline-start: 6px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-state-review); color: var(--color-text-on-review);
+  font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+
+/* ── Empty / loading / error / offline ─────────────────────────────────── */
+.state-block { display: grid; justify-items: center; text-align: center; gap: var(--space-3); padding: var(--space-12) var(--space-6); }
+.state-block__icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-full); background: var(--color-surface-2); color: var(--color-text-muted); }
+.skeleton { background: linear-gradient(90deg, var(--color-surface-2) 25%, var(--color-surface-3) 37%, var(--color-surface-2) 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; border-radius: var(--radius-xs); }
+@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+.banner {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-caption-size);
+}
+.banner--offline { background: color-mix(in srgb, var(--color-state-queued) 16%, transparent); color: var(--color-state-queued); }
+
+/* ── Sheet ─────────────────────────────────────────────────────────────── */
+.sheet {
+  background: var(--color-surface-1);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+}
+.sheet__grabber { width: 36px; height: 4px; border-radius: var(--radius-full); background: var(--color-brand-border-strong); margin: 0 auto var(--space-5); }
+
+/* ── Phone frame, for previews only ────────────────────────────────────── */
+.phone {
+  width: 390px; height: 760px; margin: 0 auto;
+  background: var(--color-surface-0);
+  border-radius: 28px; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 0 0 1px var(--color-brand-border);
+}
+.phone__body { flex: 1; overflow-y: auto; }

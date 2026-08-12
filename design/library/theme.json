@@ -1,0 +1,21 @@
+{
+  "name": "SmartSpend AI",
+  "palette": {
+    "band": "dark",
+    "scheme": "mono-accent",
+    "bg": "#0c0e13",
+    "surface": "#151820",
+    "text": "#f5f7fa",
+    "accent": "#b7a2ff",
+    "accent2": "#83dfc6"
+  },
+  "fonts": {
+    "heading": { "family": "system-ui", "class": "grotesque", "weights": [400, 600, 630] },
+    "body":    { "family": "system-ui", "class": "grotesque", "weights": [400, 600] }
+  },
+  "density": 1,
+  "radius": 14,
+  "layoutStyle": "list",
+  "dividers": "hairline",
+  "buttonAlign": "center"
+}

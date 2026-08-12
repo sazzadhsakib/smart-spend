@@ -1,0 +1,65 @@
+<!-- @dsCard group="Foundations" name="Type" subtitle="11 steps in English and Bangla, with the 200% text-size test" viewport="640x1000" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Type</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 600px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-10); }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .spec { display: grid; grid-template-columns: 1fr auto; gap: var(--space-4); align-items: baseline; padding: var(--space-3) 0; }
+  .spec + .spec { box-shadow: inset 0 1px 0 var(--color-brand-border); }
+  .meta { font-family: var(--font-mono); font-size: 11px; color: var(--color-text-subtle); white-space: nowrap; }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-3) 0 0; }
+  .zoom { zoom: 2; border: 1px dashed var(--color-brand-border-strong); border-radius: var(--radius-md); padding: var(--space-3); }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Type</h1>
+  <p class="note" style="margin-top:0">Sizes are sp — they scale with the OS font setting. Every step below must survive 200%.</p>
+
+  <p class="t-overline c-muted demo-head">The scale</p>
+  <div class="spec"><span class="t-display amount">৳48,320</span><span class="meta">display.balance 40/44 · 630</span></div>
+  <div class="spec"><span class="t-num-xl amount">৳12,450</span><span class="meta">numeric.xl 28/34 · 620</span></div>
+  <div class="spec"><span class="t-num amount">৳1,250</span><span class="meta">numeric.md 17/24 · 600</span></div>
+  <div class="spec"><span class="t-title-lg">This month</span><span class="meta">title.lg 24/30 · 600</span></div>
+  <div class="spec"><span class="t-title-md">Confirm this amount</span><span class="meta">title.md 20/26 · 600</span></div>
+  <div class="spec"><span class="t-title-sm">Evidence</span><span class="meta">title.sm 17/24 · 600</span></div>
+  <div class="spec"><span class="t-body-lg">Shwapno</span><span class="meta">body.lg 17/24 · 400</span></div>
+  <div class="spec"><span class="t-body">Speak a spend and dismiss.</span><span class="meta">body 15/22 · 400</span></div>
+  <div class="spec"><span class="t-label">Confirm</span><span class="meta">label 15/20 · 600</span></div>
+  <div class="spec"><span class="t-caption c-subtle">Groceries · 2:14 PM</span><span class="meta">caption 13/18 · <strong>floor</strong></span></div>
+  <div class="spec"><span class="t-overline c-muted">Today</span><span class="meta">overline 12/16 · 600 · +0.08em</span></div>
+
+  <p class="note"><strong>caption 13 sp is a hard floor</strong> for anything the user must read. <code>overline</code> at 12 sp is the single exception and is restricted to short all-caps section labels — it may never carry an amount, a date, a merchant, or an action.</p>
+
+  <p class="t-overline c-muted demo-head">Bangla — its own stack, looser leading, never all-caps</p>
+  <div class="spec"><span class="t-title-lg bn">এই মাসে</span><span class="meta">title.lg · bn-BD</span></div>
+  <div class="spec"><span class="t-body-lg bn">কাঁচা বাজার — মিরপুর ১</span><span class="meta">body.lg · bn-BD</span></div>
+  <div class="spec"><span class="t-body bn">চাল আর ডিম কিনেছি দেড় হাজার টাকায়।</span><span class="meta">body · bn-BD</span></div>
+  <div class="spec"><span class="t-caption bn c-subtle">কাঁচাবাজার · সকাল ৭:৩০</span><span class="meta">caption · bn-BD</span></div>
+  <p class="note">Bengali conjuncts need more vertical room than Latin at the same size, so the Bangla stack runs a looser line height. <strong>The <code>overline</code> step is never used for Bengali</strong> — all-caps is meaningless in the script and the +0.08em tracking breaks conjunct shaping.</p>
+
+  <p class="t-overline c-muted demo-head">Numerals — tabular, so columns align</p>
+  <div style="display:grid;gap:2px;max-width:200px">
+    <span class="t-num amount" style="text-align:right">৳1,250</span>
+    <span class="t-num amount" style="text-align:right">৳180</span>
+    <span class="t-num amount" style="text-align:right">৳48,000</span>
+    <span class="t-num amount" style="text-align:right">৳37</span>
+  </div>
+  <p class="note">Amounts always use tabular figures. Proportional digits make a right-aligned column of money look ragged, which reads as sloppiness in a ledger.</p>
+
+  <p class="t-overline c-muted demo-head">The 200% test</p>
+  <div class="zoom">
+    <div class="t-body-lg">Shwapno</div>
+    <div class="t-caption c-subtle">Groceries · 2:14 PM</div>
+    <div class="t-num amount">৳1,250</div>
+  </div>
+  <p class="note">Every screen must remain operable at 200%. If a row clips, wraps into unreadability, or an amount collapses, the layout is wrong — not the setting.</p>
+</main>
+</body>
+</html>

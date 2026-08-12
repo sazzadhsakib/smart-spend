@@ -1,0 +1,108 @@
+<!-- @dsCard group="Components" name="Capture" subtitle="Armed, recording, saved, offline — the P0 surface" viewport="640x900" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Capture</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 600px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-10); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+  .frame { background: var(--color-surface-0); border-radius: var(--radius-lg); box-shadow: inset 0 0 0 1px var(--color-brand-border); padding: var(--space-6) var(--space-4); display: grid; justify-items: center; gap: var(--space-4); min-height: 300px; align-content: center; }
+  .cap { margin: 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-4) 0 0; }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .wave { display: flex; align-items: center; gap: 3px; height: 28px; }
+  .wave i { width: 3px; border-radius: 2px; background: var(--color-brand-destructive); animation: w 1s ease-in-out infinite; }
+  @keyframes w { 0%,100% { height: 6px } 50% { height: 26px } }
+  @media (prefers-reduced-motion: reduce) { .wave i { animation: none; height: 16px } }
+  .alt { display: flex; gap: var(--space-3); }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Capture</h1>
+  <p class="note" style="margin-top:0">The P0 surface. Armed within 2.5 s of a cold launch on a 2 GB Android. One tap starts, one tap ends, and the app returns you to where you were.</p>
+
+  <p class="t-overline c-muted demo-head">The four states</p>
+  <div class="grid">
+
+    <div>
+      <div class="frame">
+        <p class="t-body c-muted" style="margin:0">What did you spend?</p>
+        <button class="capture-btn" aria-label="Start recording">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        </button>
+        <div class="alt">
+          <button class="btn btn--secondary btn--icon" aria-label="Take a photo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          </button>
+          <button class="btn btn--secondary btn--icon" aria-label="Type it instead">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="cap">Armed</p>
+    </div>
+
+    <div>
+      <div class="frame">
+        <div class="wave" aria-hidden="true">
+          <i style="animation-delay:0s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i>
+          <i style="animation-delay:.3s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.05s"></i>
+          <i style="animation-delay:.25s"></i><i style="animation-delay:.35s"></i><i style="animation-delay:.1s"></i>
+        </div>
+        <button class="capture-btn" data-recording="true" aria-label="Stop recording">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+        <p class="t-caption c-muted amount" style="margin:0">0:04 · tap to stop</p>
+      </div>
+      <p class="cap">Recording</p>
+    </div>
+
+    <div>
+      <div class="frame">
+        <div class="state-block__icon" style="background:color-mix(in srgb, var(--color-state-confirmed) 18%, transparent); color:var(--color-state-confirmed)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <p class="t-title-sm" style="margin:0">Saved</p>
+        <p class="t-caption c-subtle" style="margin:0;text-align:center">We'll read it in the background.<br>You can close the app.</p>
+      </div>
+      <p class="cap">Saved — auto-dismisses</p>
+    </div>
+
+    <div>
+      <div class="frame" style="align-content:start">
+        <div class="banner banner--offline" style="border-radius:var(--radius-xs);align-self:stretch">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 20h.01"/><path d="M8.5 16.4a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 14 0"/><path d="m2 2 20 20"/></svg>
+          No connection — still saving
+        </div>
+        <div style="display:grid;justify-items:center;gap:var(--space-4);margin-top:var(--space-6)">
+          <p class="t-body c-muted" style="margin:0">What did you spend?</p>
+          <button class="capture-btn" aria-label="Start recording">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="cap">Offline — identical, by design</p>
+    </div>
+  </div>
+
+  <p class="note"><strong>The offline frame is the whole product argument.</strong> The button is in the same place, the same colour, and does the same thing. The only difference is a quiet banner explaining what is happening. Capture never fails because the network is bad — so it must never <em>look</em> like it might.</p>
+
+  <p class="t-overline c-muted demo-head">Permission primer — in context, at first use</p>
+  <div class="sheet" style="max-width:390px">
+    <div class="sheet__grabber"></div>
+    <h2 class="t-title-md" style="margin:0 0 var(--space-2)">Let SmartSpend hear you?</h2>
+    <p class="t-body c-muted" style="margin:0 0 var(--space-5)">So you can say a spend instead of typing it. Recordings stay on your phone until they're read, then they're deleted after 7 days.</p>
+    <div style="display:grid;gap:var(--space-2)">
+      <button class="btn btn--primary btn--block">Allow microphone</button>
+      <button class="btn btn--ghost btn--block">Not now</button>
+    </div>
+  </div>
+  <p class="note">Never on first launch — that is where install-time drop-off happens. One line of reason, at the moment the feature is first used, with a real way to decline.</p>
+</main>
+</body>
+</html>

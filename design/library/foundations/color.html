@@ -1,0 +1,75 @@
+<!-- @dsCard group="Foundations" name="Colour" subtitle="Surfaces, text ramp, brand, capture states, categories — each with its measured contrast" viewport="640x1080" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Colour</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 600px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-10); }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .row { display: grid; grid-template-columns: 44px 1fr auto; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; }
+  .row + .row { box-shadow: inset 0 1px 0 var(--color-brand-border); }
+  .sw { width: 44px; height: 32px; border-radius: var(--radius-xs); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+  .ratio { font-variant-numeric: tabular-nums; font-weight: 620; }
+  .pass { color: var(--color-brand-positive); }
+  .warn { color: var(--color-state-review); }
+  .hex { font-family: var(--font-mono); font-size: var(--text-caption-size); color: var(--color-text-subtle); }
+  .ramp { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; border-radius: var(--radius-md); overflow: hidden; }
+  .ramp div { height: 64px; display: grid; place-items: end center; padding-bottom: var(--space-2); font-size: 11px; color: var(--color-text-subtle); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 60ch; margin: var(--space-3) 0 0; }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Colour</h1>
+  <p class="note" style="margin-top:0">Ratios are computed WCAG 2.x values against the surface each token is actually allowed on — not estimates. A change that breaks one should be visible here first.</p>
+
+  <p class="t-overline c-muted demo-head">Surfaces — elevation is lightness, not shadow</p>
+  <div class="ramp">
+    <div style="background:var(--color-surface-0)">0</div>
+    <div style="background:var(--color-surface-nav)">nav</div>
+    <div style="background:var(--color-surface-1)">1</div>
+    <div style="background:var(--color-surface-2)">2</div>
+    <div style="background:var(--color-surface-3)">3</div>
+  </div>
+  <p class="note"><strong>The steps are only 1.03–1.10:1 apart.</strong> That is deliberate for calm, but it means surface lightness can never be the sole encoding of state or hierarchy — in daylight on a low-nit panel the whole ramp collapses to one shade. Use a border, a state colour, a glyph, or weight.</p>
+
+  <p class="t-overline c-muted demo-head">Text — on surface.3, the worst case</p>
+  <div class="row"><span class="sw" style="background:var(--color-text-primary)"></span><span><span class="t-body">text.primary</span><br><span class="hex">#f5f7fa</span></span><span class="ratio pass">14.30</span></div>
+  <div class="row"><span class="sw" style="background:var(--color-text-secondary)"></span><span><span class="t-body">text.secondary</span><br><span class="hex">#e9edf5</span></span><span class="ratio pass">13.08</span></div>
+  <div class="row"><span class="sw" style="background:var(--color-text-muted)"></span><span><span class="t-body">text.muted</span><br><span class="hex">#9299ab</span></span><span class="ratio pass">5.38</span></div>
+  <div class="row"><span class="sw" style="background:var(--color-text-subtle)"></span><span><span class="t-body">text.subtle — <strong>floor</strong></span><br><span class="hex">#8f96a8 · no greyer token may be added</span></span><span class="ratio pass">5.18</span></div>
+  <div class="row"><span class="sw" style="background:var(--color-text-disabled)"></span><span><span class="t-body">text.disabled</span><br><span class="hex">#5f6a83 · disabled labels only</span></span><span class="ratio warn">3.28</span></div>
+
+  <p class="t-overline c-muted demo-head">Brand</p>
+  <div class="row"><span class="sw" style="background:var(--color-brand-accent)"></span><span><span class="t-body">accent</span><br><span class="hex">#b7a2ff · primary fill, capture cue, focus ring</span></span><span class="ratio pass">8.13</span></div>
+  <div class="row"><span class="sw" style="background:var(--color-brand-positive)"></span><span><span class="t-body">positive</span><br><span class="hex">#83dfc6 · income, confirmed</span></span><span class="ratio pass">11.27</span></div>
+  <div class="row"><span class="sw" style="background:var(--color-brand-destructive)"></span><span><span class="t-body">destructive</span><br><span class="hex">#ff7d8d · delete + failed capture ONLY</span></span><span class="ratio pass">7.24</span></div>
+  <div class="row"><span class="sw" style="background:var(--color-brand-border)"></span><span><span class="t-body">border</span><br><span class="hex">#252a35 · decorative hairline only</span></span><span class="ratio warn">1.23</span></div>
+  <div class="row"><span class="sw" style="background:var(--color-brand-border-strong)"></span><span><span class="t-body">border.strong</span><br><span class="hex">#6a7794 · when the border IS the affordance</span></span><span class="ratio pass">3.42</span></div>
+  <p class="note"><code>border</code> at 1.23:1 is fine as decoration and <strong>cannot</strong> be the only thing identifying a control. Every field outline, unselected chip, and checkbox uses <code>border.strong</code>.</p>
+
+  <p class="t-overline c-muted demo-head">Capture states — colour is never alone</p>
+  <div style="display:grid;gap:var(--space-2)">
+    <span><span class="pill pill--queued"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Saved on your phone</span> <span class="hex">queued #8fa2c9 · clock</span></span>
+    <span><span class="pill pill--processing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>Processing</span> <span class="hex">processing #b7a2ff · spinner</span></span>
+    <span><span class="pill pill--review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Needs a look</span> <span class="hex">review #ffca7a · help-circle</span></span>
+    <span><span class="pill pill--confirmed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Confirmed</span> <span class="hex">confirmed #83dfc6 · check</span></span>
+    <span><span class="pill pill--failed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Couldn't read it</span> <span class="hex">failed #ff7d8d · alert-triangle</span></span>
+  </div>
+  <p class="note">The glyph is <strong>mandatory</strong>, not decorative. View this page in greyscale: every state must still be identifiable. Note also that over-budget uses <code>review</code> amber, not <code>destructive</code> — being over budget is information, not an error.</p>
+
+  <p class="t-overline c-muted demo-head">Categories — always paired with a label</p>
+  <div style="display:flex;gap:var(--space-2);flex-wrap:wrap">
+    <span class="chip"><span class="swatch" style="background:var(--color-category-food)"></span>Food</span>
+    <span class="chip"><span class="swatch" style="background:var(--color-category-transport)"></span>Transport</span>
+    <span class="chip"><span class="swatch" style="background:var(--color-category-home)"></span>Home &amp; bills</span>
+    <span class="chip"><span class="swatch" style="background:var(--color-category-other)"></span>Other</span>
+  </div>
+  <p class="note">Only four category colours exist. <code>food</code> and <code>home</code> are ~77° of hue apart but converge under deuteranopia — so a swatch is never shown without its name, and the breakdown chart labels segments directly rather than using a colour-keyed legend.</p>
+</main>
+</body>
+</html>

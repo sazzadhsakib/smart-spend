@@ -1,0 +1,171 @@
+<!-- @dsCard group="Components" name="Transaction row" subtitle="Every state: queued, processing, needs-review, confirmed, failed, income, transfer, fee child" viewport="390x1180" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Transaction row</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  /* Demo scaffolding only. Everything visual comes from ../styles.css. */
+  .demo { max-width: 390px; margin: 0 auto; padding: var(--space-4); }
+  .demo-head { margin: var(--space-6) 0 var(--space-2); }
+  .demo-head:first-child { margin-top: 0; }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); margin: var(--space-2) 0 0; }
+  .group { border-radius: var(--radius-lg); overflow: hidden; }
+</style>
+</head>
+<body>
+<main class="demo">
+
+  <p class="t-overline c-muted demo-head">The core states</p>
+  <div class="group">
+
+    <!-- NEEDS REVIEW — three redundant cues: edge stripe, glyph pill, dotted amount rule -->
+    <button class="txn" data-state="review" aria-label="Shwapno, 1,250 taka, needs review. Tap to confirm.">
+      <span class="txn__avatar txn__avatar--food" aria-hidden="true">S</span>
+      <span class="txn__main">
+        <span class="txn__merchant">Shwapno</span>
+        <span class="txn__meta">
+          <span class="pill pill--review">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            Needs a look
+          </span>
+          <span>Groceries · 2:14 PM</span>
+        </span>
+      </span>
+      <span class="txn__right">
+        <span class="txn__amount txn__amount--spend amount amount--provisional">৳1,250</span>
+        <span class="txn__confirm">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          Confirm
+        </span>
+      </span>
+    </button>
+
+    <!-- CONFIRMED — the quiet default. No stripe, no pill, no rule. -->
+    <button class="txn" data-state="confirmed" aria-label="Pathao ride, 180 taka, confirmed">
+      <span class="txn__avatar txn__avatar--transport" aria-hidden="true">P</span>
+      <span class="txn__main">
+        <span class="txn__merchant">Pathao</span>
+        <span class="txn__meta"><span>Ride-hailing · 11:02 AM</span></span>
+      </span>
+      <span class="txn__right">
+        <span class="txn__amount txn__amount--spend amount">৳180</span>
+      </span>
+    </button>
+
+    <!-- PROCESSING — parse in flight -->
+    <button class="txn" data-state="processing" aria-label="Reading your capture">
+      <span class="txn__avatar txn__avatar--other" aria-hidden="true">?</span>
+      <span class="txn__main">
+        <span class="txn__merchant c-muted">Reading this…</span>
+        <span class="txn__meta">
+          <span class="pill pill--processing">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+            Processing
+          </span>
+          <span>Voice · just now</span>
+        </span>
+      </span>
+      <span class="txn__right"><span class="skeleton" style="width:62px;height:20px"></span></span>
+    </button>
+
+    <!-- QUEUED — offline. Identical capture experience, honest row state. -->
+    <button class="txn" data-state="queued" aria-label="Waiting for network">
+      <span class="txn__avatar txn__avatar--other" aria-hidden="true">?</span>
+      <span class="txn__main">
+        <span class="txn__merchant c-muted">Waiting for network</span>
+        <span class="txn__meta">
+          <span class="pill pill--queued">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Saved on your phone
+          </span>
+          <span>Photo · 9:41 AM</span>
+        </span>
+      </span>
+      <span class="txn__right"><span class="txn__amount c-subtle amount">—</span></span>
+    </button>
+
+    <!-- FAILED — our fault, never the user's. Always offers the way forward. -->
+    <button class="txn" data-state="failed" aria-label="Couldn't read this capture. Tap to type it.">
+      <span class="txn__avatar txn__avatar--other" aria-hidden="true">!</span>
+      <span class="txn__main">
+        <span class="txn__merchant">Couldn't read this</span>
+        <span class="txn__meta">
+          <span class="pill pill--failed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            Tap to type it
+          </span>
+          <span>Photo kept · 8:30 AM</span>
+        </span>
+      </span>
+      <span class="txn__right"><span class="txn__amount txn__amount--failed amount">—</span></span>
+    </button>
+  </div>
+  <p class="note">Each non-confirmed state carries <strong>three</strong> cues: the edge stripe, the glyph pill, and (for a provisional amount) the dotted rule. Remove any one and the row still reads in greyscale.</p>
+
+  <p class="t-overline c-muted demo-head">Direction &amp; fee child</p>
+  <div class="group">
+    <button class="txn" data-state="confirmed">
+      <span class="txn__avatar txn__avatar--other" aria-hidden="true">৳</span>
+      <span class="txn__main">
+        <span class="txn__merchant">Salary — August</span>
+        <span class="txn__meta"><span>Income · 1 Aug</span></span>
+      </span>
+      <span class="txn__right"><span class="txn__amount txn__amount--income amount">+৳48,000</span></span>
+    </button>
+
+    <button class="txn" data-state="confirmed">
+      <span class="txn__avatar txn__avatar--other" aria-hidden="true">b</span>
+      <span class="txn__main">
+        <span class="txn__merchant">bKash — send money</span>
+        <span class="txn__meta"><span>Transfer · not spending · 6:20 PM</span></span>
+      </span>
+      <span class="txn__right"><span class="txn__amount txn__amount--transfer amount">৳2,000</span></span>
+    </button>
+
+    <!-- The fee IS a spend; the principal above is not. -->
+    <button class="txn txn--child" data-state="confirmed">
+      <span class="txn__main">
+        <span class="txn__merchant">↳ bKash charge</span>
+      </span>
+      <span class="txn__right"><span class="txn__amount txn__amount--spend amount">৳37</span></span>
+    </button>
+  </div>
+  <p class="note">Send-money principal is a <strong>transfer</strong> and never counts as spending. Only the fee child row does — that is what stops a ৳2,000 transfer inflating the month.</p>
+
+  <p class="t-overline c-muted demo-head">Bangla, and text that overflows</p>
+  <div class="group">
+    <button class="txn" data-state="review">
+      <span class="txn__avatar txn__avatar--food" aria-hidden="true">কা</span>
+      <span class="txn__main">
+        <span class="txn__merchant bn">কাঁচা বাজার — মিরপুর ১ নম্বর কাঁচাবাজার</span>
+        <span class="txn__meta">
+          <span class="pill pill--review">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span class="bn">দেখে নিন</span>
+          </span>
+          <span class="bn">কাঁচাবাজার · সকাল ৭:৩০</span>
+        </span>
+      </span>
+      <span class="txn__right">
+        <span class="txn__amount txn__amount--spend amount amount--provisional">৳1,500</span>
+        <span class="txn__confirm"><span class="bn">ঠিক আছে</span></span>
+      </span>
+    </button>
+
+    <button class="txn" data-state="confirmed">
+      <span class="txn__avatar txn__avatar--home" aria-hidden="true">D</span>
+      <span class="txn__main">
+        <span class="txn__merchant">Dhaka Electric Supply Company Limited — prepaid meter recharge</span>
+        <span class="txn__meta"><span>Utilities · 3 Aug</span></span>
+      </span>
+      <span class="txn__right"><span class="txn__amount txn__amount--spend amount">৳3,200</span></span>
+    </button>
+  </div>
+  <p class="note">Merchant names truncate with an ellipsis; the amount never does. Bengali gets its own font stack and looser leading — and never the all-caps <code>overline</code> step, which is meaningless in the script.</p>
+
+</main>
+</body>
+</html>
