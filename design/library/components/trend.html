@@ -1,0 +1,106 @@
+<!-- @dsCard group="Components" name="Spend trend (LED-6)" subtitle="Daily bars, one hue, unconfirmed stacked on top — with the budget pace annotation" viewport="390x760" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Spend trend</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 390px; margin: 0 auto; padding: var(--space-6); }
+  .demo-head { margin: var(--space-8) 0 var(--space-3); }
+  .demo-head:first-child { margin-top: 0; }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); margin: var(--space-4) 0 0; }
+  .grey { filter: grayscale(1); }
+</style>
+</head>
+<body>
+<main class="demo">
+
+  <p class="t-overline c-muted demo-head">In place, under the period total</p>
+  <div class="period" style="padding-bottom:var(--space-4)">
+    <div class="period__label">August</div>
+    <div class="period__total n"><span class="cur">৳</span>12,847</div>
+  </div>
+
+  <div class="trend">
+    <div class="trend__plot">
+      <div class="trend__day"><span class="trend__seg trend__seg--confirmed" style="height:47px"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--confirmed" style="height:7px"></span></div>
+      <div class="trend__day trend__day--empty"><span class="trend__seg"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--confirmed" style="height:19px"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--confirmed" style="height:11px"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--unconfirmed" style="height:4px"></span><span class="trend__seg trend__seg--confirmed" style="height:22px"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--confirmed" style="height:4px"></span></div>
+      <div class="trend__day trend__day--empty"><span class="trend__seg"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--unconfirmed" style="height:7px"></span><span class="trend__seg trend__seg--confirmed" style="height:6px"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--confirmed" style="height:48px"></span></div>
+      <div class="trend__day trend__day--today"><span class="trend__seg trend__seg--unconfirmed" style="height:9px"></span><span class="trend__seg trend__seg--confirmed" style="height:3px"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__pace" style="top:31px"><span>daily budget</span></div>
+    </div>
+    <div class="trend__axis">
+      <span>Aug 1</span>
+      <span class="trend__key"><i></i>not yet confirmed</span>
+      <span>today</span>
+    </div>
+  </div>
+
+  <p class="note">One hue, one axis, one series. The budget pace is a <strong>dashed annotation in text ink</strong>, not a second coloured series — two measures on two scales in one frame is the most common chart mistake there is.</p>
+
+  <p class="t-overline c-muted demo-head">Why bars and not v0's curve</p>
+  <p class="note" style="margin-top:0">The v0 web prototype used a smooth area chart. A curve <strong>interpolates through zero-spend days</strong> — it draws a gentle slope across Aug 3 and Aug 8, implying money was spent on days nothing was. Bars state a zero day as a zero day. On a 390&nbsp;dp screen bars also survive at ~9&nbsp;dp wide, where a curve's detail is lost anyway.</p>
+
+  <p class="t-overline c-muted demo-head">The greyscale test</p>
+  <div class="trend grey">
+    <div class="trend__plot">
+      <div class="trend__day"><span class="trend__seg trend__seg--confirmed" style="height:47px"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--confirmed" style="height:19px"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--unconfirmed" style="height:14px"></span><span class="trend__seg trend__seg--confirmed" style="height:22px"></span></div>
+      <div class="trend__day trend__day--empty"><span class="trend__seg"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--unconfirmed" style="height:18px"></span><span class="trend__seg trend__seg--confirmed" style="height:12px"></span></div>
+      <div class="trend__day"><span class="trend__seg trend__seg--confirmed" style="height:40px"></span></div>
+    </div>
+  </div>
+  <p class="note">Confirmed and unconfirmed separate by a <strong>luminance step plus the 2&nbsp;dp gap</strong>, so the distinction survives with no colour at all. Measured: the unconfirmed tone is 3.39:1 against the surface — above the 3:1 floor for a non-text mark — and 2.61:1 against the confirmed segment. <strong>Do not lower that opacity without re-running the contrast check;</strong> the first value tried was 2.46:1 and failed.</p>
+
+  <p class="t-overline c-muted demo-head">Why not texture here</p>
+  <p class="note" style="margin-top:0">The budget bar marks unconfirmed spend with a 45° hatch. That does not transfer to this component: at ~9&nbsp;dp wide, a hatch has room for about one stripe and reads as noise. Same meaning, different encoding, chosen for the size — the hatch stays where the bar is full-width.</p>
+
+  <p class="t-overline c-muted demo-head">Empty — a new user's first month</p>
+  <div class="trend">
+    <div class="trend__plot">
+      <div class="trend__day trend__day--empty"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--empty"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--today"><span class="trend__seg trend__seg--confirmed" style="height:6px"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+      <div class="trend__day trend__day--future"><span class="trend__seg"></span></div>
+    </div>
+    <div class="trend__axis"><span>Aug 1</span><span>today</span></div>
+  </div>
+  <p class="note">With no budget set the pace line is simply absent — the strip degrades to bars alone rather than showing an empty frame. The ledger list underneath is the component's table view, so the data is always available in text.</p>
+</main>
+</body>
+</html>

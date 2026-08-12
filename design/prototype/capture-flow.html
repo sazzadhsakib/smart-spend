@@ -120,6 +120,29 @@ body{
 .shim{display:inline-block;border-radius:5px;background:linear-gradient(90deg,var(--s2) 25%,var(--s3) 37%,var(--s2) 63%);background-size:400% 100%;animation:sh 1.4s ease infinite}
 @keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
 
+
+/* ── spend trend: daily bars, one hue ─────────────────────── */
+/* Bars not a curve: a curve interpolates through zero-spend days and implies
+   spending that never happened. Unconfirmed stacks on top, separated by a
+   luminance step (3.39:1 vs surface, computed) + a 2px gap — survives greyscale. */
+.trend{display:grid;gap:var(--sp2);padding:0 var(--sp6) var(--sp2)}
+.trend-plot{position:relative;height:48px;display:flex;align-items:flex-end;gap:2px}
+.tday{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%;
+  background:none;border:0;padding:0;cursor:pointer}
+.tseg{border-radius:3px 3px 0 0;min-height:2px}
+.tseg--c{background:var(--accent)}
+.tseg--u{background:rgba(183,162,255,.55);margin-bottom:2px}
+.tday--empty .tseg{background:rgba(245,247,250,.08);min-height:2px}
+.tday--future .tseg{background:rgba(245,247,250,.05);height:2px}
+.tday--today .tseg--c{box-shadow:0 0 0 1px var(--s0),0 0 12px rgba(183,162,255,.55)}
+.tday[aria-pressed="true"] .tseg{filter:brightness(1.3)}
+.tpace{position:absolute;left:0;right:0;border-top:1px dashed rgba(143,150,168,.55);pointer-events:none}
+.tpace span{position:absolute;right:0;top:-8px;font-size:10px;letter-spacing:.04em;color:var(--t-sub);background:var(--s0);padding-left:4px}
+.taxis{display:flex;justify-content:space-between;font-size:11px;color:var(--t-sub)}
+.tkey{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t-sub)}
+.tkey i{width:8px;height:8px;border-radius:2px;background:rgba(183,162,255,.55);flex:none}
+.treadout{font-size:11px;color:var(--t-mut);min-height:15px}
+
 /* ── capture ──────────────────────────────────────────────── */
 .capture{position:absolute;inset:0;background:var(--s0);display:grid;grid-template-rows:auto 1fr auto;z-index:5;animation:rise .28s var(--ease)}
 @keyframes rise{from{transform:translateY(16px);opacity:0}}
@@ -279,7 +302,7 @@ body{
     { id:5, state:"confirmed", name:"bKash charge", cat:"mfs charge", time:"18:41", cls:"other", amount:37, day:"Yesterday" }
   ]);
 
-  let st = { view:"ledger", cap:"armed", online:true, rows:seed(), nextId:6, ri:0, toast:null, sheet:null, secs:0, lastOk:null };
+  let st = { view:"ledger", cap:"armed", online:true, rows:seed(), nextId:6, ri:0, toast:null, sheet:null, secs:0, lastOk:null, pick:null };
   const timers = new Set();
   const after = (ms, fn) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
 
@@ -319,6 +342,44 @@ body{
     </div>`;
   }
 
+
+  // Illustrative daily series. Days 1-11 of August; sums to the 12,847 in the
+  // header so the chart and the number can never disagree on screen.
+  const DAILY = [
+    {d:1,v:3200},{d:2,v:480},{d:3,v:0},{d:4,v:1250},{d:5,v:760},
+    {d:6,v:1900,u:250},{d:7,v:290},{d:8,v:0},{d:9,v:910,u:480},
+    {d:10,v:3237},{d:11,v:820,u:640}
+  ];
+  const DAYS_IN_MONTH = 31, TODAY = 11, MONTHLY_BUDGET = 35000;
+
+  function trend() {
+    const max = Math.max(...DAILY.map(x => x.v)) || 1;
+    const pace = MONTHLY_BUDGET / DAYS_IN_MONTH;
+    const bars = Array.from({ length: DAYS_IN_MONTH }, (_, i) => {
+      const day = i + 1, rec = DAILY.find(x => x.d === day);
+      if (day > TODAY) return `<button class="tday tday--future" tabindex="-1" aria-hidden="true"><span class="tseg"></span></button>`;
+      if (!rec || rec.v === 0) return `<button class="tday tday--empty" data-day="${day}" aria-label="Aug ${day}, nothing spent"><span class="tseg"></span></button>`;
+      const conf = rec.v - (rec.u || 0);
+      const h = (rec.v / max) * 48;
+      const uh = rec.u ? Math.max((rec.u / max) * 48, 3) : 0;
+      const ch = Math.max(h - uh, 2);
+      return `<button class="tday ${day === TODAY ? "tday--today" : ""}" data-day="${day}"
+        aria-label="Aug ${day}, ${rec.v} taka${rec.u ? `, ${rec.u} not yet confirmed` : ""}">
+        ${rec.u ? `<span class="tseg tseg--u" style="height:${uh}px"></span>` : ""}
+        <span class="tseg tseg--c" style="height:${ch}px"></span>
+      </button>`;
+    }).join("");
+    const paceY = 48 - (pace / max) * 48;
+    return `<div class="trend">
+      <div class="trend-plot">
+        ${bars}
+        <div class="tpace" style="top:${paceY}px"><span>daily budget</span></div>
+      </div>
+      <div class="taxis"><span>Aug 1</span><span class="tkey"><i></i>not yet confirmed</span><span>today</span></div>
+      <div class="treadout" id="treadout">${st.pick ? `Aug ${st.pick} — ${money((DAILY.find(x=>x.d===st.pick)||{v:0}).v)}` : ""}</div>
+    </div>`;
+  }
+
   function ledger() {
     const body = ["Today", "Yesterday"].map(d => {
       const rs = st.rows.filter(r => r.day === d);
@@ -338,6 +399,7 @@ body{
           ${f ? `<span class="flagcount"><i></i>${f} to check</span>` : ""}
         </div>
       </div>
+      ${trend()}
       <div class="scroll">${body}</div>
       <button class="fab" id="fab" aria-label="Capture a spend">${I("mic",27,2.2)}</button>
       <nav class="nav">
@@ -454,7 +516,8 @@ body{
   }
 
   screen.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-ok],[data-row],[data-close],#fab,#mic,#closecap,#undo"); if (!t) return;
+    const t = e.target.closest("[data-day],[data-ok],[data-row],[data-close],#fab,#mic,#closecap,#undo"); if (!t) return;
+    if (t.hasAttribute("data-day")) { const d = +t.getAttribute("data-day"); st.pick = st.pick === d ? null : d; return render(); }
     if (t.id === "fab") { st.view = "capture"; st.cap = "armed"; return render(); }
     if (t.id === "mic") return toggleRec();
     if (t.id === "closecap") { st.view = "ledger"; st.cap = "armed"; return render(); }
@@ -471,7 +534,7 @@ body{
   $("reset").addEventListener("click", () => {
     timers.forEach(clearTimeout); timers.clear();
     const online = st.online;
-    st = { view:"ledger", cap:"armed", online, rows:seed(), nextId:6, ri:0, toast:null, sheet:null, secs:0, lastOk:null };
+    st = { view:"ledger", cap:"armed", online, rows:seed(), nextId:6, ri:0, toast:null, sheet:null, secs:0, lastOk:null, pick:null };
     $("net").setAttribute("aria-pressed", String(!online)); render();
   });
 

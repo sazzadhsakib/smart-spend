@@ -25,8 +25,9 @@ at it and tap once to confirm.
 
 **Why this wins here.** No bank or wallet in Bangladesh offers a transaction feed an app can plug
 into. Every competitor therefore requires manual typing, and manual typing is why people abandon
-budget apps in the first week. We are not competing on charts. **The product is a capture appliance
-with a ledger attached** — the dashboard is table stakes, the capture is the product.
+budget apps in the first week. We are not competing on dashboards. **The product is a capture appliance
+with a ledger attached** — the ledger is table stakes, the capture is the product. The one chart we ship
+(LED-6) exists to answer "am I on track?" at a glance, not to be an analytics surface.
 
 **The one rule that outranks everything:** *capture must never fail because the network is bad.*
 The app writes to local storage before it touches the network, always.
@@ -151,6 +152,7 @@ Each requirement has an ID used in the features matrix and in code (`// @impl CA
 | LED-3 | Category breakdown for the period — a simple ranked list with amounts and share. Empty categories are omitted. | P0 |
 | LED-4 | Transaction detail view with edit and soft delete. | P0 |
 | LED-5 | Search and filter by text, category, and date range. | P1 |
+| LED-6 | **Spend trend.** A compact strip of daily-spend bars for the current period, sitting under the period total on the ledger. Unconfirmed spend stacks on top of confirmed within each day's bar and is visually distinct. A dashed line marks the daily budget pace when a budget exists. Tapping a day shows its total. | P1 |
 | BUD-1 | **One monthly budget** with a total limit. | P0 |
 | BUD-2 | Optional per-category limits within that budget. | P1 |
 | BUD-3 | Progress indicator at 70% / 90% / 100% of the limit. Unconfirmed rows are shown in the bar but do not fire the alert. | P0 |
@@ -438,6 +440,14 @@ These are settled. Do not re-open them without writing down why.
 7. **Money is `bigint` minor units + ISO currency code.** No floats, anywhere.
 8. **Both iOS and Android ship in v1**, both fully functional.
 9. **No home-screen widget in v1.** The in-app capture screen is the primary surface.
+10. **One chart, and only one (LED-6).** The v0 web prototype had a spending-trend area chart;
+    it was dropped when the PRD was written and is now added back in a different form. It is
+    **daily bars, not a smooth curve** — a curve interpolates through zero-spend days and implies
+    spending that never happened. It is a single hue with the budget pace as a text-ink annotation,
+    never a second coloured series. Unconfirmed spend is visually distinct inside each bar, because
+    a confident-looking chart drawn through unconfirmed amounts violates the rule that the ledger
+    must never look more certain than its data. **This does not open the door to an analytics
+    surface** — anything beyond this one strip is still out of scope.
 
 ## 13. Open items
 

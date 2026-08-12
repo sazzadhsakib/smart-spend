@@ -174,6 +174,47 @@ body {
 }
 .flagcount i { width: 5px; height: 5px; border-radius: var(--radius-full); background: currentColor; }
 
+
+/* ── Spend trend — daily bars, one hue ─────────────────────────────────── */
+/* Form: magnitude over time on a 390dp screen, so BARS, not the smooth area
+   curve the v0 web dashboard used. A curve interpolates through zero-spend
+   days and implies spending that never happened; bars state them honestly.
+   One series, one hue, one axis. The budget pace is an annotation in text
+   ink — never a second coloured series.
+   Unconfirmed spend stacks ON TOP of confirmed within the same bar. At ~9dp
+   bar width a 45-degree hatch is not legible, so the two states separate by a
+   luminance step (3.39:1 and 2.61:1, both computed) plus the 2dp gap — which
+   survives greyscale, unlike a hue difference. The hatch stays on the
+   full-width budget bar, where texture actually reads. */
+.trend { display: grid; gap: var(--space-2); }
+.trend__plot {
+  position: relative; height: 48px;
+  display: flex; align-items: flex-end; gap: 2px;
+}
+.trend__day { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.trend__seg { border-radius: 3px 3px 0 0; min-height: 2px; }
+.trend__seg--confirmed { background: var(--color-brand-accent); }
+/* 55% composites to 3.39:1 against surface.0 — above the 3:1 non-text floor.
+   Do not lower it without re-running the contrast check. */
+.trend__seg--unconfirmed {
+  background: color-mix(in srgb, var(--color-brand-accent) 55%, transparent);
+  margin-bottom: 2px;
+}
+.trend__day--empty .trend__seg { background: color-mix(in srgb, var(--color-text-primary) 8%, transparent); min-height: 2px; }
+.trend__day--future .trend__seg { background: color-mix(in srgb, var(--color-text-primary) 5%, transparent); height: 2px; }
+.trend__day--today .trend__seg--confirmed { box-shadow: 0 0 0 1px var(--color-surface-0), 0 0 12px color-mix(in srgb, var(--color-brand-accent) 55%, transparent); }
+
+/* Budget pace: a recessive dashed annotation, not a series. */
+.trend__pace { position: absolute; inset-inline: 0; border-top: 1px dashed color-mix(in srgb, var(--color-text-subtle) 55%, transparent); pointer-events: none; }
+.trend__pace span {
+  position: absolute; inset-inline-end: 0; top: -8px;
+  font-size: 10px; letter-spacing: .04em; color: var(--color-text-subtle);
+  background: var(--color-surface-0); padding-inline-start: 4px;
+}
+.trend__axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-subtle); }
+.trend__key { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--color-text-subtle); }
+.trend__key i { width: 8px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--color-brand-accent) 55%, transparent); flex: none; }
+
 /* ── Buttons ───────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
