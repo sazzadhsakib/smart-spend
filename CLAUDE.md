@@ -8,7 +8,9 @@ table stakes, not the product.
 ## Source of truth
 
 **`PRD.md` and `features-matrix.xlsx` at the repo root.** Read `PRD.md` first, every session.
-The matrix holds one row per feature with priority, milestone, and dependency.
+The matrix holds one row per feature (`Features`) and one per screen (`Screens`), with priority,
+milestone, and dependency. **`DESIGN.md`** is the third root artifact: how the app gets designed
+and how to drive Claude Design / `DesignSync`. Read it only when doing UI work.
 
 `docs/` is **superseded reference material** (D-045). It is kept for detail the PRD does not
 repeat — data dictionary, category taxonomy, Bangla lexicon, merchant gazetteer. Consult it when
@@ -72,6 +74,8 @@ It is not a gate and does not need to stay green.
   pricing is unquoted until a vendor contract exists — say "pending", never a guess.
 - Never add a scoped-out capability (`features-matrix.xlsx` → *Out of scope*) without recording
   the decision in `PRD.md` §12 first.
-- Never write a new standalone doc. The PRD and the matrix absorb changes; `docs/` is frozen.
-  No gate reviews, no reviewer-agent passes, no spikes, no eval harness. (D-044, D-045)
+- Never write a new standalone doc. `PRD.md`, the matrix, and `DESIGN.md` absorb changes; `docs/`
+  is frozen. No gate reviews, no reviewer-agent passes, no spikes, no eval harness. (D-044, D-045)
+- Never hardcode a colour, size, or spacing in a component. Both the HTML library and the RN app
+  read `design/tokens.json`; a literal `#b7a2ff` in a component is a bug. (`DESIGN.md` §1)
 - Never run more than **6 subagents concurrently** (D-043).
