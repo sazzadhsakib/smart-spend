@@ -18,7 +18,10 @@ source_of_truth:
   # with WCAG ratios computed not estimated. DESIGN.md §2 lists what to lift from it.
 
 mid_way_through: >
-  Nothing. Session 004 finished cleanly and committed. The design track is COMPLETE for M1:
+  Nothing. Session 004 finished cleanly and committed. CODE now exists: packages/ai (the two
+  AI ports + Soniox/OpenAI/Anthropic adapters, 28 tests) and apps/mobile (Expo SDK 57, the CAP-6
+  local capture path + CAP-10 sweep, 14 tests). `npm test` runs both. The design track is
+  COMPLETE for M1:
   design/tokens.json (107 tokens) generates library styles.css, library theme.json and the RN
   apps/mobile/src/theme/tokens.ts. The Claude Design project "SmartSpend AI" holds 4 foundations
   (color, type, layout, icons), 9 components (transaction-row, trend, capture, states, buttons,
@@ -38,18 +41,14 @@ mid_way_through: >
   deliberately NOT designed; DESIGN.md Phase 3 says design those against a running app.
 
 next_action: >
-  Scaffold the Expo app — packages/ai is done and does not block it.
-  `npx create-expo-app apps/mobile` with TypeScript, then the LOCAL capture path alone
-  (CAP-6: commit + fsync before acknowledgement, p95 <= 150 ms on a real device) before any
-  network code. packages/ai is server-side only and is wired up later, in the parse-capture
-  Edge Function - its keys must never reach the device.
-  Old step 1 below still applies:
-  1) `npx create-expo-app apps/mobile --template` with TypeScript; add expo-camera, expo-audio,
-     expo-sqlite, expo-task-manager, @supabase/supabase-js. tokens.ts is already generated there.
-  2) Local capture path first and alone: CAP-6 (local commit + fsync before acknowledgement),
-     then CAP-1 (voice) and CAP-2 (camera) on top of it. Prove p95 <= 150 ms on a real device
-     before any network code exists. Build SCR-2 from design/library/templates/capture-voice.html.
-  3) Then Supabase project + schema + FORCE RLS (OPS-6), then the parse Edge Function (PAR-1..PAR-6).
+  MEASURE CAP-6 ON A REAL PHONE FIRST. `cd apps/mobile && npx expo start`, open it on the
+  cheapest Android device you can find, tap "Run the bench". It reports p95 over 50 local
+  commits against the 150 ms budget. If that number is over, fix it before building any UI on
+  top of the path. Record the figure in the session log either way.
+  Then: the ledger screen from design/library/templates/ledger.html, then the outbox (CAP-7),
+  then Supabase + RLS (OPS-6), then the parse-capture Edge Function wiring packages/ai.
+  packages/ai is SERVER-SIDE ONLY and is wired up later in the parse-capture Edge Function —
+  its keys must never reach the device.
   Tag code `// @impl CAP-6`. M1 exit criterion is in the matrix's Milestones tab: speak a spend on
   a real phone, kill the app, find the correct row in the ledger a minute later.
   Read a screen's HTML before building it — the notes under each frame carry the reasoning, not
@@ -66,7 +65,8 @@ settled_do_not_relitigate:
   - React Native + Expo, TypeScript. ADR-0003 is closed by decision; SPK-4 cancelled.
   - No auto-commit in v1 — every AI row lands needs_review, flagged, 1-tap confirm.
   - No eval pipeline, no golden set, no calibration, no normalizer gate.
-  - Managed services only: Claude (haiku-4-5 -> sonnet-5), managed STT, Supabase.
+  - Managed services only: Soniox (speech) + OpenAI (extraction) behind ports, Supabase.
+    Anthropic is kept as the second Extractor impl. See PRD 12.13 / D-046.
   - Money is bigint minor units + ISO currency code. Never floats.
   - Category colour is personalisation, never an encoding. The name always accompanies the dot,
     and users may reuse a hue. Measured: 12 of 28 pairs in the 8-hue palette are under the dE 15
@@ -74,10 +74,12 @@ settled_do_not_relitigate:
   - Categories are never hard-deleted. Archive, or merge (which re-files transactions) - CFG-5.
 
 open_items:  # none of these block starting M1
-  - STT vendor not chosen and not priced. Needed before the voice path is built.
+  - Soniox and OpenAI RATES are both unconfirmed, so there is no unit cost. Vendors are chosen.
   - counterparty_ref stores raw TrxID or a hash? The column is immutable once data exists,
     so decide before the transaction migration is written. (was Q-010)
-  - DPA / data-processing terms with the STT vendor and Anthropic, before the beta cohort.
+  - DPA with Soniox and OpenAI, including no-training, before the beta cohort.
+  - CAP-6 p95 has NOT been measured on a device yet. The bench screen exists; run it.
+  - expo-file-system exposes no fsync. Decide whether a native module is worth it (CAP-6).
   - Merchant gazetteer needs seeding with BD chains (M2).
 
 do_not:

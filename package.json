@@ -19,6 +19,7 @@
     "test": "npm run test --workspaces --if-present"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ]
 }

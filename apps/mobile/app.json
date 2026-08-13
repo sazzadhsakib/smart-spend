@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "SmartSpend",
+    "slug": "smartspend",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.smartspend.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "To hear what you spent.",
+        "NSCameraUsageDescription": "To photograph receipts.",
+        "NSPhotoLibraryUsageDescription": "To read a screenshot you already have."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0c0e13",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.smartspend.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "smartspend",
+    "backgroundColor": "#0c0e13",
+    "plugins": [
+      "expo-sqlite",
+      "expo-audio"
+    ]
+  }
+}
