@@ -93,14 +93,29 @@ body {
   color: var(--color-text-subtle);
 }
 
-/* Category is a 6px dot + its name. Never the dot alone — the four hues
-   converge under deuteranopia. */
+/* Category is a 6px dot + its name, and the name is NEVER optional. These are
+   hues the user picked, not an encoding: measured on this surface, 12 of the 28
+   pairs fall under the dE 15 normal-vision floor, and the original four already
+   failed (home/other 13.4; transport/home 2.6 under deuteranopia). A
+   distinguishable colour-per-category system is not reachable at any useful
+   count, so we stopped pretending — users may reuse a hue freely (CFG-5). */
 .cdot { width: 6px; height: 6px; border-radius: var(--radius-full); flex: none; }
-.cdot--food      { background: var(--color-category-food); }
-.cdot--transport { background: var(--color-category-transport); }
-.cdot--home      { background: var(--color-category-home); }
-.cdot--other     { background: var(--color-category-other); }
-.cdot--ghost     { background: var(--color-text-subtle); opacity: 0.5; }
+.cdot--violet { background: var(--color-category-violet); }
+.cdot--teal   { background: var(--color-category-teal); }
+.cdot--pink   { background: var(--color-category-pink); }
+.cdot--amber  { background: var(--color-category-amber); }
+.cdot--blue   { background: var(--color-category-blue); }
+.cdot--green  { background: var(--color-category-green); }
+.cdot--coral  { background: var(--color-category-coral); }
+.cdot--sky    { background: var(--color-category-sky); }
+.cdot--ghost  { background: var(--color-text-subtle); opacity: 0.5; }
+
+/* Swatch in the category editor — the same hue at a size you can actually tap. */
+.swatch {
+  width: 34px; height: 34px; border-radius: var(--radius-full); border: 0; cursor: pointer;
+  display: grid; place-items: center; color: var(--color-text-on-accent);
+}
+.swatch[aria-pressed="false"] > svg { display: none; }
 
 /* The money cell. The confirm mark sits BEFORE the number, inside the
    right-aligned cell, so the number's right edge never moves between states. */

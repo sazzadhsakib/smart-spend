@@ -65,14 +65,17 @@
   <div class="well">
     <span class="field-label">What for</span>
     <div class="chips">
-      <button class="chip" aria-pressed="true"><span class="cdot cdot--food"></span>eating out</button>
-      <button class="chip" aria-pressed="false"><span class="cdot cdot--transport"></span>ride-hailing</button>
-      <button class="chip" aria-pressed="false"><span class="cdot cdot--home"></span>utilities</button>
-      <button class="chip" aria-pressed="false"><span class="cdot cdot--other"></span>groceries</button>
-      <button class="chip" aria-pressed="false">More…</button>
+      <button class="chip" aria-pressed="true"><span class="cdot cdot--violet"></span>eating out</button>
+      <button class="chip" aria-pressed="false"><span class="cdot cdot--teal"></span>ride-hailing</button>
+      <button class="chip" aria-pressed="false"><span class="cdot cdot--pink"></span>utilities</button>
+      <button class="chip" aria-pressed="false"><span class="cdot cdot--amber"></span>groceries</button>
+      <button class="chip" aria-pressed="false"><span class="cdot cdot--coral"></span>Chā &amp; snacks</button>
+      <button class="chip" aria-pressed="false" style="color:var(--color-brand-accent)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New</button>
     </div>
   </div>
-  <p class="note">Every chip carries its name; the dot is a second cue, never the encoding — the four category hues converge under deuteranopia. Selection is a fill plus <code>aria-pressed</code>, so it survives greyscale and reads correctly to a screen reader. The list is the user's four most-used, then "More…".</p>
+  <p class="note">Every chip carries its name; the dot is a second cue and <strong>never the encoding</strong>. That is not caution — it is measured: 12 of the 28 pairs in the 8-hue palette fall below the ΔE 15 normal-vision floor, and the original four already failed. Selection is a fill plus <code>aria-pressed</code>, so it survives greyscale and reads correctly to a screen reader.</p>
+  <p class="note"><strong>"New" is in the picker itself (CFG-5).</strong> A user filing a spend that fits none of their categories should not have to abandon the task, go to Settings, and come back. The list is their most-used, their own categories mixed in with ours, then New.</p>
 
   <p class="t-overline c-muted demo-head">When, and paid with</p>
   <div class="well">
@@ -98,8 +101,8 @@
     <label class="field-label bn" for="m5">কোথায়</label>
     <input class="field bn" id="m5" value="কাঁচা বাজার — মিরপুর ১" />
     <div class="chips" style="margin-top:var(--space-4)">
-      <button class="chip bn" aria-pressed="true"><span class="cdot cdot--food"></span>কাঁচাবাজার</button>
-      <button class="chip bn" aria-pressed="false"><span class="cdot cdot--transport"></span>রাইড শেয়ারিং</button>
+      <button class="chip bn" aria-pressed="true"><span class="cdot cdot--violet"></span>কাঁচাবাজার</button>
+      <button class="chip bn" aria-pressed="false"><span class="cdot cdot--teal"></span>রাইড শেয়ারিং</button>
     </div>
   </div>
   <p class="note">Bengali gets its own stack and 1.15× leading. Chips grow with the label rather than clipping it — Bangla category names run noticeably longer than their English equivalents, and a fixed-height chip loses the descenders in যা and ায়.</p>

@@ -63,7 +63,7 @@ What is already settled there and should be lifted straight into `tokens.json`:
 | **Text** | `primary` `#f5f7fa` · `secondary` `#e9edf5` · `muted` `#9299ab` · `subtle` `#8f96a8` **(hard floor — no greyer token may be added)** · `disabled` `#5f6a83` |
 | **Brand** | `accent` `#b7a2ff` (8.13:1) · `accent.on` `#15121f` · `positive` `#83dfc6` · `destructive` `#ff7d8d` · `border` `#252a35` *(decorative only)* · `border.strong` `#6a7794` *(any border that is a control's sole affordance)* |
 | **Capture states** | `queued` `#8fa2c9` · `processing` `#b7a2ff` · `review` `#ffca7a` · `confirmed` `#83dfc6` · `failed` `#ff7d8d` — each with a **mandatory glyph**, never colour alone |
-| **Categories** | `food` `#b7a2ff` · `transport` `#75c8c1` · `home` `#e7a7c7` · `other` `#e0b36c` — always paired with a text label |
+| **Categories** | **8 hues** — `violet` `teal` `pink` `amber` `blue` `green` `coral` `sky`. These are *hues, not meanings*: which category wears which is per-user data (CFG-5). Colour here is **personalisation and never an encoding** — measured, 12 of the 28 pairs fall under the ΔE 15 normal-vision floor and the original four already failed — so the category **name always accompanies the dot** and users may reuse a hue |
 | **Type** | 11 steps, `display.balance` 40/44 down to `overline` 12/16. **`caption` 13 sp is a hard floor** for anything the user must read |
 | **Spacing** | 4 dp grid, named steps only: 0/4/8/12/16/20/24/32/40/48/64 |
 | **Radius** | `xs` 8 · `sm` 10 · `md` 12 · `lg` **14 (base)** · `xl` 18 · `full` 999 |

@@ -1,0 +1,161 @@
+<!-- @dsCard group="Screens" name="Inline edit (SCR-10)" subtitle="Every field editable from the detail sheet, the category picker with New, and the user-owned marker" viewport="640x1080" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Inline edit</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 620px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
+  .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
+  .mini { width: 100%; height: 660px; position: relative; }
+  .scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+  .chev { color: var(--color-text-subtle); }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Inline edit — SCR-10</h1>
+  <p class="note" style="margin-top:0">REV-3. Every field on a row is editable from the sheet the row already opens — no separate edit screen, no mode to enter. The evidence stays on screen while you correct against it, which is the entire reason the panel is there.</p>
+
+  <div class="grid" style="margin-top:var(--space-6)">
+
+    <!-- ── EDITABLE SHEET ────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="period"><div class="period__label">August</div><div class="period__total n"><span class="cur">৳</span>12,847</div></div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Shwapno">
+          <div class="sheet__grabber"></div>
+          <button class="row" style="padding-top:0">
+            <span class="t-title-md">Shwapno</span>
+            <span class="row__value"><span class="n" style="font-size:26px;font-weight:600;color:var(--color-text-primary)"><span class="cur">৳</span>1,840</span>
+              <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+
+          <div style="margin:var(--space-4) 0">
+            <div class="t-overline c-subtle" style="margin-bottom:10px">What we read</div>
+            <div class="evidence" style="padding:var(--space-3)">
+              <div style="display:grid;place-items:center;background:var(--color-surface-0);border-radius:var(--radius-sm);padding:var(--space-4)">
+                <span class="receipt" style="width:52%;transform:rotate(-1.5deg)"><i style="width:58%"></i><i style="width:88%"></i><i style="width:74%"></i><i style="width:92%"></i><i style="width:44%"></i></span>
+              </div>
+              <p class="evidence__quote c-subtle" style="font-size:var(--text-caption-size)">Receipt · 11 items · tap to enlarge</p>
+            </div>
+          </div>
+
+          <button class="row"><span>Category</span><span class="row__value"><span class="catchip"><span class="cdot cdot--violet"></span>groceries</span>
+            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <button class="row"><span>When</span><span class="row__value">Today, 11:20
+            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <button class="row"><span>Paid with</span><span class="row__value">bKash
+            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+
+          <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+            <button class="btn btn--primary btn--block">Looks right</button>
+            <button class="btn btn--ghost btn--block">Delete this spend</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Everything with a chevron is editable</p>
+    </div>
+
+    <!-- ── EDITING THE AMOUNT ────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="period"><div class="period__label">August</div><div class="period__total n"><span class="cur">৳</span>12,847</div></div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Amount">
+          <div class="sheet__grabber"></div>
+          <p class="t-title-md" style="margin:0">How much was it?</p>
+          <div class="amount-field">
+            <span class="amount-field__cur">৳</span>
+            <input class="amount-field__input n" value="1,840" inputmode="decimal" aria-label="Amount" />
+          </div>
+          <div class="evidence" style="padding:var(--space-3)">
+            <p class="evidence__quote" style="font-size:var(--text-caption-size);margin:0">We read <strong>Total 1,840.00</strong> from the receipt.</p>
+          </div>
+          <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+            <button class="btn btn--primary btn--block">Save</button>
+            <button class="btn btn--secondary btn--block">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Amount — with the evidence still visible under it</p>
+    </div>
+
+    <!-- ── CATEGORY PICKER ───────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="period"><div class="period__label">August</div><div class="period__total n"><span class="cur">৳</span>12,847</div></div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0;max-height:86%;overflow-y:auto" role="dialog" aria-label="Category">
+          <div class="sheet__grabber"></div>
+          <p class="t-title-md" style="margin:0 0 var(--space-4)">What for?</p>
+          <button class="opt" role="radio" aria-checked="true"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--violet"></span>groceries</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button class="opt" role="radio" aria-checked="false"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--violet"></span>eating out</span></button>
+          <button class="opt" role="radio" aria-checked="false"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--coral"></span>Chā &amp; snacks</span></button>
+          <button class="opt" role="radio" aria-checked="false"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--teal"></span>ride-hailing</span></button>
+          <button class="opt" role="radio" aria-checked="false"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--pink"></span>utilities</span></button>
+          <button class="opt" role="radio" aria-checked="false"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--sky"></span>Ma'r jonno</span></button>
+          <button class="opt" style="color:var(--color-brand-accent)">
+            <span style="display:flex;align-items:center;gap:10px">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New category</span></button>
+        </div>
+      </div>
+      <p class="cap">Picker — "New category" is the last row, always</p>
+    </div>
+
+    <!-- ── USER-OWNED FIELD ──────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="period"><div class="period__label">August</div><div class="period__total n"><span class="cur">৳</span>12,847</div></div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Shwapno">
+          <div class="sheet__grabber"></div>
+          <button class="row" style="padding-top:0">
+            <span class="t-title-md">Shwapno</span>
+            <span class="row__value"><span class="n" style="font-size:26px;font-weight:600;color:var(--color-text-primary)"><span class="cur">৳</span>1,640</span>
+              <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <p class="helper" style="display:block;margin:0 0 var(--space-4)">You changed this from ৳1,840. We won't overwrite it.</p>
+
+          <button class="row"><span>Category</span><span class="row__value"><span class="catchip"><span class="cdot cdot--coral"></span>Chā &amp; snacks</span>
+            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          <p class="helper" style="display:block;margin:0 0 var(--space-4)">Next time we see Shwapno we'll use this.</p>
+
+          <button class="row"><span>When</span><span class="row__value">Today, 11:20
+            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+
+          <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+            <button class="btn btn--primary btn--block">Looks right</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">After an edit — the app says what it learned</p>
+    </div>
+  </div>
+
+  <p class="note"><strong>There is no edit mode.</strong> No pencil icon, no "Edit" button, no save-vs-discard state over the whole sheet. Every row that can change has a chevron and opens one focused sheet for that one field. This matters more here than in most apps: the user is editing because the AI got something wrong, and making them first find and press an edit affordance adds a step to the exact interaction we already owe them an apology for.</p>
+
+  <p class="note"><strong>The evidence stays on screen while you correct.</strong> The amount sheet repeats what we read — "We read <em>Total 1,840.00</em> from the receipt" — because the user is arbitrating between our number and reality, and hiding our source mid-correction makes that impossible. It is also how a genuinely wrong parse gets diagnosed rather than just patched.</p>
+
+  <p class="note"><strong>An edited field says it is edited (SYN-3).</strong> "You changed this from ৳1,840. We won't overwrite it." A user-entered value always beats a model-written one regardless of timestamps, and that guarantee is worthless if the user cannot see it holding. This is also the only honest place to surface correction memory (REV-7) — "Next time we see Shwapno we'll use this" is a promise the app should make out loud, at the moment it makes it, not silently.</p>
+
+  <p class="note"><strong>"New category" is the last row of the picker, always in the same place.</strong> CFG-5 requires a category to be creatable at the moment it is needed — a user filing a spend that fits nothing should not have to abandon the task, go to Settings, and come back. It sits last rather than first because picking an existing one is the common case by a wide margin.</p>
+
+  <p class="note"><strong>Delete is a ghost button, not destructive-filled.</strong> It is on every row's sheet and it is used rarely; a filled red button on a sheet the user opens dozens of times a week is a mis-tap waiting to happen. The confirm it opens carries the full destructive treatment (see <em>Sheets</em>).</p>
+</main>
+</body>
+</html>

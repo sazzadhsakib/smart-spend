@@ -14,7 +14,8 @@
   --accent:#b7a2ff; --positive:#83dfc6; --destructive:#ff7d8d;
   --hair:rgba(245,247,250,.07); --hair-2:rgba(245,247,250,.12);
   --queued:#8fa2c9; --processing:#b7a2ff; --review:#ffca7a; --confirmed:#83dfc6;
-  --cat-food:#b7a2ff; --cat-transport:#75c8c1; --cat-home:#e7a7c7; --cat-other:#e0b36c;
+  --cat-violet:#b7a2ff; --cat-teal:#75c8c1; --cat-pink:#e7a7c7; --cat-amber:#e0b36c;
+  --cat-blue:#8fb8f0; --cat-green:#a8d98a; --cat-coral:#f09a8a; --cat-sky:#79d6ea;
   --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:20px; --sp6:24px; --sp8:32px; --sp12:48px;
   --r-xs:8px; --r-sm:10px; --r-md:12px; --r-lg:16px; --r-xl:22px; --r-full:999px;
   --ease:cubic-bezier(.2,0,0,1);
@@ -97,8 +98,10 @@ body{
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub2{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:13px;line-height:18px;color:var(--t-sub)}
 .cdot{width:6px;height:6px;border-radius:var(--r-full);flex:none}
-.cdot--food{background:var(--cat-food)}.cdot--transport{background:var(--cat-transport)}
-.cdot--home{background:var(--cat-home)}.cdot--other{background:var(--cat-other)}
+.cdot--violet{background:var(--cat-violet)}.cdot--teal{background:var(--cat-teal)}
+.cdot--pink{background:var(--cat-pink)}.cdot--amber{background:var(--cat-amber)}
+.cdot--blue{background:var(--cat-blue)}.cdot--green{background:var(--cat-green)}
+.cdot--coral{background:var(--cat-coral)}.cdot--sky{background:var(--cat-sky)}
 .cdot--ghost{background:var(--t-sub);opacity:.5}
 
 /* Fee child: indented and quieter, visually owned by the row above (PAR-8). */
@@ -265,6 +268,17 @@ body{
 .opt+.opt{box-shadow:inset 0 1px 0 var(--hair)}
 .opt[aria-checked="true"]{color:var(--accent)}
 .opt small{display:block;font-size:13px;color:var(--t-sub);margin-top:2px}
+.opt .lhs{display:flex;align-items:center;gap:10px}
+
+/* Colour is PERSONALISATION, not an encoding — measured on this surface, 12 of
+   the 28 pairs in this 8-hue palette fall under the dE 15 normal-vision floor,
+   and the original four already failed. So duplicates are allowed and the
+   category NAME travels with the dot everywhere. */
+.swatches{display:flex;flex-wrap:wrap;gap:var(--sp3)}
+.swatch{width:34px;height:34px;border-radius:var(--r-full);border:0;cursor:pointer;
+  display:grid;place-items:center;color:var(--on-accent)}
+.swatch[aria-pressed="false"]>svg{display:none}
+.editnote{font-size:13px;color:var(--t-sub);margin:0 0 var(--sp4)}
 
 /* ── chrome ───────────────────────────────────────────────── */
 .fab{position:absolute;right:var(--sp6);bottom:96px;width:62px;height:62px;border-radius:var(--r-full);
@@ -409,25 +423,39 @@ body{
 
   // ── data ────────────────────────────────────────────────────────────────
   const VOICE = [
-    { name:"কাঁচা বাজার", bn:true, cat:"kacha bazar", cls:"food", amount:1500, said:"চাল আর ডিম, দেড় হাজার" },
-    { name:"Shwapno", bn:false, cat:"groceries", cls:"food", amount:1250, said:"Shwapno theke baaro sho poncash" },
-    { name:"CNG — Mirpur", bn:false, cat:"cng / auto", cls:"transport", amount:220, said:"CNG te dui sho bish" }
+    { name:"কাঁচা বাজার", bn:true, cat:"kacha bazar", cls:"violet", amount:1500, said:"চাল আর ডিম, দেড় হাজার" },
+    { name:"Shwapno", bn:false, cat:"groceries", cls:"violet", amount:1250, said:"Shwapno theke baaro sho poncash" },
+    { name:"CNG — Mirpur", bn:false, cat:"cng / auto", cls:"teal", amount:220, said:"CNG te dui sho bish" }
   ];
   // Photo results. The third is a wallet screenshot: the principal is a TRANSFER
   // and never counts as spending — only the fee child does (PAR-8). That is what
   // stops a ৳2,000 send-money inflating the month.
   const PHOTO = [
-    { name:"Shwapno", cat:"groceries", cls:"food", amount:1840, read:"Receipt · 11 items" },
-    { name:"DESCO prepaid", cat:"utilities", cls:"home", amount:2400, read:"Receipt · meter top-up" },
-    { name:"bKash — send money", cat:"transfer · not spending", cls:"other", amount:2000, transfer:true,
-      read:"Screenshot · TrxID BQ4•••••", child:{ name:"bKash charge", cat:"mfs charge", cls:"other", amount:37 } }
+    { name:"Shwapno", cat:"groceries", cls:"violet", amount:1840, read:"Receipt · 11 items" },
+    { name:"DESCO prepaid", cat:"utilities", cls:"pink", amount:2400, read:"Receipt · meter top-up" },
+    { name:"bKash — send money", cat:"transfer · not spending", cls:"amber", amount:2000, transfer:true,
+      read:"Screenshot · TrxID BQ4•••••", child:{ name:"bKash charge", cat:"mfs charge", cls:"amber", amount:37 } }
   ];
 
+  // Base set from market config (CFG-1) + the user's own (CFG-5). "system" ones
+  // can be renamed and recoloured but never deleted — only archived or merged.
+  const CATS = () => ([
+    { id:"groceries",   name:"groceries",   hue:"violet", system:true },
+    { id:"eating-out",  name:"eating out",  hue:"violet", system:true },
+    { id:"kacha-bazar", name:"kacha bazar", hue:"violet", system:true },
+    { id:"ride-hailing",name:"ride-hailing",hue:"teal",   system:true },
+    { id:"utilities",   name:"utilities",   hue:"pink",   system:true },
+    { id:"mfs-charge",  name:"mfs charge",  hue:"amber",  system:true },
+    { id:"cha-snacks",  name:"Chā & snacks",hue:"coral",  system:false },
+    { id:"mar-jonno",   name:"Ma'r jonno",  hue:"sky",    system:false }
+  ]);
+  const HUES = ["violet","teal","pink","amber","blue","green","coral","sky"];
+
   const seed = () => ([
-    { id:2, state:"confirmed", name:"Pathao", cat:"ride-hailing", time:"11:02", cls:"transport", amount:180, day:"Today" },
-    { id:3, state:"review", name:"Star Kabab", cat:"eating out", time:"9:15", cls:"food", amount:640, day:"Today", said:"Star Kabab e chhoy sho chollish" },
-    { id:4, state:"confirmed", name:"DESCO prepaid", cat:"utilities", time:"18:41", cls:"home", amount:3200, day:"Yesterday" },
-    { id:5, state:"confirmed", name:"bKash charge", cat:"mfs charge", time:"18:41", cls:"other", amount:37, day:"Yesterday", child:true }
+    { id:2, state:"confirmed", name:"Pathao", cat:"ride-hailing", time:"11:02", cls:"teal", amount:180, day:"Today" },
+    { id:3, state:"review", name:"Star Kabab", cat:"eating out", time:"9:15", cls:"violet", amount:640, day:"Today", said:"Star Kabab e chhoy sho chollish" },
+    { id:4, state:"confirmed", name:"DESCO prepaid", cat:"utilities", time:"18:41", cls:"pink", amount:3200, day:"Yesterday" },
+    { id:5, state:"confirmed", name:"bKash charge", cat:"mfs charge", time:"18:41", cls:"amber", amount:37, day:"Yesterday", child:true }
   ]);
 
   // Days 1-9 are history. Days 10 and 11 are derived from the live rows below,
@@ -443,6 +471,7 @@ body{
   const DEFAULTS = () => ({
     tab:"ledger", view:"ledger", mode:"voice", cap:"armed", online:true,
     rows:seed(), nextId:6, vi:0, pi:0, toast:null, sheet:null, secs:0, lastOk:null, pick:null, from:"ledger",
+    cats:CATS(), sub:null, edited:{}, draft:null,
     budget:25000, lock:true, lang:"English", audioKeep:"7 days", photoKeep:"180 days"
   });
   let st = DEFAULTS();
@@ -595,9 +624,9 @@ body{
     const left = st.budget - spent;
 
     const cats = [
-      { name:"Eating out", cls:"food", spent:6200, limit:6000 },
-      { name:"Ride-hailing", cls:"transport", spent:2840, limit:5000 },
-      { name:"Utilities", cls:"home", spent:3237, limit:4000 }
+      { name:"Eating out", cls:"violet", spent:6200, limit:6000 },
+      { name:"Ride-hailing", cls:"teal", spent:2840, limit:5000 },
+      { name:"Utilities", cls:"pink", spent:3237, limit:4000 }
     ].map(c => `<div class="meter" style="margin-top:var(--sp5)">
         <div class="meter-head">
           <span style="font-size:18px;font-weight:520;display:flex;align-items:center;gap:8px"><span class="cdot cdot--${c.cls}"></span>${c.name}</span>
@@ -643,6 +672,7 @@ body{
           <span>App lock<small>Face ID, or your PIN</small></span>
           <button class="switch" role="switch" aria-checked="${st.lock}" data-act="lock" aria-label="App lock"></button>
         </div>
+        ${r("Categories", `${st.cats.filter(c=>!c.system).length} of your own`, st.cats.length, 'data-act="open-categories"')}
         ${r("Language", null, st.lang, 'data-sheet="language"')}
 
         <p class="grouplab">Your data</p>
@@ -655,6 +685,29 @@ body{
         <button class="srow" data-sheet="delete"><span style="color:var(--destructive)">Delete my account</span><span class="v">${I("chev",15,2)}</span></button>
 
         <p style="text-align:center;color:var(--t-sub);font-size:13px;margin-top:var(--sp12)">SmartSpend 1.0 · beta</p>
+      </div>
+      ${nav("settings")}`;
+  }
+
+  // ── categories (SCR-21) ─────────────────────────────────────────────────
+  function categories() {
+    const count = (c) => st.rows.filter(r => r.cat === c.name).length;
+    const list = (mine) => st.cats.filter(c => c.system !== mine).map(c => {
+      const n = count(c);
+      return `<button class="srow" data-act="noop">
+        <span class="lhs" style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--${c.hue}"></span>${c.name}</span>
+        <span class="v">${n ? `${n} spend${n > 1 ? "s" : ""}` : "none yet"}${I("chev",15,2)}</span></button>`;
+    }).join("");
+    return `
+      <div class="head" style="padding-bottom:var(--sp3);display:flex;align-items:center;justify-content:space-between">
+        <button class="glass" data-act="close-categories" aria-label="Back" style="background:none">${I("back",19,2.2)}</button>
+        <div class="eyebrow" style="flex:1;text-align:center">Categories</div>
+        <button class="glass" data-act="new-cat" aria-label="New category" style="background:none;color:var(--accent)">${I("plus",21,2.2)}</button>
+      </div>
+      <div class="scroll">
+        <p class="grouplab" style="margin-top:0">Yours</p>${list(true)}
+        <p class="grouplab">From SmartSpend</p>${list(false)}
+        <p class="editnote" style="margin-top:var(--sp8);text-align:center">Ours can be renamed and recoloured too.<br />Nothing here is ever deleted — only archived or merged.</p>
       </div>
       ${nav("settings")}`;
   }
@@ -744,20 +797,73 @@ body{
                <span class="receipt" style="width:52%;transform:rotate(-1.5deg)"><i style="width:58%"></i><i style="width:88%"></i><i style="width:74%"></i><i style="width:92%"></i><i style="width:44%"></i></span></div>
                <p class="ev-q" style="font-size:13px;color:var(--t-sub)">${r.read}</p></div>`
           : `<div class="ev expired"><p class="ev-q" style="font-size:13px;color:var(--t-sub)">No evidence kept for this one.</p></div>`;
+      const wasAmt = st.edited[r.id + ":amount"];
       return wrap(`
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp4)">
+        <button class="srow" style="padding-top:0" data-sheet="edit-amount" data-sheet-id="${r.id}">
           <span class="${r.bn ? "bn" : ""}" style="font-size:22px;font-weight:600;letter-spacing:-.02em">${r.name}</span>
-          <span class="n" style="font-size:26px;font-weight:600">${money(r.amount)}</span>
-        </div>
+          <span class="v"><span class="n" style="font-size:26px;font-weight:600;color:var(--t-pri)">${money(r.amount)}</span>${I("chev",15,2)}</span>
+        </button>
+        ${wasAmt ? `<p class="editnote">You changed this from ${money(wasAmt)}. We won't overwrite it.</p>` : ""}
         <div style="margin:var(--sp5) 0 var(--sp4)">
           <div class="grouplab" style="margin:0 0 10px">${r.said ? "What we heard" : "What we read"}</div>${ev}
         </div>
-        <div class="kv"><span>Category</span><span class="catchip"><span class="cdot cdot--${r.cls}"></span>${r.cat}</span></div>
-        <div class="kv"><span>When</span><span>${r.day}, ${r.time}</span></div>
-        ${r.transfer ? `<div class="kv"><span>Counts as</span><span>Transfer — not spending</span></div>` : `<div class="kv"><span>Paid with</span><span>Cash</span></div>`}
+        <button class="srow" data-sheet="pick-cat" data-sheet-id="${r.id}">
+          <span>Category</span>
+          <span class="v"><span class="catchip"><span class="cdot cdot--${r.cls}"></span>${r.cat}</span>${I("chev",15,2)}</span>
+        </button>
+        ${st.edited[r.id + ":cat"] ? `<p class="editnote">Next time we see ${r.name} we'll use this.</p>` : ""}
+        <button class="srow" data-act="noop"><span>When</span><span class="v">${r.day}, ${r.time}${I("chev",15,2)}</span></button>
+        ${r.transfer
+          ? `<div class="srow" style="cursor:default"><span>Counts as</span><span class="v">Transfer — not spending</span></div>`
+          : `<button class="srow" data-act="noop"><span>Paid with</span><span class="v">Cash${I("chev",15,2)}</span></button>`}
         <div style="display:grid;gap:10px;margin-top:var(--sp6)">
           ${r.state === "review" ? `<button class="btn btn--pri" data-ok="${r.id}">Looks right</button>` : ""}
           <button class="btn btn--gho" data-act="close-sheet">Close</button>
+        </div>`);
+    }
+
+    if (s.kind === "edit-amount") {
+      const r = st.rows.find(x => x.id === s.id); if (!r) return "";
+      return wrap(`
+        <p class="sh-t">How much was it?</p>
+        <div class="amountf"><b>৳</b><input class="n" id="amt" value="${r.amount.toLocaleString("en-US")}" inputmode="decimal" aria-label="Amount" /></div>
+        ${r.said || r.read ? `<div class="ev"><p class="ev-q" style="font-size:13px;margin:0">We read <strong>${r.said ? `"${r.said}"` : r.read}</strong>.</p></div>` : ""}
+        <div style="display:grid;gap:10px;margin-top:var(--sp6)">
+          <button class="btn btn--pri" data-act="save-amount" data-val="${r.id}">Save</button>
+          <button class="btn btn--gho" data-sheet="txn" data-sheet-id="${r.id}">Cancel</button>
+        </div>`);
+    }
+
+    // CFG-5: "New category" is the last row, always. A user filing a spend that
+    // fits nothing should never have to abandon the task to go and make one.
+    if (s.kind === "pick-cat") {
+      const r = st.rows.find(x => x.id === s.id); if (!r) return "";
+      return wrap(`
+        <p class="sh-t">What for?</p>
+        <div style="margin-top:var(--sp4)">
+        ${st.cats.map(c => `<button class="opt" role="radio" aria-checked="${c.name === r.cat}"
+            data-act="set-cat" data-val="${c.id}" data-row="${r.id}">
+            <span class="lhs"><span class="cdot cdot--${c.hue}"></span>${c.name}</span>
+            ${c.name === r.cat ? I("check",17,2.6) : ""}</button>`).join("")}
+        <button class="opt" style="color:var(--accent)" data-act="new-cat" data-val="${r.id}">
+          <span class="lhs">${I("plus",17,2.4)}New category</span></button>
+        </div>`);
+    }
+
+    if (s.kind === "new-cat") {
+      const d = st.draft || { name:"", hue:"coral" };
+      return wrap(`
+        <p class="sh-t">New category</p>
+        <input class="field" id="catname" value="${d.name}" placeholder="What do you call it?" aria-label="Category name" />
+        <p class="grouplab" style="margin:var(--sp6) 0 var(--sp3)">Colour</p>
+        <div class="swatches">
+          ${HUES.map(h => `<button class="swatch" aria-pressed="${h === d.hue}" data-act="draft-hue" data-val="${h}"
+             style="background:var(--cat-${h})" aria-label="${h}">${I("check",16,3)}</button>`).join("")}
+        </div>
+        <p class="editnote" style="margin-top:var(--sp3)">Pick whichever you like — two categories can share a colour. The name is what identifies it.</p>
+        <div style="display:grid;gap:10px;margin-top:var(--sp4)">
+          <button class="btn btn--pri" data-act="save-cat">Add it</button>
+          <button class="btn btn--gho" data-act="close-sheet">Cancel</button>
         </div>`);
     }
 
@@ -826,7 +932,9 @@ body{
 
   // ── render ──────────────────────────────────────────────────────────────
   function render() {
-    let h = st.tab === "budget" ? budget() : st.tab === "settings" ? settings() : ledger();
+    let h = st.tab === "budget" ? budget()
+      : st.tab === "settings" ? (st.sub === "categories" ? categories() : settings())
+      : ledger();
     if (st.view === "capture") h += capture();
     if (st.toast) h += `<div class="toast" role="status"><span>${st.toast.text}</span>${st.toast.undo ? `<button data-act="undo">Undo</button>` : ""}<span class="timer"></span></div>`;
     if (st.sheet) h += sheet();
@@ -845,7 +953,7 @@ body{
     st.cap = "saved";
     const src = kind === "photo" ? PHOTO[st.pi++ % PHOTO.length] : VOICE[st.vi++ % VOICE.length];
     const r = { id: st.nextId++, state: st.online ? "processing" : "queued", name:"", cat:"", time:"now",
-                cls:"other", amount:0, day:"Today", kind };
+                cls:"amber", amount:0, day:"Today", kind };
     st.rows.unshift(r); render();
     // CAP-8: hand the user back to where they were, not to a screen we chose.
     after(950, () => { st.view = "ledger"; st.cap = "armed"; st.tab = st.from || "ledger"; render(); });
@@ -885,6 +993,13 @@ body{
     say(`${r.name} confirmed`, true); render();
   }
 
+  function assignCat(rowId, catId) {
+    const r = st.rows.find(x => x.id === rowId), c = st.cats.find(x => x.id === catId);
+    if (!r || !c) return;
+    if (r.cat !== c.name) st.edited[rowId + ":cat"] = r.cat;
+    r.cat = c.name; r.cls = c.hue;
+  }
+
   function goOnline(on) {
     st.online = on;
     if (on) {
@@ -906,7 +1021,10 @@ body{
     "shutter": () => { st.cap = "shot"; },
     "retake": () => { st.cap = "armed"; },
     "use-shot": () => commit("photo"),
-    "close-sheet": () => { st.sheet = null; },
+    "close-sheet": () => { st.sheet = null; st.draft = null; },
+    "noop": () => {},
+    "open-categories": () => { st.sub = "categories"; },
+    "close-categories": () => { st.sub = null; },
     "lock": () => { st.lock = !st.lock; },
     "do-export": () => { st.sheet = null; say("Exported — check your files"); },
     "send-otp": () => { st.sheet = null; say("Code sent to +880 1712 345678"); },
@@ -917,6 +1035,26 @@ body{
       const online = st.online;
       st = DEFAULTS(); st.online = online; st.rows = []; st.budget = null;
       say("Account deleted. Reset to start again.");
+    },
+    "save-amount": () => {
+      const id = +st.sheet.id, r = st.rows.find(x => x.id === id);
+      const v = parseInt(($("amt")?.value || "").replace(/[^\d]/g, ""), 10);
+      // SYN-3: a user-entered value beats a model-written one, forever. Record
+      // what it was so the sheet can say so out loud.
+      if (r && Number.isFinite(v) && v > 0 && v !== r.amount) { st.edited[id + ":amount"] = r.amount; r.amount = v; }
+      st.sheet = { kind:"txn", id };
+    },
+    "save-cat": () => {
+      const name = ($("catname")?.value || "").trim();
+      if (!name) return;
+      const hue = (st.draft && st.draft.hue) || "coral";
+      const id = "u" + st.cats.length;
+      st.cats.push({ id, name, hue, system:false });
+      const forRow = st.draft && st.draft.forRow;
+      if (forRow) { assignCat(forRow, id); st.sheet = { kind:"txn", id:forRow }; }
+      else st.sheet = null;
+      st.draft = null;
+      say(`Added "${name}"`);
     },
     "save-budget": () => {
       const v = parseInt(($("bud")?.value || "").replace(/[^\d]/g, ""), 10);
@@ -931,13 +1069,31 @@ body{
     const act = t.getAttribute("data-act");
     if (act) {
       if (act === "mic") { toggleRec(); return; }
+      if (act === "set-cat") {
+        const rowId = +t.getAttribute("data-row");
+        assignCat(rowId, t.getAttribute("data-val"));
+        st.sheet = { kind:"txn", id:rowId }; return render();
+      }
+      if (act === "new-cat") {
+        const v = t.getAttribute("data-val");
+        st.draft = { name:"", hue:"coral", forRow: v ? +v : null };
+        st.sheet = { kind:"new-cat" }; return render();
+      }
+      if (act === "draft-hue") {
+        st.draft = { ...(st.draft || { hue:"coral" }), name: $("catname")?.value || "", hue: t.getAttribute("data-val") };
+        return render();
+      }
       if (act === "set-lang")  { st.lang = t.getAttribute("data-val"); st.sheet = null; return render(); }
       if (act === "set-audio") { st.audioKeep = t.getAttribute("data-val"); st.sheet = null; return render(); }
       if (act === "set-photo") { st.photoKeep = t.getAttribute("data-val"); st.sheet = null; return render(); }
       if (ACTS[act]) { ACTS[act](); return render(); }
     }
-    if (t.hasAttribute("data-sheet")) { st.sheet = { kind: t.getAttribute("data-sheet") }; return render(); }
-    if (t.hasAttribute("data-tab")) { st.tab = t.getAttribute("data-tab"); st.pick = null; return render(); }
+    if (t.hasAttribute("data-sheet")) {
+      const id = t.getAttribute("data-sheet-id");
+      st.sheet = { kind: t.getAttribute("data-sheet"), id: id ? +id : undefined };
+      return render();
+    }
+    if (t.hasAttribute("data-tab")) { st.tab = t.getAttribute("data-tab"); st.pick = null; st.sub = null; return render(); }
     if (t.hasAttribute("data-day")) { const d = +t.getAttribute("data-day"); st.pick = st.pick === d ? null : d; return render(); }
     if (t.hasAttribute("data-ok")) { e.stopPropagation(); return ok(+t.getAttribute("data-ok"), t); }
     if (t.hasAttribute("data-row")) {

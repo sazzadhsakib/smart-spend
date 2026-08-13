@@ -1,0 +1,168 @@
+<!-- @dsCard group="Screens" name="Categories (SCR-21)" subtitle="The list, new category, rename and recolour, archive, and the merge confirm" viewport="640x1080" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Categories</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 620px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
+  .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
+  .mini { width: 100%; height: 660px; position: relative; }
+  .scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+  .hd { padding: var(--space-5) 0 var(--space-4); display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+  .swatches { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .yours { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-brand-accent); }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Categories — SCR-21</h1>
+  <p class="note" style="margin-top:0">CFG-5. The base set comes from market config and is a starting point, not a taxonomy the user has to live inside. Reached from Settings, and from "New category" in any picker.</p>
+
+  <div class="grid" style="margin-top:var(--space-6)">
+
+    <!-- ── THE LIST ──────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="hd">
+            <div class="period__label">Categories</div>
+            <button class="btn btn--ghost" style="min-height:36px;padding:0 var(--space-3)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>New
+            </button>
+          </div>
+
+          <p class="t-overline c-subtle" style="margin-top:var(--space-4)">Yours</p>
+          <button class="row"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--coral"></span>Chā &amp; snacks</span>
+            <span class="row__value"><span class="n">৳</span>1,240 · 18</span></button>
+          <button class="row"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--sky"></span>Ma'r jonno</span>
+            <span class="row__value"><span class="n">৳</span>8,000 · 2</span></button>
+          <button class="row"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--green"></span>Cricket</span>
+            <span class="row__value c-subtle">none yet</span></button>
+
+          <p class="t-overline c-subtle" style="margin-top:var(--space-8)">From SmartSpend</p>
+          <button class="row"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--violet"></span>Eating out</span>
+            <span class="row__value"><span class="n">৳</span>6,200 · 41</span></button>
+          <button class="row"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--violet"></span>Kacha bazar</span>
+            <span class="row__value"><span class="n">৳</span>4,880 · 12</span></button>
+          <button class="row"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--teal"></span>Ride-hailing</span>
+            <span class="row__value"><span class="n">৳</span>2,840 · 31</span></button>
+          <button class="row"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--pink"></span>Utilities</span>
+            <span class="row__value"><span class="n">৳</span>3,237 · 4</span></button>
+          <button class="row"><span style="display:flex;align-items:center;gap:10px"><span class="cdot cdot--amber"></span>Medicine</span>
+            <span class="row__value c-subtle">none yet</span></button>
+        </div>
+        <nav class="nav">
+          <button class="nav__item">Ledger<span class="nav__badge">3</span></button>
+          <button class="nav__item">Budget</button>
+          <button class="nav__item" aria-current="page">Settings</button>
+        </nav>
+      </div>
+      <p class="cap">The list — yours first, ours second</p>
+    </div>
+
+    <!-- ── NEW CATEGORY ──────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body"><div class="hd"><div class="period__label">Categories</div></div></div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="New category">
+          <div class="sheet__grabber"></div>
+          <p class="t-title-md" style="margin:0 0 var(--space-4)">New category</p>
+          <input class="field" value="Chā &amp; snacks" aria-label="Category name" />
+          <p class="t-overline c-subtle" style="margin:var(--space-6) 0 var(--space-3)">Colour</p>
+          <div class="swatches">
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-violet)" aria-label="Violet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-teal)" aria-label="Teal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-pink)" aria-label="Pink"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-amber)" aria-label="Amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-blue)" aria-label="Blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-green)" aria-label="Green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="true" style="background:var(--color-category-coral)" aria-label="Coral, selected"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-sky)" aria-label="Sky"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+          </div>
+          <p class="helper" style="display:block;margin-top:var(--space-3)">Pick whichever you like — two categories can share a colour. The name is what identifies it.</p>
+          <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+            <button class="btn btn--primary btn--block">Add it</button>
+            <button class="btn btn--secondary btn--block">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">New — a name and a colour, nothing else</p>
+    </div>
+
+    <!-- ── EDIT ──────────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body"><div class="hd"><div class="period__label">Categories</div></div></div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Eating out">
+          <div class="sheet__grabber"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4);margin-bottom:var(--space-4)">
+            <span class="t-title-md">Eating out</span>
+            <span class="t-caption c-subtle">41 spends · <span class="n">৳</span>6,200</span>
+          </div>
+          <input class="field" value="Eating out" aria-label="Category name" />
+          <p class="t-overline c-subtle" style="margin:var(--space-6) 0 var(--space-3)">Colour</p>
+          <div class="swatches">
+            <button class="swatch" aria-pressed="true" style="background:var(--color-category-violet)" aria-label="Violet, selected"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-teal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-pink)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-amber)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-blue)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-green)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-coral)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            <button class="swatch" aria-pressed="false" style="background:var(--color-category-sky)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+          </div>
+          <div style="margin-top:var(--space-6)">
+            <button class="row"><span>Merge into another category</span><span class="row__value">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            <button class="row"><span>Archive<span class="opt__sub">Hides it from pickers. The 41 spends keep it.</span></span><span class="row__value">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          </div>
+          <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+            <button class="btn btn--primary btn--block">Save</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Edit — ours can be renamed and recoloured too</p>
+    </div>
+
+    <!-- ── MERGE CONFIRM ─────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body"><div class="hd"><div class="period__label">Categories</div></div></div>
+        <div class="scrim"></div>
+        <div class="sheet sheet--plain" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Merge">
+          <div class="sheet__grabber"></div>
+          <p class="t-title-md" style="margin:0 0 var(--space-2)">Move 41 spends?</p>
+          <p class="t-body c-muted" style="margin:0">Everything filed under <strong>Eating out</strong> moves to <strong>Chā &amp; snacks</strong>, and Eating out is removed. You'll have 10 seconds to undo.</p>
+          <div style="display:flex;align-items:center;justify-content:center;gap:var(--space-4);margin:var(--space-6) 0">
+            <span class="catchip"><span class="cdot cdot--violet"></span>Eating out</span>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-text-subtle)"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            <span class="catchip"><span class="cdot cdot--coral"></span>Chā &amp; snacks</span>
+          </div>
+          <div style="display:grid;gap:10px">
+            <button class="btn btn--primary btn--block">Move them</button>
+            <button class="btn btn--secondary btn--block">Keep both</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Merge — the only destructive action here</p>
+    </div>
+  </div>
+
+  <p class="note"><strong>There is no delete, and that is the whole design.</strong> A category is not really a thing — it is a claim about dozens of transactions. Deleting it would either orphan them or silently re-file them, and both are ways to lose a user's history without telling them. So there are two honest exits instead: <strong>archive</strong>, which hides the category from every picker and leaves its spends exactly where they are; and <strong>merge</strong>, which re-files them somewhere the user chose, in one operation, with an undo. A category with no transactions archives silently because there is nothing to lose.</p>
+
+  <p class="note"><strong>Ours can be renamed too.</strong> "Kacha bazar" is our guess at what a Bangladeshi user calls their market run — but the base set is a starting point, not a taxonomy anyone has to live inside. A user who renames it to <span class="bn">বাজার</span> and recolours it has not broken anything: the slug underneath is stable, so the merchant rules (REV-7) and the parser enum follow the rename automatically.</p>
+
+  <p class="note"><strong>Colour is a preference, not a code.</strong> The helper line under the swatches says two categories may share one, and it means it — measured on this surface, 12 of the 28 pairs in this 8-hue palette fall below the ΔE 15 normal-vision floor, and the original four already failed. A distinguishable colour-per-category system is not reachable at any useful count, so the category <em>name</em> travels with the dot everywhere in the app and the dot is only ever decoration the user chose. That also means no colour-allocation algorithm, no "you've used all the colours" state, and no restriction on creating the ninth category.</p>
+
+  <p class="note"><strong>Counts are on every row</strong> — "41 spends · ৳6,200", or "none yet". Before archiving or merging, the size of what you are about to move is the number you need, and it is the number a list of bare names hides.</p>
+</main>
+</body>
+</html>

@@ -120,7 +120,7 @@ Each requirement has an ID used in the features matrix and in code (`// @impl CA
 | PAR-3 | **Strict structured output.** Claude is called with `output_config.format` and a JSON schema with `additionalProperties: false`. A response that does not validate is a parse failure, never a guess. | P0 |
 | PAR-4 | **Model escalation.** First attempt on `claude-haiku-4-5`. If the model's own confidence for `amount` is below the configured floor, or schema validation fails, retry once on `claude-sonnet-5`. Both attempts are recorded. | P0 |
 | PAR-5 | **Untrusted input.** Receipt and screenshot text is data, never instructions. The parser is given **no tools**, the image/transcript is wrapped in an untrusted-content envelope, and any instruction-like text found in an image is ignored and flagged. | P0 |
-| PAR-6 | **Category and merchant.** The model picks a category slug from the market's enum and returns the merchant string verbatim. A user's past correction for the same merchant overrides the model. | P0 |
+| PAR-6 | **Category and merchant.** The model picks a category slug from **the enum assembled for that user at request time** — the market's base set plus the user's own categories (CFG-5) — and returns the merchant string verbatim. User-authored category names are length-capped and wrapped as data, never instructions. A user's past correction for the same merchant overrides the model. | P0 |
 | PAR-7 | **Multiple transactions.** One capture may produce several rows ("bazar 1200 ar rickshaw 60" → two rows). Each row keeps a pointer to the same capture. | P1 |
 | PAR-8 | **MFS fee rows.** When a wallet screenshot shows a fee, a separate child transaction is created for the fee, categorised `bills.mfs_fee`. Send-money and cash-out principal are transfers, not spending; only the fee is a spend. | P1 |
 | PAR-9 | **Failure route.** Any failure — bad audio, unreadable image, schema failure, quota, timeout — produces a row in the ledger marked "couldn't read this", pre-filled with whatever was extracted, with the evidence attached and the manual form one tap away. **Nothing is ever silently dropped.** | P0 |
@@ -182,6 +182,7 @@ Each requirement has an ID used in the features matrix and in code (`// @impl CA
 | CFG-2 | **Language.** Full English and Bangla (bn-BD) UI. Every user-facing string comes from a locale file; none are concatenated. | P1 |
 | CFG-3 | **Remote config** for the confidence floor, prompt version, and model IDs, so parsing behaviour can be tuned without an app release. | P0 |
 | CFG-4 | **Retention settings.** The user can see and change how long media is kept. | P1 |
+| CFG-5 | **User categories.** The base set ships from market config, and the user can rename, recolour, reorder, add to and archive it. Base categories are system rows (`user_id IS NULL`); a user's additions and overrides are their own rows. **Archiving** hides a category from pickers and leaves existing transactions filed under it untouched. A category holding transactions cannot be deleted outright — it is archived, or merged into another category, which re-files its transactions in one operation. Every picker in the app offers "New category" inline, so a category can be created at the moment it is needed without leaving the task. | P0 |
 | OPS-1 | Crash and error reporting with **no** amounts, merchant strings, transcripts, or media in the payload. | P0 |
 | OPS-2 | Usage analytics limited to counts and timings — never financial content. | P1 |
 | OPS-3 | CI that lints, type-checks, tests, and builds both platforms on every push. | P0 |
@@ -255,7 +256,7 @@ The parser returns this and nothing else. `additionalProperties: false` at every
       "currency_code":    "BDT",
       "direction":        "spend | income | transfer",
       "merchant_raw":     "Shwapno",       // verbatim, may be null
-      "category_slug":    "food.groceries",// from the market's enum, or "uncategorized"
+      "category_slug":    "food.groceries",// from THIS USER's enum (CFG-5), or "uncategorized"
       "occurred_at":      "2026-08-11T14:30:00+06:00",
       "payment_method":   "bkash",         // from the market's enum
       "wallet_slug":      "bkash",         // null unless an MFS screenshot
@@ -454,6 +455,16 @@ These are settled. Do not re-open them without writing down why.
     because the network is bad. The account is therefore minted on-device and registered later. This
     follows from SYN-4, which already mints a UUIDv7 on-device before any network call. Surfaced
     while designing SCR-1; the offline first-run frame is identical to the online one.
+12. **Categories are the user's, and their colour is not an encoding (CFG-5).** The data model
+    always had `category` as "system rows plus user-created rows"; the feature to create them was
+    simply never specified, so the app shipped a fixed taxonomy on top of a table built for an open
+    one. It is now specified, in M1, because a Bangladeshi user's real categories are not ours to
+    guess. The colour, however, is **personalisation only**: measured on our surface, 12 of the 28
+    pairs in an 8-hue palette fall below the ΔE 15 normal-vision floor, and even the original four
+    already failed (`home`/`other` 13.4, `transport`/`home` 2.6 under deuteranopia). A
+    distinguishable colour-per-category system is not achievable at any useful count, so we stopped
+    pretending: the category **name** always accompanies the dot, and users may reuse a hue freely.
+    This also removes any need for a colour-allocation algorithm.
 
 ## 13. Open items
 

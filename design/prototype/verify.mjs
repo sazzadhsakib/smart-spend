@@ -17,7 +17,8 @@ const el = (id) => ({
   set innerHTML(v) { html = v; }, get innerHTML() { return html; },
   addEventListener: (ev, fn) => { listeners[id + ":" + ev] = fn; },
   setAttribute() {}, getAttribute: () => "false", textContent: "",
-  value: "30000", querySelector: () => null, closest: () => null,
+  value: ({ bud: "30000", amt: "1640", catname: "Chā & snacks" })[id] ?? "",
+  querySelector: () => null, closest: () => null,
 });
 globalThis.document = { getElementById: el };
 globalThis.window = globalThis;
@@ -113,7 +114,40 @@ const totalTxt = html.match(/class="total n">.*?<\/div>/s)?.[0].replace(/<[^>]+>
 console.log("     header total after a 2,000 transfer + 37 fee:", totalTxt);
 check("transfer principal excluded from the total", !/2,?000/.test(totalTxt || ""), totalTxt);
 
+console.log("\n=== inline edit (SCR-10 / REV-3) ===");
+fire({ "data-tab": "ledger" });
+const rowId = html.match(/data-row="(\d+)"/)?.[1];
+fire({ "data-row": rowId });
+check("detail sheet opens", has("What we heard") || has("What we read"));
+check("amount is editable", has('data-sheet="edit-amount"'));
+check("category is editable", has('data-sheet="pick-cat"'));
+fire({ "data-sheet": "edit-amount", "data-sheet-id": rowId });
+check("amount sheet keeps the evidence visible", has("How much was it?") && has("We read"));
+fire({ "data-act": "save-amount" });
+check("edit is marked user-owned (SYN-3)", has("We won't overwrite it"), html.match(/editnote">[^<]*/)?.[0]);
+
+console.log("\n=== categories (CFG-5) ===");
+fire({ "data-sheet": "pick-cat", "data-sheet-id": rowId });
+check("picker lists the user's own categories", has("Chā &amp; snacks") || has("Chā & snacks"));
+check("New category is in the picker", has("New category"));
+fire({ "data-act": "set-cat", "data-val": "mar-jonno", "data-row": rowId });
+check("picking a category applies it", has("Ma'r jonno"));
+check("correction memory is stated out loud (REV-7)", has("Next time we see"));
+fire({ "data-sheet": "pick-cat", "data-sheet-id": rowId });
+fire({ "data-act": "new-cat", "data-val": rowId });
+check("new-category sheet offers 8 hues", (html.match(/class="swatch"/g) || []).length === 8);
+check("it says colours may be reused", has("can share a colour"));
+fire({ "data-act": "draft-hue", "data-val": "green" });
+fire({ "data-act": "save-cat" });
+drain();
+check("new category created and applied to the row", has("Chā &amp; snacks") || has("Chā & snacks"));
+fire({ "data-tab": "settings" });
+fire({ "data-act": "open-categories" });
+check("category manager reachable from settings", has("Yours") && has("From SmartSpend"));
+check("manager states nothing is deleted", has("only archived or merged"));
+
 console.log("\n=== delete account ===");
+fire({ "data-tab": "settings" });
 fire({ "data-tab": "settings" });
 fire({ "data-sheet": "delete" });
 check("delete confirm warns there is no undo", has("can't be undone"));
