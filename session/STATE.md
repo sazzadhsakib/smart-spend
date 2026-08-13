@@ -7,7 +7,7 @@ If it disagrees with the repo, the repo wins — fix this file.
 updated: 2026-08-13
 session: 004
 milestone: M1          # M1 the spine · M2 the product · M3 ship it
-status: design-done    # M1 + everything the nav reaches. No app code exists yet.
+status: building       # design done; packages/ai is the first real code
 
 source_of_truth:
   - PRD.md                  # read this every session, first
@@ -38,7 +38,12 @@ mid_way_through: >
   deliberately NOT designed; DESIGN.md Phase 3 says design those against a running app.
 
 next_action: >
-  Scaffold the Expo app. Design no longer blocks anything and should not be extended further.
+  Scaffold the Expo app — packages/ai is done and does not block it.
+  `npx create-expo-app apps/mobile` with TypeScript, then the LOCAL capture path alone
+  (CAP-6: commit + fsync before acknowledgement, p95 <= 150 ms on a real device) before any
+  network code. packages/ai is server-side only and is wired up later, in the parse-capture
+  Edge Function - its keys must never reach the device.
+  Old step 1 below still applies:
   1) `npx create-expo-app apps/mobile --template` with TypeScript; add expo-camera, expo-audio,
      expo-sqlite, expo-task-manager, @supabase/supabase-js. tokens.ts is already generated there.
   2) Local capture path first and alone: CAP-6 (local commit + fsync before acknowledgement),
@@ -55,6 +60,7 @@ decided_this_session:
   - D-045  # PRD + matrix are source of truth; Expo; no auto-commit; no eval pipeline
   - PRD 12.11  # first launch never blocks on the network (ACC-1 amended)
   - PRD 12.12  # CFG-5 user categories in M1; category colour is personalisation, NOT an encoding
+  - PRD 12.13  # Soniox (speech) + OpenAI (extraction) behind ports; Anthropic kept as 2nd impl
 
 settled_do_not_relitigate:
   - React Native + Expo, TypeScript. ADR-0003 is closed by decision; SPK-4 cancelled.
@@ -84,6 +90,10 @@ do_not:
   - scripts/trace.mjs is legacy (indexes superseded FR-/NFR- IDs). Not a gate.
   - Do not design screens the bottom nav cannot reach yet (DESIGN.md Phase 3).
   - Do not ship an inert control in the prototype. If a screen is out of scope it gets no button.
+  - Do not put a vendor SDK, model ID, or provider-shaped type outside packages/ai/src/providers/.
+  - Do not return an unguarded Extractor. registry.ts wraps every one in guard(); that is what
+    makes redaction, the untrusted-content envelope and schema validation unskippable.
+  - Do not quote a per-capture or per-user cost. Soniox and OpenAI rates are both unconfirmed.
   - Do not hand-edit design/library/styles.css, design/library/theme.json or
     apps/mobile/src/theme/tokens.ts. All three are generated from design/tokens.json.
   - Keep the prototype's claims true: run `npm run design:verify` after touching it.

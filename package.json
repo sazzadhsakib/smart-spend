@@ -15,6 +15,10 @@
     "design:build": "node design/build-css.mjs && node design/build-ts.mjs",
     "design:check": "node design/check.mjs",
     "design": "npm run design:build && npm run design:check && npm run design:verify",
-    "design:verify": "node design/prototype/verify.mjs"
-  }
+    "design:verify": "node design/prototype/verify.mjs",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

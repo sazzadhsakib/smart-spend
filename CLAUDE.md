@@ -33,8 +33,11 @@ without both is a lost session.
 
 - **Mobile: React Native + Expo, TypeScript.** One codebase, EAS Build, both stores. (D-045)
 - **Backend: Supabase** — Postgres + FORCE RLS, Auth, Storage, Edge Functions.
-- **Parsing: Anthropic Claude API.** `claude-haiku-4-5` first, escalate once to `claude-sonnet-5`
-  on low confidence or schema failure. Strict structured outputs. Managed STT for voice.
+- **Parsing goes through two ports, never a vendor name (PAR-12).** `Transcriber` (audio →
+  transcript) and `Extractor` (image or transcript → extraction schema). Defaults: **Soniox** for
+  speech, **OpenAI** for extraction; the **Anthropic adapter stays** so the port has two
+  implementations. Model IDs live in remote config, not code. Redaction is enforced in the port
+  wrapper so an adapter cannot skip it. (D-046)
 - **No auto-commit in v1.** Every AI-written row lands `needs_review`, flagged, 1-tap confirmable.
   No normalizer gate, no confidence thresholds permitting silent writes, no eval pipeline. (D-045)
 - **Capture must never fail because the network is bad.** Outranks every other requirement.
@@ -70,8 +73,10 @@ It is not a gate and does not need to stay green.
 ## Never do
 
 - Never modify `prototypes/web-v0/` (read-only visual reference).
-- Never invent a metric, cost, or accuracy number. Anthropic prices are in `PRD.md` §10; STT
-  pricing is unquoted until a vendor contract exists — say "pending", never a guess.
+- Never invent a metric, cost, or accuracy number. **Soniox and OpenAI rates are unconfirmed**, so
+  there is currently no per-capture or per-user cost — say "pending", never a guess. The retained
+  Anthropic arithmetic in `PRD.md` §10 is not the default path.
+- Never put a vendor SDK, model ID, or provider-shaped type outside `packages/ai/src/providers/`.
 - Never add a scoped-out capability (`features-matrix.xlsx` → *Out of scope*) without recording
   the decision in `PRD.md` §12 first.
 - Never write a new standalone doc. `PRD.md`, the matrix, and `DESIGN.md` absorb changes; `docs/`

@@ -115,17 +115,18 @@ Each requirement has an ID used in the features matrix and in code (`// @impl CA
 
 | ID | Requirement | Pri |
 |---|---|---|
-| PAR-1 | **Image parse.** Receipt and screenshot images go to Claude with vision and return the extraction schema (§5). Handles thermal receipts, wallet confirmation screens, and confirmation-SMS screenshots with the same prompt. | P0 |
-| PAR-2 | **Voice parse.** Audio → managed speech-to-text (bn-BD with English code-switching) → transcript → Claude → extraction schema. The transcript is stored and shown as evidence. | P0 |
-| PAR-3 | **Strict structured output.** Claude is called with `output_config.format` and a JSON schema with `additionalProperties: false`. A response that does not validate is a parse failure, never a guess. | P0 |
-| PAR-4 | **Model escalation.** First attempt on `claude-haiku-4-5`. If the model's own confidence for `amount` is below the configured floor, or schema validation fails, retry once on `claude-sonnet-5`. Both attempts are recorded. | P0 |
+| PAR-1 | **Image parse.** Receipt and screenshot images go to the `Extractor` port with vision and return the extraction schema (§5). Handles thermal receipts, wallet confirmation screens, and confirmation-SMS screenshots with the same prompt. | P0 |
+| PAR-2 | **Voice parse.** Audio → the `Transcriber` port (Bangla with English code-switching, mixed freely within one utterance) → transcript → the `Extractor` port → extraction schema. The transcript is stored and shown as evidence. Vendor-side copies of the audio are deleted once the transcript is retrieved. | P0 |
+| PAR-3 | **Strict structured output.** Every `Extractor` adapter uses its provider's strict JSON-schema mode with `additionalProperties: false` at every level. The result is validated against §5 by us as well, in the port wrapper — a provider's word that it complied is not evidence. A response that does not validate is a parse failure, never a guess. | P0 |
+| PAR-4 | **Model escalation.** First attempt on the configured primary model. If the model's own confidence for `amount` is below the configured floor, or schema validation fails, retry **once** on the configured escalation model. Model IDs come from remote config (CFG-3), never from code. Both attempts are recorded. | P0 |
 | PAR-5 | **Untrusted input.** Receipt and screenshot text is data, never instructions. The parser is given **no tools**, the image/transcript is wrapped in an untrusted-content envelope, and any instruction-like text found in an image is ignored and flagged. | P0 |
 | PAR-6 | **Category and merchant.** The model picks a category slug from **the enum assembled for that user at request time** — the market's base set plus the user's own categories (CFG-5) — and returns the merchant string verbatim. User-authored category names are length-capped and wrapped as data, never instructions. A user's past correction for the same merchant overrides the model. | P0 |
 | PAR-7 | **Multiple transactions.** One capture may produce several rows ("bazar 1200 ar rickshaw 60" → two rows). Each row keeps a pointer to the same capture. | P1 |
 | PAR-8 | **MFS fee rows.** When a wallet screenshot shows a fee, a separate child transaction is created for the fee, categorised `bills.mfs_fee`. Send-money and cash-out principal are transfers, not spending; only the fee is a spend. | P1 |
 | PAR-9 | **Failure route.** Any failure — bad audio, unreadable image, schema failure, quota, timeout — produces a row in the ledger marked "couldn't read this", pre-filled with whatever was extracted, with the evidence attached and the manual form one tap away. **Nothing is ever silently dropped.** | P0 |
 | PAR-10 | **Provenance.** Every parsed row stores model ID, prompt version, schema version, attempt number, and STT provider, so any result can be explained later. | P0 |
-| PAR-11 | **Redaction before the vendor call.** Phone numbers masked to the last 4 digits, card numbers masked, balance lines dropped — before any image or transcript leaves our infrastructure. The unmasked value is never persisted. | P0 |
+| PAR-11 | **Redaction.** Phone numbers masked to the last 4 digits, card numbers masked (Luhn-checked, so an amount is never mistaken for a card), balance lines dropped. The unmasked value is never persisted. **Enforced in the port wrapper, not in adapters**, so a new provider cannot skip it. **For transcripts this happens before the vendor call. For images it cannot** — finding the phone number on a receipt *is* the OCR we are paying for — so the image modality is covered by redacting everything that comes back, before it is stored or logged, plus vendor-side deletion and the DPA. Stated here rather than left as an implied guarantee we do not actually provide. | P0 |
+| PAR-12 | **Provider ports.** All AI calls go through two ports — `Transcriber` (audio → transcript) and `Extractor` (image or transcript → extraction schema). No vendor SDK, model ID, or provider-shaped type appears outside an adapter. Adding or replacing a provider is one new file plus a config value, with no change to the pipeline, the schema, or the caller. At least two `Extractor` adapters exist at all times, because a port with one implementation has never been tested as a port. | P0 |
 
 ### 4.3 Review and correction — `REV`
 
@@ -208,17 +209,23 @@ Everything is a managed service. **We train nothing, host no model, and run no e
 ┌──────────────────────────────────────────────────────────┐
 │ Supabase Edge Function: parse-capture                    │
 │                                                          │
-│  audio ──▶ managed STT (bn-BD + en) ──▶ transcript       │
+│  audio ──▶ Transcriber port ──▶ transcript               │
+│              └ Soniox (REST, stt-async-v5)               │
 │                                          │               │
 │  image ──────────────────────────────────┤               │
 │                                          ▼               │
-│                        Claude Messages API               │
-│                        model: claude-haiku-4-5           │
-│                        output_config.format = schema     │
-│                        tools: none                       │
+│                     redact (PAR-11) — ALWAYS, in the     │
+│                     port wrapper, never in an adapter    │
+│                                          │               │
+│                                          ▼               │
+│                     Extractor port ──▶ extraction JSON   │
+│                       ├ OpenAI  (default)                │
+│                       └ Anthropic (second impl)          │
+│                     strict schema · no tools ·           │
+│                     untrusted-content envelope           │
 │                                          │               │
 │                   confidence low or invalid JSON?        │
-│                        retry once on claude-sonnet-5     │
+│                     retry once on the escalation model   │
 │                                          │               │
 │                                          ▼               │
 │                        insert transaction row(s)         │
@@ -226,20 +233,37 @@ Everything is a managed service. **We train nothing, host no model, and run no e
 └──────────────────────────────────────────────────────────┘
 ```
 
-### Models
+### Providers, and the ports they sit behind
 
-| Role | Model ID | Price (per MTok) | Why |
+**No vendor name appears anywhere in the pipeline except inside an adapter.** There are exactly two
+ports, and swapping a provider is a config change plus one new file.
+
+| Port | Job | Default adapter | Second impl |
 |---|---|---|---|
-| First pass, all modalities | `claude-haiku-4-5` | $1 in / $5 out | Cheapest model with vision and structured outputs. Handles the large majority of receipts and wallet screenshots. |
-| Escalation | `claude-sonnet-5` | $3 in / $15 out | Used when Haiku's amount confidence is low or its output fails schema validation. Higher-resolution vision (up to 2576 px long edge) for hard receipts. |
+| `Transcriber` | audio → transcript | **Soniox** `stt-async-v5` | — |
+| `Extractor` | image *or* transcript → extraction JSON (§5) | **OpenAI** Responses API | Anthropic Messages API |
 
-Both support vision and strict structured outputs. Prices are Anthropic's published first-party
-rates; Sonnet 5 has an introductory rate of $2 / $10 through 2026-08-31.
+**Model IDs are never hardcoded.** They come from remote config (CFG-3), so the first pass and the
+escalation model are tunable without an app or function release, and this document does not go
+stale the day a vendor ships a new model.
 
-**Speech-to-text** is a managed API supporting `bn-BD` with English code-switching, called behind a
-one-function interface so the provider can be swapped without touching the rest of the pipeline.
-Per-minute pricing is **pending a provider quote — do not quote a voice unit cost until it is
-signed.**
+**Soniox** is called over its **REST API** (`https://api.soniox.com`), not its Node SDK: that SDK
+depends on `@grpc/grpc-js`, and the Edge Function runtime is Deno, which cannot run gRPC. Batch
+flow is `POST /v1/files` → `POST /v1/transcriptions` → poll `GET /v1/transcriptions/{id}` →
+`GET /v1/transcriptions/{id}/transcript`, then **`DELETE` both** so no audio is left at the vendor.
+`language_hints: ["bn","en"]` with `enable_language_identification` covers the code-switching in
+PAR-2 — Soniox mixes languages within one utterance, which is the actual shape of Bangladeshi
+speech, not a bn-BD-only model with English leaking through.
+
+**OpenAI** is called through the official `openai` SDK using the Responses API with
+`text.format = { type: "json_schema", strict: true }`. Strict mode requires **every** property to be
+listed in `required` and `additionalProperties: false` at every level; genuinely optional fields are
+typed as unions with `null` (`["string", "null"]`) rather than omitted.
+
+**Redaction (PAR-11) lives in the port wrapper, not in the adapters.** A raw adapter is never handed
+to calling code — the registry only ever returns one wrapped in redaction, untrusted-content
+envelope, and schema validation. A new adapter therefore *cannot* forget to redact, which is the
+whole reason the seam is drawn there.
 
 ### Extraction schema
 
@@ -391,21 +415,25 @@ Actions runs lint, types, and tests on every push.
 
 ## 10. Cost
 
-Computed from Anthropic's published rates. A "capture" is one image or one voice note.
+A "capture" is one image or one voice note.
 
-| Line | Tokens | Cost |
-|---|---|---|
-| Image capture on Haiku 4.5 | ~1,600 image + 800 prompt in, ~300 out | **$0.0039** |
-| Voice capture on Haiku 4.5 (excl. STT) | ~900 in, ~300 out | **$0.0024** |
-| Escalation to Sonnet 5 (assume 15% of captures) | ~2,400 in, ~300 out | **$0.0117** each |
-| Blended per capture, image-heavy mix | | **≈ $0.005** |
-| Speech-to-text, per voice minute | — | **pending provider quote** |
+**The unit cost is currently unknown, and that is the honest state of it.** The Anthropic figures
+below were computed from published rates and were valid while Claude was the default extractor.
+Soniox and OpenAI are now the defaults, and **no price for either has been confirmed** — so there is
+no blended per-capture number and no per-user monthly number to quote.
 
-At 60 captures per user per month, Claude costs land around **$0.30 per active user per month**
-before STT. Storage and Supabase are a rounding error at 5,000 users. Full working is in the
-**Cost model** tab of `features-matrix.xlsx`.
+| Line | Status |
+|---|---|
+| Extraction, per capture — OpenAI | **pending — no confirmed rate** |
+| Speech-to-text, per voice minute — Soniox | **pending — no confirmed rate** |
+| Extraction, per capture — Anthropic *(retained, second impl)* | ~$0.005 blended, from published rates |
 
-**Cost controls in the build:** Haiku first (escalate only on need), images compressed client-side
+Do not put a cost per user in a deck, a plan, or a store listing until both vendors' rates are
+confirmed in writing. OPS-4 records tokens, model and STT seconds per parse from day one precisely
+so this table gets filled in by measurement rather than by estimate. Full working, including the
+retained Anthropic arithmetic, is in the **Cost model** tab of `features-matrix.xlsx`.
+
+**Cost controls in the build:** cheapest configured model first (escalate only on need), images compressed client-side
 before upload, one parse attempt per capture plus at most one retry, and a per-user monthly parse
 cap enforced server-side.
 
@@ -465,6 +493,16 @@ These are settled. Do not re-open them without writing down why.
     distinguishable colour-per-category system is not achievable at any useful count, so we stopped
     pretending: the category **name** always accompanies the dot, and users may reuse a hue freely.
     This also removes any need for a colour-allocation algorithm.
+13. **Soniox for speech, OpenAI for extraction, both behind ports (PAR-12).** This replaces
+    "parsing is the Anthropic Claude API" as a settled constraint. The pipeline names no vendor
+    outside an adapter, so the swap the founder asked for is a config value rather than a
+    refactor — and the **Anthropic adapter is kept**, because a port with one implementation has
+    never actually been tested as a port. Three things follow and are not optional: **model IDs
+    move to remote config** (CFG-3) so this document cannot go stale when a vendor ships a new
+    model; **redaction (PAR-11) moves into the port wrapper**, so a future adapter cannot forget
+    it; and **the unit-cost table is now unknown** (§10) until both vendors' rates are confirmed in
+    writing — the Anthropic arithmetic is retained but is no longer the default path. Soniox is
+    called over REST, not its Node SDK, which depends on gRPC and cannot run in Deno.
 
 ## 13. Open items
 
@@ -472,8 +510,9 @@ Small, and none of them block starting M1.
 
 | # | Item | Needed by |
 |---|---|---|
-| 1 | Pick the speech-to-text vendor and get a per-minute price in writing | Before the voice path is built (M1, late) |
-| 2 | Confirm data-processing terms with the STT vendor and Anthropic before real user audio is sent | Before the beta cohort (M3) |
+| 1 | **Soniox rate** per audio minute, in writing. Vendor chosen; price not confirmed | Before quoting any unit cost |
+| 1b | **OpenAI rate** for the configured extraction model, in writing, plus the model ID itself into remote config | Before quoting any unit cost |
+| 2 | Data-processing terms with **Soniox and OpenAI** — including that neither trains on our data — before real user audio or receipts are sent | Before the beta cohort (M3) |
 | 3 | Decide whether `counterparty_ref` stores the MFS TrxID as plain text or a hash — the column is immutable once data exists | Before the `transaction` migration is written (M1, early) |
 | 4 | Seed the merchant gazetteer with Bangladeshi chains | M2 |
 
