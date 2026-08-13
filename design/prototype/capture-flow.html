@@ -1,4 +1,4 @@
-<title>SmartSpend AI — capture flow prototype</title>
+<title>SmartSpend AI — prototype</title>
 <style>
 /* ───────────────────────────────────────────────────────────────
    SmartSpend — dark, typographic, money-first.
@@ -7,10 +7,10 @@
    dividers, no stripes. Type and space carry the whole screen.
    ─────────────────────────────────────────────────────────────── */
 :root {
-  --s0:#0c0e13; --s-nav:#0e1016; --s1:#151820; --s2:#1d212c; --s3:#202530;
+  --s0:#0c0e13; --s-nav:#101218; --s1:#151820; --s2:#1d212c; --s3:#202530;
   --page:#07080b;
   --t-pri:#f5f7fa; --t-sec:#e9edf5; --t-mut:#9299ab; --t-sub:#8f96a8;
-  --on-accent:#15121f; --on-review:#1f1708;
+  --on-accent:#15121f; --on-review:#1f1708; --on-positive:#0b1f19;
   --accent:#b7a2ff; --positive:#83dfc6; --destructive:#ff7d8d;
   --hair:rgba(245,247,250,.07); --hair-2:rgba(245,247,250,.12);
   --queued:#8fa2c9; --processing:#b7a2ff; --review:#ffca7a; --confirmed:#83dfc6;
@@ -101,11 +101,16 @@ body{
 .cdot--home{background:var(--cat-home)}.cdot--other{background:var(--cat-other)}
 .cdot--ghost{background:var(--t-sub);opacity:.5}
 
+/* Fee child: indented and quieter, visually owned by the row above (PAR-8). */
+.txn--child .open{padding-left:var(--sp5)}
+.txn--child .name{font-size:15px;font-weight:400;color:var(--t-mut)}
+
 /* Money cell: check mark sits BEFORE the number, inside the right-aligned cell,
    so the number's right edge never moves between states. */
 .money{display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .val{font-size:21px;line-height:24px;font-weight:560;text-align:right}
 .val--income{color:var(--positive)}
+.val--transfer{color:var(--t-mut)}
 .val--muted{color:var(--t-sub);font-weight:500}
 .val--unsettled{padding-bottom:3px;box-shadow:0 1.5px 0 var(--review)}
 
@@ -115,7 +120,7 @@ body{
 .mark.done{background:var(--confirmed);border-color:var(--confirmed);color:var(--on-accent)}
 
 .tag{font-size:12px;font-weight:600;color:var(--review)}
-.tag--queued{color:var(--queued)}.tag--proc{color:var(--processing)}
+.tag--queued{color:var(--queued)}.tag--proc{color:var(--processing)}.tag--fail{color:var(--destructive)}
 .spin{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .shim{display:inline-block;border-radius:5px;background:linear-gradient(90deg,var(--s2) 25%,var(--s3) 37%,var(--s2) 63%);background-size:400% 100%;animation:sh 1.4s ease infinite}
 @keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
@@ -124,7 +129,9 @@ body{
 /* ── spend trend: daily bars, one hue ─────────────────────── */
 /* Bars not a curve: a curve interpolates through zero-spend days and implies
    spending that never happened. Unconfirmed stacks on top, separated by a
-   luminance step (3.39:1 vs surface, computed) + a 2px gap — survives greyscale. */
+   luminance step (3.39:1 vs surface, computed) + a 2px gap — survives greyscale.
+   Days 10 and 11 are DERIVED from the live rows, so the bars and the header
+   total can never disagree. */
 .trend{display:grid;gap:var(--sp2);padding:0 var(--sp6) var(--sp2)}
 .trend-plot{position:relative;height:48px;display:flex;align-items:flex-end;gap:2px}
 .tday{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%;
@@ -146,38 +153,118 @@ body{
 /* ── capture ──────────────────────────────────────────────── */
 .capture{position:absolute;inset:0;background:var(--s0);display:grid;grid-template-rows:auto 1fr auto;z-index:5;animation:rise .28s var(--ease)}
 @keyframes rise{from{transform:translateY(16px);opacity:0}}
+.capture--photo{background:radial-gradient(120% 80% at 50% 44%,var(--s2),var(--s0) 74%)}
 .capture::before{content:"";position:absolute;left:50%;top:38%;width:320px;height:320px;transform:translate(-50%,-50%);
   background:radial-gradient(circle,rgba(183,162,255,.14),transparent 70%);filter:blur(20px);pointer-events:none}
-.cap-top{display:flex;justify-content:flex-end;padding:var(--sp5) var(--sp5) 0}
+.capture--photo::before{display:none}
+.cap-top{display:flex;justify-content:space-between;align-items:center;padding:var(--sp5) var(--sp5) 0;gap:var(--sp3);position:relative;z-index:2}
 .cap-mid{display:grid;place-content:center;justify-items:center;gap:var(--sp6);text-align:center;padding:0 var(--sp8);position:relative}
 .cap-hint{color:var(--t-mut);font-size:18px;margin:0;letter-spacing:-.01em}
+.cap-hint small{display:block;color:var(--t-sub);font-size:14px;margin-top:6px}
 .cap-time{color:var(--t-sub);font-size:13px;margin:0;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.cap-bot{display:flex;justify-content:center;gap:var(--sp4);padding:0 var(--sp8) var(--sp12)}
+.cap-timer{font-size:21px;font-weight:560;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.cap-bot{display:grid;justify-items:center;gap:var(--sp4);padding:0 var(--sp6) var(--sp12);position:relative;z-index:2}
+
+/* Segmented control. The selected pill is a text-alpha fill (1.43:1 against the
+   track) plus a label colour change — surface.3 on surface.2 is 1.05:1, which is
+   invisible, and the surface ramp may never be the sole encoding of state. */
+.seg{display:inline-flex;padding:3px;gap:3px;border-radius:var(--r-full);background:var(--s2);border:1px solid var(--hair)}
+.seg button{min-height:34px;padding:0 var(--sp4);border:0;cursor:pointer;border-radius:var(--r-full);
+  background:none;color:var(--t-mut);font-family:inherit;font-size:13px;font-weight:600}
+.seg button[aria-pressed="true"]{background:rgba(245,247,250,.12);color:var(--t-pri)}
 
 .mic{width:104px;height:104px;border-radius:var(--r-full);border:0;cursor:pointer;
   background:var(--accent);color:var(--on-accent);display:grid;place-items:center;
-  transition:transform .14s var(--ease),background .2s var(--ease);
+  transition:transform .14s var(--ease);
   box-shadow:0 12px 40px -8px rgba(183,162,255,.55)}
 .mic:active{transform:scale(.93)}
-/* Recording stays ACCENT. Destructive is reserved for discard + failed
-   capture, so red here would make "recording" and "broken" the same colour.
-   The state is carried by the glyph (mic -> stop), the wave, the timer and
-   the pulse - four cues, none of them hue. */
+/* Recording stays ACCENT. Destructive is reserved for discard + failed capture,
+   so red here would make "recording" and "broken" the same colour. The state is
+   carried by the glyph (mic → stop), the level meter, the timer and the pulse —
+   four cues, none of them hue. */
 .mic[data-rec="true"]{animation:pulse 1.7s var(--ease) infinite}
 @keyframes pulse{0%{box-shadow:0 12px 40px -8px rgba(183,162,255,.55),0 0 0 0 rgba(183,162,255,.45)}70%{box-shadow:0 12px 40px -8px rgba(183,162,255,.55),0 0 0 26px rgba(183,162,255,0)}100%{box-shadow:0 12px 40px -8px rgba(183,162,255,.55),0 0 0 0 rgba(183,162,255,0)}}
 
 .wave{display:flex;align-items:center;gap:4px;height:36px}
 .wave i{width:3px;border-radius:2px;background:var(--accent);animation:w 1.05s ease-in-out infinite}
 @keyframes w{0%,100%{height:5px}50%{height:34px}}
+.wave--idle i{height:3px!important;background:rgba(245,247,250,.14);animation:none}
 
-.alt{width:48px;height:48px;border-radius:var(--r-md);cursor:pointer;display:grid;place-items:center;
-  background:rgba(245,247,250,.05);color:var(--t-mut);border:1px solid var(--hair-2)}
-.iconbtn{width:40px;height:40px;border-radius:var(--r-full);background:rgba(245,247,250,.05);border:0;color:var(--t-mut);cursor:pointer;display:grid;place-items:center}
+/* Round control that sits on top of a camera feed, where the surface tokens
+   cannot be relied on for contrast. */
+.glass{width:44px;height:44px;border-radius:var(--r-full);border:0;cursor:pointer;display:grid;place-items:center;
+  background:rgba(12,14,19,.62);color:var(--t-pri);backdrop-filter:blur(8px)}
+.glass--thumb{overflow:hidden;background:var(--s2);padding:5px}
+.lib{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:100%}
+.lib i{aspect-ratio:1;background:var(--s3);display:block;border-radius:1px}
+.lib i:nth-child(3n){background:rgba(245,247,250,.14)}
+
+/* Corner brackets, not a closed rectangle — a full frame reads as a required
+   crop, and the parser does not need one. */
+.vf{position:relative;display:grid;place-items:center;overflow:hidden}
+.crop{position:absolute;inset:var(--sp6) var(--sp5);pointer-events:none}
+.crop span{position:absolute;width:26px;height:26px;border:2px solid rgba(245,247,250,.55)}
+.crop span:nth-child(1){top:0;left:0;border-width:2px 0 0 2px;border-radius:var(--r-xs) 0 0 0}
+.crop span:nth-child(2){top:0;right:0;border-width:2px 2px 0 0;border-radius:0 var(--r-xs) 0 0}
+.crop span:nth-child(3){bottom:0;left:0;border-width:0 0 2px 2px;border-radius:0 0 0 var(--r-xs)}
+.crop span:nth-child(4){bottom:0;right:0;border-width:0 2px 2px 0;border-radius:0 0 var(--r-xs) 0}
+
+/* Stand-in for the camera feed. */
+.receipt{width:62%;padding:var(--sp4) var(--sp3);border-radius:3px;display:grid;gap:7px;
+  background:rgba(245,247,250,.86);transform:rotate(-2.5deg);
+  box-shadow:0 24px 50px -18px rgba(3,4,6,.85)}
+.receipt i{display:block;height:5px;border-radius:2px;background:rgba(12,14,19,.55)}
+.shot .receipt{transform:rotate(-1.2deg);width:72%}
+
+.shutter{width:68px;height:68px;border-radius:var(--r-full);cursor:pointer;background:transparent;
+  border:3px solid var(--t-pri);padding:4px;transition:transform .14s var(--ease)}
+.shutter span{display:block;width:100%;height:100%;border-radius:var(--r-full);background:var(--t-pri)}
+.shutter:active{transform:scale(.92)}
 
 .saved{display:grid;justify-items:center;gap:var(--sp4);text-align:center;animation:pop .34s var(--ease)}
 @keyframes pop{from{transform:scale(.88);opacity:0}}
 .saved-ring{width:84px;height:84px;border-radius:var(--r-full);display:grid;place-items:center;
   background:rgba(131,223,198,.14);color:var(--confirmed);box-shadow:0 0 0 1px rgba(131,223,198,.25)}
+
+/* ── budget ───────────────────────────────────────────────── */
+.meter{display:grid;gap:var(--sp3)}
+.meter-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp4)}
+.meter-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp4);font-size:13px;color:var(--t-sub)}
+.meter-foot.alert{color:var(--review)}
+.bar{height:8px;border-radius:var(--r-full);background:rgba(245,247,250,.07);overflow:hidden;display:flex}
+.bar i{height:100%;display:block;transition:width .3s var(--ease)}
+.bar .c{background:var(--accent)}
+/* Unconfirmed shows in the bar but never fires the alert — an alert triggered by
+   a number the model may have got wrong is what makes people delete the app. */
+.bar .u{background:repeating-linear-gradient(45deg,rgba(183,162,255,.55) 0 4px,transparent 4px 8px)}
+.bar.over .c{background:var(--review)}
+.big{font-size:28px;line-height:34px;font-weight:620;letter-spacing:-.03em}
+
+/* ── settings ─────────────────────────────────────────────── */
+.srow{display:flex;align-items:center;justify-content:space-between;gap:var(--sp4);width:100%;
+  min-height:44px;padding:var(--sp3) 0;background:none;border:0;cursor:pointer;font-family:inherit;
+  text-align:left;color:var(--t-pri);font-size:15px}
+.srow+.srow{box-shadow:inset 0 1px 0 var(--hair)}
+.srow .v{color:var(--t-sub);font-size:13px;display:flex;align-items:center;gap:6px}
+.srow small{display:block;font-size:13px;color:var(--t-sub);margin-top:2px;font-weight:400}
+.grouplab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--t-sub);margin:var(--sp8) 0 var(--sp2)}
+
+/* State is the knob's POSITION first, the track colour second, so it survives
+   greyscale. The knob inverts when on: white on this light violet is 2.03:1,
+   under the 3:1 floor; on-accent ink is 8.46:1. */
+.switch{width:46px;height:28px;flex:none;padding:3px;cursor:pointer;border:0;border-radius:var(--r-full);
+  background:rgba(245,247,250,.14);transition:background .2s var(--ease)}
+.switch::after{content:"";display:block;width:22px;height:22px;border-radius:var(--r-full);
+  background:var(--t-pri);transition:transform .2s var(--ease),background .2s var(--ease)}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{transform:translateX(18px);background:var(--on-accent)}
+
+.opt{display:flex;align-items:center;justify-content:space-between;gap:var(--sp4);width:100%;min-height:44px;
+  padding:var(--sp3) 0;background:none;border:0;cursor:pointer;text-align:left;font-family:inherit;
+  font-size:15px;color:var(--t-pri)}
+.opt+.opt{box-shadow:inset 0 1px 0 var(--hair)}
+.opt[aria-checked="true"]{color:var(--accent)}
+.opt small{display:block;font-size:13px;color:var(--t-sub);margin-top:2px}
 
 /* ── chrome ───────────────────────────────────────────────── */
 .fab{position:absolute;right:var(--sp6);bottom:96px;width:62px;height:62px;border-radius:var(--r-full);
@@ -197,32 +284,54 @@ body{
 .banner{display:flex;align-items:center;gap:var(--sp2);padding:var(--sp2) var(--sp6);font-size:12.5px;color:var(--queued)}
 .banner i{width:5px;height:5px;border-radius:var(--r-full);background:currentColor;flex:none}
 
-.toast{position:absolute;left:var(--sp5);right:var(--sp5);bottom:92px;z-index:8;
+/* Undo is a 10 s window, so the window is drawn. A bare "Undo" makes the user
+   guess how long they have, and guessing wrong on a delete is the one mistake
+   this app must not ask them to make twice. */
+.toast{position:absolute;left:var(--sp5);right:var(--sp5);bottom:92px;z-index:8;overflow:hidden;
   background:rgba(32,37,48,.94);backdrop-filter:blur(12px);border:1px solid var(--hair-2);border-radius:var(--r-md);
   padding:var(--sp3) var(--sp4);display:flex;align-items:center;justify-content:space-between;gap:var(--sp3);
   font-size:13px;animation:rise .24s var(--ease)}
 .toast button{background:none;border:0;color:var(--accent);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.toast .timer{position:absolute;bottom:0;left:0;height:2px;background:var(--accent);opacity:.55;animation:drain 4.2s linear forwards}
+@keyframes drain{from{width:100%}to{width:0}}
 
 .scrim{position:absolute;inset:0;background:rgba(7,8,11,.7);backdrop-filter:blur(3px);z-index:9;animation:fade .2s var(--ease)}
 @keyframes fade{from{opacity:0}}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--s1);
   border-top:1px solid rgba(183,162,255,.22);
   border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--sp5) var(--sp6) var(--sp8);
-  box-shadow:0 -1px 0 var(--hair-2);animation:up .3s var(--ease)}
+  box-shadow:0 -1px 0 var(--hair-2);animation:up .3s var(--ease);max-height:82%;overflow-y:auto}
 @keyframes up{from{transform:translateY(100%)}}
+/* The accent on a sheet edge means "the app is being helpful here". A delete
+   confirm is not that moment, so it drops the tint. */
+.sheet.plain{border-top-color:var(--hair-2)}
+.sheet.plain .grab{background:var(--hair-2)}
 .grab{width:34px;height:4px;border-radius:var(--r-full);background:rgba(183,162,255,.4);margin:0 auto var(--sp6)}
+.sh-t{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.01em;margin:0 0 var(--sp2)}
+.sh-p{margin:0;color:var(--t-mut);font-size:15px;line-height:22px}
 .ev{background:rgba(183,162,255,.08);border-radius:var(--r-md);padding:var(--sp4);display:grid;gap:var(--sp3);
   border-left:2px solid var(--accent)}
+.ev.expired{background:rgba(245,247,250,.04);border-left-color:var(--hair-2)}
 .ev-q{color:var(--t-sec);font-size:15px;margin:0}
 .catchip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:var(--r-full);
   background:rgba(183,162,255,.14);color:var(--accent);font-size:13px;font-weight:600}
 .kv{display:flex;justify-content:space-between;gap:var(--sp4);font-size:14.5px;padding:var(--sp3) 0}
 .kv+.kv{box-shadow:inset 0 1px 0 var(--hair)}
 .kv span:first-child{color:var(--t-sub)}
+.amountf{display:flex;align-items:baseline;justify-content:center;gap:var(--sp2);padding:var(--sp5) 0}
+.amountf b{font-size:26px;font-weight:500;color:var(--t-sub)}
+.amountf input{background:none;border:0;padding:0;font-family:inherit;width:6ch;color:var(--t-pri);
+  font-variant-numeric:tabular-nums;font-size:56px;line-height:58px;font-weight:600;letter-spacing:-.05em;text-align:left}
+.amountf input:focus{outline:none}
 .btn{min-height:48px;border-radius:var(--r-md);cursor:pointer;font-family:inherit;font-size:15px;font-weight:600;
   display:flex;align-items:center;justify-content:center;gap:var(--sp2);border:0}
 .btn--pri{background:var(--accent);color:var(--on-accent)}
 .btn--gho{background:rgba(245,247,250,.05);color:var(--t-sec);border:1px solid var(--hair-2)}
+.btn--des{background:var(--destructive);color:#180b0e}
+
+.state{display:grid;justify-items:center;text-align:center;gap:var(--sp3);padding:var(--sp12) var(--sp6)}
+.state-ic{width:56px;height:56px;display:grid;place-items:center;border-radius:var(--r-full);
+  background:rgba(245,247,250,.05);color:var(--t-mut)}
 
 /* ── rail ─────────────────────────────────────────────────── */
 .rail{width:400px;max-width:100%;display:grid;gap:var(--sp3)}
@@ -247,8 +356,8 @@ body{
 </style>
 
 <header class="masthead">
-  <h1>Capture flow</h1>
-  <p>The one flow that has to feel like a single gesture.</p>
+  <h1>SmartSpend</h1>
+  <p>All three tabs are live. Capture by voice or camera, confirm, and watch the budget follow.</p>
 </header>
 
 <div class="device" role="application" aria-label="SmartSpend prototype">
@@ -260,8 +369,9 @@ body{
   <h2>Try this</h2>
   <ol class="steps">
     <li><span>Tap the <b>mic</b>, then tap again to stop — as if saying <span class="bn">"চাল আর ডিম, দেড় হাজার"</span></span></li>
-    <li><span>It saves <b>instantly</b>, then parses in the background</span></li>
+    <li><span>It saves <b>instantly</b>, then parses in the background. Switch to <b>Photo</b> to shoot a receipt instead.</span></li>
     <li><span>Tap the <b>amber ring</b> to confirm — it clears in the same frame</span></li>
+    <li><span>Open <b>Budget</b>: the hatched part of the bar is spend nobody has confirmed. Confirm a row and watch it turn solid.</span></li>
     <li><span>Turn on <b>Offline</b> and capture again. Nothing about capture changes.</span></li>
   </ol>
   <div class="controls">
@@ -280,39 +390,83 @@ body{
     mic:'<path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/>',
     check:'<path d="M20 6 9 17l-5-5"/>',
     load:'<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
-    cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    cam:'<path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7l1.2-2h7.2l1.2 2h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5Z"/><circle cx="12" cy="12.5" r="3.4"/>',
+    bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
     plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',
     close:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    back:'<path d="m15 18-6-6 6-6"/>',
+    chev:'<path d="m9 18 6-6-6-6"/>',
     list:'<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/>',
     chart:'<path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/>',
-    cog:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'
+    cog:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    play:'<path d="M8 5v14l11-7Z"/>'
   };
   const I = (n, s = 20, w = 1.9, c = "") =>
     `<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
-  const money = (n) => `<span class="cur">৳</span>${n.toLocaleString("en-US")}`;
+  const money = (n) => `<span class="cur">৳</span>${Math.round(n).toLocaleString("en-US")}`;
 
-  const RESULTS = [
+  // ── data ────────────────────────────────────────────────────────────────
+  const VOICE = [
     { name:"কাঁচা বাজার", bn:true, cat:"kacha bazar", cls:"food", amount:1500, said:"চাল আর ডিম, দেড় হাজার" },
     { name:"Shwapno", bn:false, cat:"groceries", cls:"food", amount:1250, said:"Shwapno theke baaro sho poncash" },
     { name:"CNG — Mirpur", bn:false, cat:"cng / auto", cls:"transport", amount:220, said:"CNG te dui sho bish" }
+  ];
+  // Photo results. The third is a wallet screenshot: the principal is a TRANSFER
+  // and never counts as spending — only the fee child does (PAR-8). That is what
+  // stops a ৳2,000 send-money inflating the month.
+  const PHOTO = [
+    { name:"Shwapno", cat:"groceries", cls:"food", amount:1840, read:"Receipt · 11 items" },
+    { name:"DESCO prepaid", cat:"utilities", cls:"home", amount:2400, read:"Receipt · meter top-up" },
+    { name:"bKash — send money", cat:"transfer · not spending", cls:"other", amount:2000, transfer:true,
+      read:"Screenshot · TrxID BQ4•••••", child:{ name:"bKash charge", cat:"mfs charge", cls:"other", amount:37 } }
   ];
 
   const seed = () => ([
     { id:2, state:"confirmed", name:"Pathao", cat:"ride-hailing", time:"11:02", cls:"transport", amount:180, day:"Today" },
     { id:3, state:"review", name:"Star Kabab", cat:"eating out", time:"9:15", cls:"food", amount:640, day:"Today", said:"Star Kabab e chhoy sho chollish" },
     { id:4, state:"confirmed", name:"DESCO prepaid", cat:"utilities", time:"18:41", cls:"home", amount:3200, day:"Yesterday" },
-    { id:5, state:"confirmed", name:"bKash charge", cat:"mfs charge", time:"18:41", cls:"other", amount:37, day:"Yesterday" }
+    { id:5, state:"confirmed", name:"bKash charge", cat:"mfs charge", time:"18:41", cls:"other", amount:37, day:"Yesterday", child:true }
   ]);
 
-  let st = { view:"ledger", cap:"armed", online:true, rows:seed(), nextId:6, ri:0, toast:null, sheet:null, secs:0, lastOk:null, pick:null };
+  // Days 1-9 are history. Days 10 and 11 are derived from the live rows below,
+  // so the header total and the trend can never disagree: 8,790 + 4,057 = 12,847.
+  const HISTORY = [
+    {d:1,v:3200},{d:2,v:480},{d:3,v:0},{d:4,v:1250},{d:5,v:760},
+    {d:6,v:1900,u:250},{d:7,v:290},{d:8,v:0},{d:9,v:910,u:480}
+  ];
+  const HIST_TOTAL = HISTORY.reduce((a,x)=>a+x.v,0);
+  const HIST_UNCONF = HISTORY.reduce((a,x)=>a+(x.u||0),0);
+  const DAYS_IN_MONTH = 31, TODAY = 11, YESTERDAY = 10;
+
+  const DEFAULTS = () => ({
+    tab:"ledger", view:"ledger", mode:"voice", cap:"armed", online:true,
+    rows:seed(), nextId:6, vi:0, pi:0, toast:null, sheet:null, secs:0, lastOk:null, pick:null, from:"ledger",
+    budget:25000, lock:true, lang:"English", audioKeep:"7 days", photoKeep:"180 days"
+  });
+  let st = DEFAULTS();
+
   const timers = new Set();
   const after = (ms, fn) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
 
+  // ── derived ─────────────────────────────────────────────────────────────
+  const dayRows = (d) => st.rows.filter(r => r.day === d);
+  const sum = (rs) => rs.filter(r => r.amount && !r.transfer).reduce((a, r) => a + r.amount, 0);
+  const unconfIn = (d) => sum(dayRows(d).filter(r => r.state === "review"));
   const flagged = () => st.rows.filter(r => r.state === "review").length;
-  const total = () => st.rows.filter(r => r.state !== "queued" && r.amount).reduce((a, r) => a + r.amount, 0);
+  const total = () => HIST_TOTAL + sum(st.rows);
+  const unconfirmed = () => HIST_UNCONF + sum(st.rows.filter(r => r.state === "review"));
+  const confirmedSpend = () => total() - unconfirmed();
 
+  function series() {
+    return HISTORY.concat([
+      { d:YESTERDAY, v:sum(dayRows("Yesterday")), u:unconfIn("Yesterday") },
+      { d:TODAY,     v:sum(dayRows("Today")),     u:unconfIn("Today") }
+    ]);
+  }
+
+  // ── row ─────────────────────────────────────────────────────────────────
   function row(r) {
     const pend = r.state === "processing" || r.state === "queued";
     let second, val, mark = "";
@@ -328,17 +482,18 @@ body{
       val = `<span class="val val--unsettled n">${money(r.amount)}</span>`;
       mark = `<span class="mark">${I("check",13,3)}</span>`;
     } else {
-      second = `<span class="cdot cdot--${r.cls}"></span><span>${r.cat} · ${r.time}</span>`;
-      val = `<span class="val n">${money(r.amount)}</span>`;
+      second = `<span class="cdot cdot--${r.cls}"></span><span>${r.cat}${r.time ? " · " + r.time : ""}</span>`;
+      val = `<span class="val ${r.transfer ? "val--transfer" : ""} n">${money(r.amount)}</span>`;
     }
+    if (r.child) second = "";
 
     const label = pend ? "pending" : r.amount + " taka";
     // Two sibling buttons, never nested — tapping the name opens the detail,
     // tapping the money confirms (or opens, when there is nothing to confirm).
-    return `<div class="txn">
+    return `<div class="txn ${r.child ? "txn--child" : ""}">
       <button class="open" data-row="${r.id}" aria-label="${r.name || "Capture"}, ${label}, ${r.state}">
         <span class="name ${r.bn ? "bn" : ""}" ${pend ? 'style="color:var(--t-mut)"' : ""}>${pend ? (r.state === "queued" ? "Waiting for network" : "Reading this…") : r.name}</span>
-        <span class="sub2">${second}</span>
+        ${second ? `<span class="sub2">${second}</span>` : ""}
       </button>
       <button class="money" ${r.state === "review" ? `data-ok="${r.id}" aria-label="Confirm ${r.name}, ${r.amount} taka"` : `data-row="${r.id}" aria-label="${label}"`}>
         ${mark}${val}
@@ -346,53 +501,56 @@ body{
     </div>`;
   }
 
-
-  // Illustrative daily series. Days 1-11 of August; sums to the 12,847 in the
-  // header so the chart and the number can never disagree on screen.
-  const DAILY = [
-    {d:1,v:3200},{d:2,v:480},{d:3,v:0},{d:4,v:1250},{d:5,v:760},
-    {d:6,v:1900,u:250},{d:7,v:290},{d:8,v:0},{d:9,v:910,u:480},
-    {d:10,v:3237},{d:11,v:820,u:640}
-  ];
-  const DAYS_IN_MONTH = 31, TODAY = 11, MONTHLY_BUDGET = 35000;
-
   function trend() {
-    const max = Math.max(...DAILY.map(x => x.v)) || 1;
-    const pace = MONTHLY_BUDGET / DAYS_IN_MONTH;
+    const S = series();
+    const max = Math.max(...S.map(x => x.v), 1);
+    const pace = st.budget ? st.budget / DAYS_IN_MONTH : 0;
     const bars = Array.from({ length: DAYS_IN_MONTH }, (_, i) => {
-      const day = i + 1, rec = DAILY.find(x => x.d === day);
-      if (day > TODAY) return `<button class="tday tday--future" tabindex="-1" aria-hidden="true"><span class="tseg"></span></button>`;
+      const day = i + 1, rec = S.find(x => x.d === day);
+      if (day > TODAY) return `<span class="tday tday--future" aria-hidden="true"><span class="tseg"></span></span>`;
       if (!rec || rec.v === 0) return `<button class="tday tday--empty" data-day="${day}" aria-label="Aug ${day}, nothing spent"><span class="tseg"></span></button>`;
-      const conf = rec.v - (rec.u || 0);
       const h = (rec.v / max) * 48;
       const uh = rec.u ? Math.max((rec.u / max) * 48, 3) : 0;
       const ch = Math.max(h - uh, 2);
       return `<button class="tday ${day === TODAY ? "tday--today" : ""}" data-day="${day}"
+        aria-pressed="${st.pick === day}"
         aria-label="Aug ${day}, ${rec.v} taka${rec.u ? `, ${rec.u} not yet confirmed` : ""}">
         ${rec.u ? `<span class="tseg tseg--u" style="height:${uh}px"></span>` : ""}
         <span class="tseg tseg--c" style="height:${ch}px"></span>
       </button>`;
     }).join("");
-    const paceY = 48 - (pace / max) * 48;
+    const paceLine = pace ? `<div class="tpace" style="top:${48 - (pace / max) * 48}px"><span>daily budget</span></div>` : "";
+    const picked = st.pick && S.find(x => x.d === st.pick);
     return `<div class="trend">
-      <div class="trend-plot">
-        ${bars}
-        <div class="tpace" style="top:${paceY}px"><span>daily budget</span></div>
-      </div>
+      <div class="trend-plot">${bars}${paceLine}</div>
       <div class="taxis"><span>Aug 1</span><span class="tkey"><i></i>not yet confirmed</span><span>today</span></div>
-      <div class="treadout" id="treadout">${st.pick ? `Aug ${st.pick} — ${money((DAILY.find(x=>x.d===st.pick)||{v:0}).v)}` : ""}</div>
+      <div class="treadout">${picked ? `Aug ${st.pick} — ${money(picked.v)}${picked.u ? ` · ${money(picked.u)} not checked` : ""}` : ""}</div>
     </div>`;
   }
 
+  const nav = (active) => {
+    const f = flagged();
+    const item = (id, icon, label, badge) =>
+      `<button data-tab="${id}" ${active === id ? 'aria-current="page"' : ""}>${I(icon,21)}${label}${badge ? `<span class="badge">${badge}</span>` : ""}</button>`;
+    return `<nav class="nav">
+      ${item("ledger","list","Ledger", f)}
+      ${item("budget","chart","Budget")}
+      ${item("settings","cog","Settings")}
+    </nav>`;
+  };
+
+  const fab = () => `<button class="fab" data-act="open-capture" aria-label="Capture a spend">${I("mic",27,2.2)}</button>`;
+
+  // ── ledger ──────────────────────────────────────────────────────────────
   function ledger() {
     const body = ["Today", "Yesterday"].map(d => {
-      const rs = st.rows.filter(r => r.day === d);
+      const rs = dayRows(d);
       if (!rs.length) return "";
-      const sum = rs.filter(r => r.amount).reduce((a, r) => a + r.amount, 0);
-      return `<div class="dayhead"><span class="d">${d}</span><span class="s n">${money(sum)}</span></div>
+      return `<div class="dayhead"><span class="d">${d}</span><span class="s n">${money(sum(rs))}</span></div>
               <div class="rule"></div>${rs.map(row).join("")}`;
     }).join("");
     const f = flagged();
+    const empty = st.rows.length === 0;
     return `
       ${st.online ? "" : `<div class="banner"><i></i>Offline — saving to your phone</div>`}
       <div class="head">
@@ -404,15 +562,104 @@ body{
         </div>
       </div>
       ${trend()}
-      <div class="scroll">${body}</div>
-      <button class="fab" id="fab" aria-label="Capture a spend">${I("mic",27,2.2)}</button>
-      <nav class="nav">
-        <button aria-current="page">${I("list",21)}Ledger${f ? `<span class="badge">${f}</span>` : ""}</button>
-        <button>${I("chart",21)}Budget</button>
-        <button>${I("cog",21)}Settings</button>
-      </nav>`;
+      <div class="scroll">${empty ? emptyLedger() : body}</div>
+      ${fab()}
+      ${nav("ledger")}`;
   }
 
+  const emptyLedger = () => `<div class="state">
+      <div class="state-ic">${I("mic",26)}</div>
+      <p style="margin:0;font-size:17px;font-weight:600">Nothing here yet</p>
+      <p style="margin:0;color:var(--t-mut);max-width:26ch">Tap the button and say what you spent. You don't have to type anything.</p>
+      <button class="btn btn--pri" data-act="open-capture" style="margin-top:var(--sp3);padding:0 var(--sp5)">Say a spend</button>
+    </div>`;
+
+  // ── budget ──────────────────────────────────────────────────────────────
+  function budget() {
+    if (!st.budget) return `
+      <div class="head"><div class="eyebrow">Budget</div></div>
+      <div class="scroll"><div class="state">
+        <div class="state-ic">${I("chart",26)}</div>
+        <p style="margin:0;font-size:17px;font-weight:600">No budget yet</p>
+        <p style="margin:0;color:var(--t-mut);max-width:28ch">Set one monthly number. You can change it whenever.</p>
+        <button class="btn btn--pri" data-sheet="budget-set" style="margin-top:var(--sp3);padding:0 var(--sp5)">Set a budget</button>
+      </div></div>${fab()}${nav("budget")}`;
+
+    const conf = confirmedSpend(), unc = unconfirmed(), spent = conf + unc;
+    const cw = Math.min(100, (conf / st.budget) * 100);
+    const uw = Math.min(100 - cw, (unc / st.budget) * 100);
+    const over = conf > st.budget;
+    // The threshold reads CONFIRMED spend only. Unconfirmed shows in the bar but
+    // must never fire the alert.
+    const alert = over || conf >= st.budget * 0.9;
+    const left = st.budget - spent;
+
+    const cats = [
+      { name:"Eating out", cls:"food", spent:6200, limit:6000 },
+      { name:"Ride-hailing", cls:"transport", spent:2840, limit:5000 },
+      { name:"Utilities", cls:"home", spent:3237, limit:4000 }
+    ].map(c => `<div class="meter" style="margin-top:var(--sp5)">
+        <div class="meter-head">
+          <span style="font-size:18px;font-weight:520;display:flex;align-items:center;gap:8px"><span class="cdot cdot--${c.cls}"></span>${c.name}</span>
+          <span style="font-size:13px;color:var(--t-sub)"><span class="n">${money(c.spent)}</span> of <span class="n">${money(c.limit)}</span></span>
+        </div>
+        <div class="bar ${c.spent > c.limit ? "over" : ""}"><i class="c" style="width:${Math.min(100,(c.spent/c.limit)*100)}%"></i></div>
+      </div>`).join("");
+
+    return `
+      <div class="head" style="padding-bottom:var(--sp4)"><div class="eyebrow">Budget · August</div></div>
+      <div class="scroll">
+        <div class="meter">
+          <div class="meter-head">
+            <span class="big n">${money(spent)}</span>
+            <button class="srow" data-sheet="budget-set" style="width:auto;min-height:0;padding:0;font-size:13px;color:var(--t-sub)">of <span class="n" style="margin:0 4px">${money(st.budget)}</span>${I("chev",14,2)}</button>
+          </div>
+          <div class="bar ${over ? "over" : ""}"><i class="c" style="width:${cw}%"></i><i class="u" style="width:${uw}%"></i></div>
+          <div class="meter-foot ${alert ? "alert" : ""}">
+            <span class="n">${left >= 0 ? `${money(left)} left` : `${money(-left)} over`}</span>
+            <span>20 days to go</span>
+          </div>
+        </div>
+        ${unc > 0 ? `<div style="display:flex;align-items:center;gap:7px;margin-top:var(--sp3)">
+          <span style="width:12px;height:8px;border-radius:2px;background:repeating-linear-gradient(45deg,rgba(183,162,255,.55) 0 4px,transparent 4px 8px)"></span>
+          <span style="font-size:13px;color:var(--t-sub)"><span class="n">${money(unc)}</span> not checked yet — it doesn't trigger the alert</span>
+        </div>` : ""}
+        <p class="grouplab">By category</p>
+        ${cats}
+      </div>
+      ${fab()}${nav("budget")}`;
+  }
+
+  // ── settings ────────────────────────────────────────────────────────────
+  function settings() {
+    const r = (label, sub, value, attrs) =>
+      `<button class="srow" ${attrs}><span>${label}${sub ? `<small>${sub}</small>` : ""}</span>
+        <span class="v">${value ?? ""}${I("chev",15,2)}</span></button>`;
+    return `
+      <div class="head" style="padding-bottom:var(--sp4)"><div class="eyebrow">Settings</div></div>
+      <div class="scroll">
+        <p class="grouplab" style="margin-top:0">This phone</p>
+        <div class="srow">
+          <span>App lock<small>Face ID, or your PIN</small></span>
+          <button class="switch" role="switch" aria-checked="${st.lock}" data-act="lock" aria-label="App lock"></button>
+        </div>
+        ${r("Language", null, st.lang, 'data-sheet="language"')}
+
+        <p class="grouplab">Your data</p>
+        ${r("Keep recordings for", "Then only the transcript stays", st.audioKeep, 'data-sheet="audio-keep"')}
+        ${r("Keep photos for", null, st.photoKeep, 'data-sheet="photo-keep"')}
+        ${r("Export", null, "CSV", 'data-sheet="export"')}
+
+        <p class="grouplab">Account</p>
+        ${r("Add your phone number", "So your spends survive a new phone", null, 'data-sheet="phone"')}
+        <button class="srow" data-sheet="delete"><span style="color:var(--destructive)">Delete my account</span><span class="v">${I("chev",15,2)}</span></button>
+
+        <p style="text-align:center;color:var(--t-sub);font-size:13px;margin-top:var(--sp12)">SmartSpend 1.0 · beta</p>
+      </div>
+      ${nav("settings")}`;
+  }
+
+  // ── capture ─────────────────────────────────────────────────────────────
   function capture() {
     if (st.cap === "saved") return `<div class="capture"><div class="cap-top"></div>
       <div class="cap-mid"><div class="saved">
@@ -422,58 +669,200 @@ body{
           ${st.online ? "We'll read it in the background." : "It's on your phone. We'll read it<br>when you're back online."}
         </p></div></div><div class="cap-bot"></div></div>`;
 
+    const seg = `<div class="seg">
+        <button data-act="mode-voice" aria-pressed="${st.mode === "voice"}">Speak</button>
+        <button data-act="mode-photo" aria-pressed="${st.mode === "photo"}">Photo</button>
+      </div>`;
+    const close = `<button class="glass" data-act="close-capture" aria-label="Close">${I("close",19,2.2)}</button>`;
+    const paper = `<span class="receipt"><i style="width:58%"></i><i style="width:88%"></i><i style="width:74%"></i><i style="width:92%"></i><i style="width:40%"></i><i style="width:80%"></i><i style="width:52%"></i></span>`;
+
+    if (st.mode === "photo") {
+      if (st.cap === "shot") return `<div class="capture capture--photo shot">
+        <div class="cap-top"><span></span></div>
+        <div class="vf">${paper}</div>
+        <div class="cap-bot" style="width:100%">
+          <div style="display:grid;gap:10px;width:100%;padding:0 var(--sp2)">
+            <button class="btn btn--pri" data-act="use-shot">Use this</button>
+            <button class="btn btn--gho" data-act="retake">Take another</button>
+          </div>
+        </div></div>`;
+      return `<div class="capture capture--photo">
+        <div class="cap-top">${close}${seg}<button class="glass" aria-label="Flash off">${I("bolt",19,2)}</button></div>
+        <div class="vf">${paper}<div class="crop"><span></span><span></span><span></span><span></span></div></div>
+        <div class="cap-bot">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+            <button class="glass glass--thumb" data-act="shutter" aria-label="Pick from your photos">
+              <span class="lib" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </button>
+            <button class="shutter" data-act="shutter" aria-label="Take photo"><span></span></button>
+            <span style="width:44px"></span>
+          </div>
+          <span style="font-size:13px;color:var(--t-sub)">Whole receipt in frame. Crooked is fine.</span>
+        </div></div>`;
+    }
+
     const rec = st.cap === "recording";
     const bars = Array.from({length:11}, (_,i) => `<i style="animation-delay:${(i%6)*.08}s"></i>`).join("");
+    const idle = Array.from({length:11}, () => `<i></i>`).join("");
     return `<div class="capture">
-      <div class="cap-top"><button class="iconbtn" id="closecap" aria-label="Close">${I("close",19,2.2)}</button></div>
+      <div class="cap-top">${rec ? `${close}<span class="cap-timer">0:0${st.secs}</span><span style="width:44px"></span>` : `${close}${seg}<span style="width:44px"></span>`}</div>
       <div class="cap-mid">
-        ${rec ? `<div class="wave" aria-hidden="true">${bars}</div>` : `<p class="cap-hint">What did you spend?</p>`}
-        <button class="mic" id="mic" data-rec="${rec}" aria-label="${rec ? "Stop" : "Start recording"}">
+        <div class="wave ${rec ? "" : "wave--idle"}" aria-hidden="true">${rec ? bars : idle}</div>
+        ${rec ? `<p class="cap-hint" role="status">Listening…</p>`
+              : `<p class="cap-hint">Say what you spent.<small>"Star Kabab e chhoy sho chollish"</small></p>`}
+      </div>
+      <div class="cap-bot">
+        <button class="mic" data-act="mic" data-rec="${rec}" aria-label="${rec ? "Stop" : "Start recording"}">
           ${rec ? '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>' : I("mic",38,2)}
         </button>
-        <p class="cap-time">${rec ? `0:0${st.secs} — tap to stop` : "Tap and say it out loud"}</p>
-      </div>
-      <div class="cap-bot">${rec ? "" : `<button class="alt" aria-label="Photo">${I("cam",21)}</button><button class="alt" aria-label="Type it">${I("plus",21)}</button>`}</div>
-    </div>`;
+        <span class="cap-time">${rec ? "Tap to stop · stops itself at 2:00" : "Tap and say it out loud"}</span>
+      </div></div>`;
   }
 
+  // ── sheets ──────────────────────────────────────────────────────────────
+  const wrap = (inner, plain) => `<div class="scrim" data-act="close-sheet"></div>
+    <div class="sheet ${plain ? "plain" : ""}" role="dialog" aria-modal="true"><div class="grab"></div>${inner}</div>`;
+
+  const opts = (list, current, act) => list.map(o =>
+    `<button class="opt" role="radio" aria-checked="${o.v === current}" data-act="${act}" data-val="${o.v}">
+      <span>${o.v}${o.sub ? `<small>${o.sub}</small>` : ""}</span>
+      ${o.v === current ? I("check",17,2.6) : ""}</button>`).join("");
+
   function sheet() {
-    const r = st.rows.find(x => x.id === st.sheet); if (!r) return "";
-    return `<div class="scrim" data-close="1"></div>
-      <div class="sheet" role="dialog" aria-label="${r.name}">
-        <div class="grab"></div>
+    const s = st.sheet;
+
+    if (s.kind === "txn") {
+      const r = st.rows.find(x => x.id === s.id); if (!r) return "";
+      const ev = r.said
+        ? `<div class="ev"><div style="display:flex;align-items:center;gap:var(--sp3)">
+             <span style="color:var(--accent)">${I("play",17,2)}</span>
+             <span style="flex:1;height:2px;border-radius:2px;background:rgba(183,162,255,.35)"></span>
+             <span class="n" style="color:var(--t-sub);font-size:12px">0:04</span></div>
+             <p class="ev-q ${r.bn ? "bn" : ""}">"${r.said}"</p></div>`
+        : r.read
+          ? `<div class="ev"><div style="display:grid;place-items:center;background:var(--s0);border-radius:var(--r-sm);padding:var(--sp4)">
+               <span class="receipt" style="width:52%;transform:rotate(-1.5deg)"><i style="width:58%"></i><i style="width:88%"></i><i style="width:74%"></i><i style="width:92%"></i><i style="width:44%"></i></span></div>
+               <p class="ev-q" style="font-size:13px;color:var(--t-sub)">${r.read}</p></div>`
+          : `<div class="ev expired"><p class="ev-q" style="font-size:13px;color:var(--t-sub)">No evidence kept for this one.</p></div>`;
+      return wrap(`
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp4)">
           <span class="${r.bn ? "bn" : ""}" style="font-size:22px;font-weight:600;letter-spacing:-.02em">${r.name}</span>
           <span class="n" style="font-size:26px;font-weight:600">${money(r.amount)}</span>
         </div>
         <div style="margin:var(--sp5) 0 var(--sp4)">
-          <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--t-sub);margin-bottom:10px">What we heard</div>
-          <div class="ev">
-            <div style="display:flex;align-items:center;gap:var(--sp3)">
-              <span style="color:var(--accent)">${I("mic",17,2)}</span>
-              <span style="flex:1;height:2px;border-radius:2px;background:rgba(183,162,255,.35)"></span>
-              <span class="n" style="color:var(--t-sub);font-size:12px">0:04</span>
-            </div>
-            <p class="ev-q ${r.bn ? "bn" : ""}">"${r.said || "—"}"</p>
-          </div>
+          <div class="grouplab" style="margin:0 0 10px">${r.said ? "What we heard" : "What we read"}</div>${ev}
         </div>
         <div class="kv"><span>Category</span><span class="catchip"><span class="cdot cdot--${r.cls}"></span>${r.cat}</span></div>
         <div class="kv"><span>When</span><span>${r.day}, ${r.time}</span></div>
-        <div class="kv"><span>Paid with</span><span>Cash</span></div>
+        ${r.transfer ? `<div class="kv"><span>Counts as</span><span>Transfer — not spending</span></div>` : `<div class="kv"><span>Paid with</span><span>Cash</span></div>`}
         <div style="display:grid;gap:10px;margin-top:var(--sp6)">
           ${r.state === "review" ? `<button class="btn btn--pri" data-ok="${r.id}">Looks right</button>` : ""}
-          <button class="btn btn--gho" data-close="1">Close</button>
-        </div>
-      </div>`;
+          <button class="btn btn--gho" data-act="close-sheet">Close</button>
+        </div>`);
+    }
+
+    if (s.kind === "budget-set") return wrap(`
+      <p class="sh-t">What's your month?</p>
+      <p class="sh-p">Everything you spend, all categories together.</p>
+      <div class="amountf"><b>৳</b><input class="n" id="bud" value="${(st.budget || 25000).toLocaleString("en-US")}" inputmode="decimal" aria-label="Monthly budget" /></div>
+      <div style="display:grid;gap:10px">
+        <button class="btn btn--pri" data-act="save-budget">${st.budget ? "Update it" : "Set it"}</button>
+        ${st.budget ? `<button class="btn btn--gho" data-act="clear-budget">Remove the budget</button>`
+                    : `<button class="btn btn--gho" data-act="close-sheet">Not now</button>`}
+      </div>`);
+
+    if (s.kind === "language") return wrap(`
+      <p class="sh-t">Language</p>
+      <p class="sh-p">Every string comes from a locale file — nothing is stitched together, so numbers and dates follow too.</p>
+      <div style="margin-top:var(--sp4)">${opts([{v:"English"},{v:"বাংলা",sub:"Bengali numerals throughout"}], st.lang, "set-lang")}</div>`);
+
+    if (s.kind === "audio-keep") return wrap(`
+      <p class="sh-t">Keep recordings for</p>
+      <p class="sh-p">After this we delete the audio. The transcript and the amount stay as long as the spend does.</p>
+      <div style="margin-top:var(--sp4)">${opts([
+        {v:"As soon as it's read"},
+        {v:"7 days",sub:"Long enough to check a number you doubted"},
+        {v:"30 days"}], st.audioKeep, "set-audio")}</div>`);
+
+    if (s.kind === "photo-keep") return wrap(`
+      <p class="sh-t">Keep photos for</p>
+      <p class="sh-p">Receipts and screenshots. Only the numbers we read from them stay after that.</p>
+      <div style="margin-top:var(--sp4)">${opts([
+        {v:"As soon as it's read"},{v:"30 days"},{v:"180 days"}], st.photoKeep, "set-photo")}</div>`);
+
+    if (s.kind === "export") return wrap(`
+      <p class="sh-t">Export your spends</p>
+      <p class="sh-p">A spreadsheet you can open anywhere. Yours to keep.</p>
+      <div style="margin-top:var(--sp4)">
+        <div class="srow" style="cursor:default"><span>Period</span><span class="v">August 2026</span></div>
+        <div class="srow" style="cursor:default"><span>Format</span>
+          <span class="seg"><button aria-pressed="true">CSV</button><button aria-pressed="false">JSON</button></span></div>
+      </div>
+      <div style="display:grid;gap:10px;margin-top:var(--sp6)">
+        <button class="btn btn--pri" data-act="do-export">Export ${st.rows.filter(r=>r.amount).length + 43} spends</button>
+        <button class="btn btn--gho" data-act="close-sheet">Close</button>
+      </div>`);
+
+    if (s.kind === "phone") return wrap(`
+      <p class="sh-t">Add your phone number</p>
+      <p class="sh-p">Your account already exists — this just ties it to a number, so everything survives a new phone. Nothing you've saved changes.</p>
+      <div class="amountf" style="padding:var(--sp5) 0 var(--sp3)"><b>+880</b>
+        <input class="n" value="1712 345678" inputmode="tel" aria-label="Phone number" style="font-size:26px;line-height:32px;width:9ch" /></div>
+      <div style="display:grid;gap:10px;margin-top:var(--sp4)">
+        <button class="btn btn--pri" data-act="send-otp">Send me a code</button>
+        <button class="btn btn--gho" data-act="close-sheet">Not now</button>
+      </div>`);
+
+    if (s.kind === "delete") return wrap(`
+      <p class="sh-t">Delete everything?</p>
+      <p class="sh-p">${st.rows.filter(r=>r.amount).length + 43} spends, every recording and photo, and your account. This one can't be undone — export first if you want a copy.</p>
+      <div style="display:grid;gap:10px;margin-top:var(--sp6)">
+        <button class="btn btn--gho" data-sheet="export">Export first</button>
+        <button class="btn btn--des" data-act="do-delete">Delete everything</button>
+      </div>`, true);
+
+    return "";
   }
 
+  // ── render ──────────────────────────────────────────────────────────────
   function render() {
-    let h = ledger();
+    let h = st.tab === "budget" ? budget() : st.tab === "settings" ? settings() : ledger();
     if (st.view === "capture") h += capture();
-    if (st.toast) h += `<div class="toast" role="status"><span>${st.toast.text}</span>${st.toast.undo ? `<button id="undo">Undo</button>` : ""}</div>`;
+    if (st.toast) h += `<div class="toast" role="status"><span>${st.toast.text}</span>${st.toast.undo ? `<button data-act="undo">Undo</button>` : ""}<span class="timer"></span></div>`;
     if (st.sheet) h += sheet();
     screen.innerHTML = h;
     $("netlabel").textContent = st.online ? "LTE" : "Offline";
+  }
+
+  const say = (text, undo) => {
+    st.toast = { text, undo };
+    after(4200, () => { if (st.toast && st.toast.text === text) { st.toast = null; render(); } });
+  };
+
+  // ── capture behaviour ───────────────────────────────────────────────────
+  function commit(kind) {
+    // Local commit FIRST — the row exists before anything touches the network.
+    st.cap = "saved";
+    const src = kind === "photo" ? PHOTO[st.pi++ % PHOTO.length] : VOICE[st.vi++ % VOICE.length];
+    const r = { id: st.nextId++, state: st.online ? "processing" : "queued", name:"", cat:"", time:"now",
+                cls:"other", amount:0, day:"Today", kind };
+    st.rows.unshift(r); render();
+    // CAP-8: hand the user back to where they were, not to a screen we chose.
+    after(950, () => { st.view = "ledger"; st.cap = "armed"; st.tab = st.from || "ledger"; render(); });
+    if (st.online) after(3200, () => resolve(r.id, src));
+    else r.pending = src;
+  }
+
+  function resolve(id, src) {
+    const i = st.rows.findIndex(x => x.id === id);
+    const r = st.rows[i]; if (!r || r.state === "confirmed") return;
+    Object.assign(r, { state:"review", name:src.name, bn:src.bn, cat:src.cat, cls:src.cls,
+                       amount:src.amount, time:"now", said:src.said, read:src.read, transfer:src.transfer });
+    // PAR-8: a wallet screenshot with a fee produces a separate child row. The
+    // principal is a transfer and never counts as spending; only the fee does.
+    if (src.child) st.rows.splice(i + 1, 0,
+      { id: st.nextId++, state:"review", child:true, day:"Today", time:"now", ...src.child });
+    render();
   }
 
   function toggleRec() {
@@ -482,19 +871,7 @@ body{
       const tick = () => { if (st.cap !== "recording") return; st.secs = Math.min(st.secs + 1, 9); render(); after(1000, tick); };
       after(1000, tick); return;
     }
-    st.cap = "saved";
-    const res = RESULTS[st.ri++ % RESULTS.length];
-    const r = { id: st.nextId++, state: st.online ? "processing" : "queued", name:"", cat:"", time:"now",
-                cls:"other", amount:0, day:"Today", said:res.said, bn:false };
-    st.rows.unshift(r); render();
-    after(950, () => { st.view = "ledger"; st.cap = "armed"; render(); });
-    if (st.online) after(3200, () => resolve(r.id, res));
-  }
-
-  function resolve(id, res) {
-    const r = st.rows.find(x => x.id === id); if (!r || r.state === "confirmed") return;
-    Object.assign(r, { state:"review", name:res.name, bn:res.bn, cat:res.cat, cls:res.cls, amount:res.amount, time:"now" });
-    render();
+    commit("voice");
   }
 
   function ok(id, el) {
@@ -505,30 +882,68 @@ body{
   }
   function finish(r) {
     r.state = "confirmed"; st.sheet = null; st.lastOk = r.id;
-    st.toast = { text: `${r.name} confirmed`, undo: true }; render();
-    after(4200, () => { if (st.toast) { st.toast = null; render(); } });
+    say(`${r.name} confirmed`, true); render();
   }
 
   function goOnline(on) {
     st.online = on;
     if (on) {
-      const q = st.rows.filter(r => r.state === "queued");
-      q.forEach((r, i) => { r.state = "processing"; after(1700 + i * 750, () => resolve(r.id, RESULTS[(st.ri + i) % RESULTS.length])); });
-      st.ri += q.length;
+      st.rows.filter(r => r.state === "queued").forEach((r, i) => {
+        r.state = "processing";
+        const src = r.pending || VOICE[(st.vi + i) % VOICE.length];
+        after(1700 + i * 750, () => resolve(r.id, src));
+      });
     }
     render();
   }
 
+  // ── events ──────────────────────────────────────────────────────────────
+  const ACTS = {
+    "open-capture": () => { st.from = st.tab; st.view = "capture"; st.cap = "armed"; st.mode = "voice"; },
+    "close-capture": () => { st.view = "ledger"; st.cap = "armed"; },
+    "mode-voice": () => { st.mode = "voice"; st.cap = "armed"; },
+    "mode-photo": () => { st.mode = "photo"; st.cap = "armed"; },
+    "shutter": () => { st.cap = "shot"; },
+    "retake": () => { st.cap = "armed"; },
+    "use-shot": () => commit("photo"),
+    "close-sheet": () => { st.sheet = null; },
+    "lock": () => { st.lock = !st.lock; },
+    "do-export": () => { st.sheet = null; say("Exported — check your files"); },
+    "send-otp": () => { st.sheet = null; say("Code sent to +880 1712 345678"); },
+    "clear-budget": () => { st.budget = null; st.sheet = null; },
+    "undo": () => { const r = st.rows.find(x => x.id === st.lastOk); if (r) r.state = "review"; st.toast = null; },
+    "do-delete": () => {
+      timers.forEach(clearTimeout); timers.clear();
+      const online = st.online;
+      st = DEFAULTS(); st.online = online; st.rows = []; st.budget = null;
+      say("Account deleted. Reset to start again.");
+    },
+    "save-budget": () => {
+      const v = parseInt(($("bud")?.value || "").replace(/[^\d]/g, ""), 10);
+      st.budget = Number.isFinite(v) && v > 0 ? v : st.budget; st.sheet = null;
+    }
+  };
+
   screen.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-day],[data-ok],[data-row],[data-close],#fab,#mic,#closecap,#undo"); if (!t) return;
+    const t = e.target.closest("[data-act],[data-sheet],[data-tab],[data-day],[data-ok],[data-row]");
+    if (!t) return;
+
+    const act = t.getAttribute("data-act");
+    if (act) {
+      if (act === "mic") { toggleRec(); return; }
+      if (act === "set-lang")  { st.lang = t.getAttribute("data-val"); st.sheet = null; return render(); }
+      if (act === "set-audio") { st.audioKeep = t.getAttribute("data-val"); st.sheet = null; return render(); }
+      if (act === "set-photo") { st.photoKeep = t.getAttribute("data-val"); st.sheet = null; return render(); }
+      if (ACTS[act]) { ACTS[act](); return render(); }
+    }
+    if (t.hasAttribute("data-sheet")) { st.sheet = { kind: t.getAttribute("data-sheet") }; return render(); }
+    if (t.hasAttribute("data-tab")) { st.tab = t.getAttribute("data-tab"); st.pick = null; return render(); }
     if (t.hasAttribute("data-day")) { const d = +t.getAttribute("data-day"); st.pick = st.pick === d ? null : d; return render(); }
-    if (t.id === "fab") { st.view = "capture"; st.cap = "armed"; return render(); }
-    if (t.id === "mic") return toggleRec();
-    if (t.id === "closecap") { st.view = "ledger"; st.cap = "armed"; return render(); }
-    if (t.id === "undo") { const r = st.rows.find(x => x.id === st.lastOk); if (r) r.state = "review"; st.toast = null; return render(); }
-    if (t.hasAttribute("data-close")) { st.sheet = null; return render(); }
     if (t.hasAttribute("data-ok")) { e.stopPropagation(); return ok(+t.getAttribute("data-ok"), t); }
-    if (t.hasAttribute("data-row")) { const r = st.rows.find(x => x.id === +t.getAttribute("data-row")); if (r && r.amount) { st.sheet = r.id; render(); } }
+    if (t.hasAttribute("data-row")) {
+      const r = st.rows.find(x => x.id === +t.getAttribute("data-row"));
+      if (r && r.amount) { st.sheet = { kind:"txn", id:r.id }; render(); }
+    }
   });
 
   $("net").addEventListener("click", (e) => {
@@ -538,7 +953,7 @@ body{
   $("reset").addEventListener("click", () => {
     timers.forEach(clearTimeout); timers.clear();
     const online = st.online;
-    st = { view:"ledger", cap:"armed", online, rows:seed(), nextId:6, ri:0, toast:null, sheet:null, secs:0, lastOk:null, pick:null };
+    st = DEFAULTS(); st.online = online;
     $("net").setAttribute("aria-pressed", String(!online)); render();
   });
 

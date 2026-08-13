@@ -7,7 +7,7 @@ If it disagrees with the repo, the repo wins — fix this file.
 updated: 2026-08-13
 session: 004
 milestone: M1          # M1 the spine · M2 the product · M3 ship it
-status: design-done    # M1 is fully designed. No app code exists yet.
+status: design-done    # M1 + everything the nav reaches. No app code exists yet.
 
 source_of_truth:
   - PRD.md                  # read this every session, first
@@ -22,15 +22,19 @@ mid_way_through: >
   design/tokens.json (107 tokens) generates library styles.css, library theme.json and the RN
   apps/mobile/src/theme/tokens.ts. The Claude Design project "SmartSpend AI" holds 4 foundations
   (color, type, layout, icons), 9 components (transaction-row, trend, capture, states, buttons,
-  forms, sheets, budget, nav) and 5 M1 screens (first-run SCR-1, capture-voice SCR-2,
-  capture-camera SCR-3, permission-primer SCR-4, ledger SCR-5). SCR-6 is the transaction-row
-  component, not a separate file. The clickable capture-flow prototype is at
+  forms, sheets, budget, nav) and 7 screen files covering 10 of the 20 screens: every M1 screen
+  (first-run SCR-1, capture-voice SCR-2, capture-camera SCR-3, permission-primer SCR-4, ledger
+  SCR-5) plus everything the bottom nav reaches — budget SCR-12/13 with the LED-3 breakdown folded
+  in, and settings SCR-15 carrying the export and delete confirms. SCR-6 is the transaction-row
+  component, not a separate file. The matrix Screens tab's Design column is the map and marks
+  SCR-18/19 partial and 8 screens deliberately pending. The walkable prototype is at
   https://claude.ai/code/artifact/f9fa8ea2-29b6-4106-8759-573d08caa24d
-  `npm run design` rebuilds everything and runs design/check.mjs, which is green.
+  `npm run design` rebuilds everything, runs design/check.mjs, then drives the prototype headless
+  via design/prototype/verify.mjs (26 behavioural assertions). All green.
   Earlier sessions: PRD.md + features-matrix.xlsx became source of truth (D-045), docs/ superseded,
   D-044 doc freeze. PRD and matrix agree on all 61 feature IDs, verified mechanically.
-  M2/M3 screens are deliberately NOT designed — DESIGN.md Phase 3 says design them against a
-  running app, not before.
+  Screens the nav cannot reach — share-sheet ingest, manual entry, OTP, search, app lock — are
+  deliberately NOT designed; DESIGN.md Phase 3 says design those against a running app.
 
 next_action: >
   Scaffold the Expo app. Design no longer blocks anything and should not be extended further.
@@ -72,10 +76,11 @@ do_not:
   - Do not invent a cost or accuracy number. STT pricing is "pending", never a guess.
   - Never more than 6 concurrent subagents (D-043).
   - scripts/trace.mjs is legacy (indexes superseded FR-/NFR- IDs). Not a gate.
-  - Do not design M2/M3 screens yet. Design them against a running app (DESIGN.md Phase 3).
+  - Do not design screens the bottom nav cannot reach yet (DESIGN.md Phase 3).
+  - Do not ship an inert control in the prototype. If a screen is out of scope it gets no button.
   - Do not hand-edit design/library/styles.css, design/library/theme.json or
     apps/mobile/src/theme/tokens.ts. All three are generated from design/tokens.json.
-  - Do not grow the capture-flow artifact into a full prototype. It covers one flow, by design.
+  - Keep the prototype's claims true: run `npm run design:verify` after touching it.
 ```
 
 ## How to update this file

@@ -148,27 +148,43 @@ Build in this order. The order is deliberate: the first one is most of the produ
 | 7 | `components/budget.html` | Progress bar including the **hatched segment for unconfirmed rows** — they show in the bar but do not fire the alert. |
 | 8 | `components/nav.html` | Bottom tab bar on `surface.nav`, with the review-count badge. |
 
-### Phase 3 — Screen compositions *(1–2 days, M1 screens only)*
+### Phase 3 — Screen compositions *(1–2 days)*
 
-Only the M1 screens (see `features-matrix.xlsx` → `Screens`). Compose from Phase 2 components at
-`390x844`. Do **not** design M2/M3 screens yet — they will change once you have used M1 on a phone.
+Compose from Phase 2 components at `390x844`. See `features-matrix.xlsx` → `Screens`; the `Design`
+column names the file for each one.
+
+M1 first, then **whatever the bottom nav can reach**. That second half was originally deferred and
+should not have been: the ledger ships a three-tab bar, so shipping Budget and Settings as dead
+tabs makes the prototype lie about the product and leaves two of three tabs unreviewable. A tab in
+the nav is a promise; design every screen the promise reaches. Everything past that — share-sheet
+ingest, manual entry, OTP, search, app lock — still waits for a running app, because those *will*
+change once M1 has been used on a phone.
 
 ### Phase 4 — One clickable prototype *(half a day)*
 
-A single Claude Artifact covering **capture → saved → row appears → 1-tap confirm**. This is the
-only flow where the *timing* is the design: whether it feels like one uninterrupted gesture. Static
-frames cannot answer that. Ask for the link, put it on a real phone, and use it while walking.
+A single Claude Artifact covering the flows where the *timing* is the design — capture → saved →
+row appears → 1-tap confirm, by voice and by camera — plus every screen the nav reaches. Static
+frames cannot answer whether capture feels like one uninterrupted gesture. Put it on a real phone
+and use it while walking.
 
-**Then stop designing and start building.** Everything after M1 gets designed against a running app.
+**Nothing in it may be inert.** A control that does not respond teaches the reviewer to distrust
+every other control, and they stop reporting problems because they cannot tell a bug from a stub.
+If a screen is out of scope, it does not get a button. `npm run design:verify` drives the
+prototype headless and asserts its behavioural claims — the reconciled total, the transfer that
+must not count as spending, the hatched budget segment shrinking when a row is confirmed.
+
+**Then stop designing and start building.** Everything beyond the nav gets designed against a
+running app.
 
 ---
 
 ## 5. Screen inventory
 
-> **Status: phases 0–4 are done for M1.** Four foundations, nine components, five M1 screens and the
-> capture-flow prototype are built and pushed. The `Screens` tab's `Design` column points at the file
-> for each one. M2/M3 screens are deliberately still undesigned — see Phase 3. **The next move is
-> Expo, not more screens.**
+> **Status: phases 0–4 done.** Four foundations, nine components, and **10 of 20 screens** —
+> every M1 screen plus everything the bottom nav reaches (budget, settings, and the export and
+> delete confirms inside it). The prototype is walkable across all three tabs, by voice and by
+> camera. The `Screens` tab's `Design` column names the file for each screen and says plainly which
+> are partial and which are deliberately pending. **The next move is Expo, not more screens.**
 
 Full list with milestones and states in `features-matrix.xlsx` → `Screens` tab. Summary:
 
@@ -356,6 +372,8 @@ printed sizes and `tokens.json`. Every one of those checks exists because that e
 into the library and was found by accident — a renamed class left three previews rendering
 unstyled, and the type foundation documented sizes the tokens no longer had. Reading a preview does
 not catch either.
+
+A screen has a seventh condition: **no control on it may be inert** — see Phase 4.
 
 The rest — greyscale, 200%, Bangla — still needs your eyes. Several previews carry a greyscale
 frame so that check is one glance rather than a screenshot round-trip.

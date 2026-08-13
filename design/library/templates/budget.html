@@ -1,0 +1,179 @@
+<!-- @dsCard group="Screens" name="Budget (SCR-12, SCR-13)" subtitle="No budget yet, setup, healthy, over, and the unconfirmed spend that never fires the alert" viewport="640x980" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Budget</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 620px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
+  .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
+  .mini { width: 100%; height: 620px; position: relative; }
+  .scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+  .hd { padding: var(--space-5) 0 var(--space-6); }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Budget — SCR-12 / SCR-13</h1>
+  <p class="note" style="margin-top:0">One monthly total (BUD-1), optional per-category limits (BUD-2), thresholds at 70 / 90 / 100 (BUD-3). The meter itself and every threshold state live in the <strong>Budget meter</strong> component; this sheet is the screen around them.</p>
+
+  <div class="grid" style="margin-top:var(--space-6)">
+
+    <!-- ── EMPTY ─────────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="hd">
+            <div class="period__label">Budget</div>
+          </div>
+          <div class="state-block">
+            <div class="state-block__icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/></svg>
+            </div>
+            <p class="t-title-sm" style="margin:0">No budget yet</p>
+            <p class="t-body c-muted" style="margin:0;max-width:28ch">Set one monthly number. You can change it whenever.</p>
+            <button class="btn btn--primary" style="margin-top:var(--space-3)">Set a budget</button>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav__item">Ledger<span class="nav__badge">3</span></button>
+          <button class="nav__item" aria-current="page">Budget</button>
+          <button class="nav__item">Settings</button>
+        </nav>
+      </div>
+      <p class="cap">Empty — a budget is optional, and this says so quietly</p>
+    </div>
+
+    <!-- ── SETUP (SCR-12) ────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="hd"><div class="period__label">Budget</div></div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Set a budget">
+          <div class="sheet__grabber"></div>
+          <p class="t-title-md" style="margin:0 0 var(--space-2)">What's your month?</p>
+          <p class="t-body c-muted" style="margin:0">Everything you spend, all categories together.</p>
+          <div class="amount-field">
+            <span class="amount-field__cur">৳</span>
+            <input class="amount-field__input n" value="25,000" inputmode="decimal" aria-label="Monthly budget" />
+          </div>
+          <div style="display:grid;gap:10px;margin-top:var(--space-4)">
+            <button class="btn btn--primary btn--block">Set it</button>
+            <button class="btn btn--secondary btn--block">Not now</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Setup — one number, one screen</p>
+    </div>
+
+    <!-- ── HEALTHY ───────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="hd"><div class="period__label">Budget · August</div></div>
+
+          <div class="meter">
+            <div class="meter__head">
+              <span class="t-num"><span class="cur n">৳</span><span class="n">12,847</span></span>
+              <span class="t-caption c-subtle">of <span class="n">৳</span>25,000</span>
+            </div>
+            <div class="bar"><span class="bar__confirmed" style="width:33%"></span><span class="bar__unconfirmed" style="width:18%"></span></div>
+            <div class="meter__foot">
+              <span><span class="n">৳</span>12,153 left</span><span>18 days to go</span>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:7px;margin-top:var(--space-3)">
+            <span style="width:12px;height:8px;border-radius:2px;background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-brand-accent) 55%, transparent) 0 4px, transparent 4px 8px)"></span>
+            <span class="helper"><span class="n">৳</span>4,530 not checked yet</span>
+          </div>
+
+          <p class="t-overline c-subtle" style="margin:var(--space-8) 0 var(--space-4)">By category</p>
+          <div style="display:grid;gap:var(--space-5)">
+            <div class="meter">
+              <div class="meter__head"><span class="t-body-lg" style="display:flex;align-items:center;gap:8px"><span class="cdot cdot--food"></span>Eating out</span><span class="t-caption c-subtle"><span class="n">৳</span>6,200 of <span class="n">৳</span>6,000</span></div>
+              <div class="bar bar--over"><span class="bar__confirmed" style="width:100%"></span></div>
+            </div>
+            <div class="meter">
+              <div class="meter__head"><span class="t-body-lg" style="display:flex;align-items:center;gap:8px"><span class="cdot cdot--transport"></span>Ride-hailing</span><span class="t-caption c-subtle"><span class="n">৳</span>2,840 of <span class="n">৳</span>5,000</span></div>
+              <div class="bar"><span class="bar__confirmed" style="width:57%"></span></div>
+            </div>
+            <div class="meter">
+              <div class="meter__head"><span class="t-body-lg" style="display:flex;align-items:center;gap:8px"><span class="cdot cdot--home"></span>Utilities</span><span class="t-caption c-subtle"><span class="n">৳</span>3,237 of <span class="n">৳</span>4,000</span></div>
+              <div class="bar"><span class="bar__confirmed" style="width:81%"></span></div>
+            </div>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav__item">Ledger<span class="nav__badge">3</span></button>
+          <button class="nav__item" aria-current="page">Budget</button>
+          <button class="nav__item">Settings</button>
+        </nav>
+      </div>
+      <p class="cap">Healthy — with unconfirmed spend hatched in</p>
+    </div>
+
+    <!-- ── OVER ──────────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="hd"><div class="period__label">Budget · July</div></div>
+
+          <div class="meter">
+            <div class="meter__head">
+              <span class="t-num"><span class="cur n">৳</span><span class="n">27,310</span></span>
+              <span class="t-caption c-subtle">of <span class="n">৳</span>25,000</span>
+            </div>
+            <div class="bar bar--over"><span class="bar__confirmed" style="width:100%"></span></div>
+            <div class="meter__foot meter__foot--alert">
+              <span><span class="n">৳</span>2,310 over</span><span>4 days to go</span>
+            </div>
+          </div>
+
+          <p class="t-overline c-subtle" style="margin:var(--space-8) 0 var(--space-4)">Where it went</p>
+          <div class="txn">
+            <button class="txn__open">
+              <span class="txn__merchant">Eating out</span>
+              <span class="txn__meta"><span class="cdot cdot--food"></span><span>41% of the month</span></span>
+            </button>
+            <button class="txn__money"><span class="txn__amount n"><span class="cur">৳</span>11,200</span></button>
+          </div>
+          <div class="txn">
+            <button class="txn__open">
+              <span class="txn__merchant">Utilities</span>
+              <span class="txn__meta"><span class="cdot cdot--home"></span><span>24% of the month</span></span>
+            </button>
+            <button class="txn__money"><span class="txn__amount n"><span class="cur">৳</span>6,540</span></button>
+          </div>
+          <div class="txn">
+            <button class="txn__open">
+              <span class="txn__merchant">Ride-hailing</span>
+              <span class="txn__meta"><span class="cdot cdot--transport"></span><span>19% of the month</span></span>
+            </button>
+            <button class="txn__money"><span class="txn__amount n"><span class="cur">৳</span>5,180</span></button>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav__item">Ledger</button>
+          <button class="nav__item" aria-current="page">Budget</button>
+          <button class="nav__item">Settings</button>
+        </nav>
+      </div>
+      <p class="cap">Over — amber, and it does not scold</p>
+    </div>
+  </div>
+
+  <p class="note"><strong>The category breakdown (LED-3) lives on this screen, not its own.</strong> A ranked list of where the money went is the answer to "why am I over", so it belongs next to the number that prompted the question. Giving it a fourth tab would create an Insights section, which is out of scope and would immediately attract charts.</p>
+
+  <p class="note"><strong>Unconfirmed spend is in the bar and out of the alert.</strong> The hatched segment is money the AI wrote that nobody has confirmed — hiding it would understate the month, but letting it trip the 90% or 100% threshold means an alert fired by a number the model may have got wrong. That is the failure that makes someone delete a finance app, so the threshold reads confirmed spend only. Confirm rows in the ledger and watch the hatch convert to solid.</p>
+
+  <p class="note"><strong>Over budget is amber, and the copy stays factual.</strong> Red belongs to discarding data and to a capture that failed — things the app did. Overspending is the user's own life, already spent, and unfixable by the time they see it. "৳2,310 over · 4 days to go" is the whole message; there is no advice, because the app does not know what the money was for.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!-- @dsCard group="Screens" name="Settings (SCR-15)" subtitle="The list, retention and language pickers, export, and the two destructive confirms" viewport="640x980" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSpend — Settings</title>
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  .demo { max-width: 620px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-12); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-6); }
+  .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
+  .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
+  .mini { width: 100%; height: 620px; position: relative; }
+  .scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+  .hd { padding: var(--space-5) 0 var(--space-6); }
+  .grp { margin-top: var(--space-6); }
+  .chev { color: var(--color-text-subtle); }
+</style>
+</head>
+<body>
+<main class="demo">
+  <h1 class="t-title-lg" style="margin:0 0 var(--space-2)">Settings — SCR-15</h1>
+  <p class="note" style="margin-top:0">A plain list, no cleverness. It carries app lock (ACC-6), export (ACC-3/4), language (CFG-2), retention (CFG-4) and account deletion (ACC-5) — five things people go looking for, arranged so the destructive one is last and alone.</p>
+
+  <div class="grid" style="margin-top:var(--space-6)">
+
+    <!-- ── THE LIST ──────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body">
+          <div class="hd"><div class="period__label">Settings</div></div>
+
+          <p class="t-overline c-subtle">This phone</p>
+          <div class="grp" style="margin-top:var(--space-2)">
+            <div class="row">
+              <span>App lock<span class="opt__sub">Face ID, or your PIN</span></span>
+              <button class="switch" role="switch" aria-checked="true" aria-label="App lock"></button>
+            </div>
+            <button class="row"><span>Language</span><span class="row__value">English
+              <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          </div>
+
+          <p class="t-overline c-subtle" style="margin-top:var(--space-8)">Your data</p>
+          <div class="grp" style="margin-top:var(--space-2)">
+            <button class="row"><span>Keep recordings for<span class="opt__sub">Then only the transcript stays</span></span><span class="row__value">7 days
+              <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            <button class="row"><span>Keep photos for</span><span class="row__value">180 days
+              <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+            <button class="row"><span>Export</span><span class="row__value">CSV
+              <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>
+          </div>
+
+          <p class="t-overline c-subtle" style="margin-top:var(--space-8)">Account</p>
+          <div class="grp" style="margin-top:var(--space-2)">
+            <button class="row"><span>Add your phone number<span class="opt__sub">So your spends survive a new phone</span></span>
+              <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+            <button class="row"><span style="color:var(--color-brand-destructive)">Delete my account</span>
+              <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+
+          <p class="helper" style="display:block;margin-top:var(--space-8);text-align:center">SmartSpend 1.0 · beta</p>
+        </div>
+        <nav class="nav">
+          <button class="nav__item">Ledger<span class="nav__badge">3</span></button>
+          <button class="nav__item">Budget</button>
+          <button class="nav__item" aria-current="page">Settings</button>
+        </nav>
+      </div>
+      <p class="cap">The list — three groups, destructive last and alone</p>
+    </div>
+
+    <!-- ── RETENTION PICKER ──────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body"><div class="hd"><div class="period__label">Settings</div></div></div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Keep recordings for">
+          <div class="sheet__grabber"></div>
+          <p class="t-title-md" style="margin:0 0 var(--space-2)">Keep recordings for</p>
+          <p class="t-body c-muted" style="margin:0 0 var(--space-4)">After this we delete the audio. The transcript and the amount stay as long as the spend does.</p>
+          <button class="opt" role="radio" aria-checked="false"><span>Delete as soon as it's read</span></button>
+          <button class="opt" role="radio" aria-checked="true"><span>7 days<span class="opt__sub">Long enough to check a number you doubted</span></span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button class="opt" role="radio" aria-checked="false"><span>30 days</span></button>
+        </div>
+      </div>
+      <p class="cap">Retention — CFG-4, and it explains the trade</p>
+    </div>
+
+    <!-- ── EXPORT ────────────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body"><div class="hd"><div class="period__label">Settings</div></div></div>
+        <div class="scrim"></div>
+        <div class="sheet" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Export">
+          <div class="sheet__grabber"></div>
+          <p class="t-title-md" style="margin:0 0 var(--space-2)">Export your spends</p>
+          <p class="t-body c-muted" style="margin:0 0 var(--space-4)">A spreadsheet you can open anywhere. Yours to keep.</p>
+          <div class="row"><span>Period</span><span class="row__value">August 2026</span></div>
+          <div class="row"><span>Format</span>
+            <span class="seg"><button aria-pressed="true">CSV</button><button aria-pressed="false">JSON</button></span>
+          </div>
+          <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+            <button class="btn btn--primary btn--block">Export 47 spends</button>
+            <button class="btn btn--secondary btn--block">Close</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Export — the count is on the button</p>
+    </div>
+
+    <!-- ── DELETE ACCOUNT ────────────────────────────────── -->
+    <div>
+      <div class="phone mini">
+        <div class="phone__body"><div class="hd"><div class="period__label">Settings</div></div></div>
+        <div class="scrim"></div>
+        <div class="sheet sheet--plain" style="position:absolute;inset-inline:0;bottom:0" role="dialog" aria-label="Delete my account">
+          <div class="sheet__grabber"></div>
+          <p class="t-title-md" style="margin:0 0 var(--space-2)">Delete everything?</p>
+          <p class="t-body c-muted" style="margin:0">47 spends, every recording and photo, and your account. This one can't be undone — export first if you want a copy.</p>
+          <div style="display:grid;gap:10px;margin-top:var(--space-6)">
+            <button class="btn btn--secondary btn--block">Export first</button>
+            <button class="btn btn--destructive btn--block">Delete everything</button>
+          </div>
+        </div>
+      </div>
+      <p class="cap">Delete — the only confirm with no undo, so it says so</p>
+    </div>
+  </div>
+
+  <p class="note"><strong>Retention is a setting with a stated trade-off, not a number.</strong> "Delete as soon as it's read" is offered first and honestly; "7 days" explains what the week buys you — the ability to check a figure you doubted. A privacy control the user cannot reason about is a privacy control they leave on the default forever.</p>
+
+  <p class="note"><strong>Delete is the only confirm in the app with no undo, and it is the only one that says so.</strong> Everything else — confirm, edit, delete a row — carries a 10-second window, so the absence here has to be explicit rather than implied. The primary button is <em>Export first</em>: the safe path gets the emphasis, and the destructive one still sits under the thumb where it is reachable, not hidden. Notice it names the count. "Delete everything?" with no number is a dialog; "47 spends, every recording and photo" is a decision.</p>
+
+  <p class="note"><strong>"Add your phone number" is not "Sign up".</strong> The account already exists — this upgrades it in place (ACC-2), and the subtitle says what it buys rather than what it is: your spends survive a new phone. Framing it as signing up would imply the data is not already theirs.</p>
+
+  <p class="note"><strong>App lock is on by default</strong> (ACC-6). Phones get shared in this market, and a ledger of someone's spending is exactly the thing a shared phone should not open to.</p>
+</main>
+</body>
+</html>
