@@ -54,12 +54,17 @@ check("header shows the reconciled total 12,847", has("12,847"), html.match(/cla
 check("trend renders 31 day slots", (html.match(/class="tday/g) || []).length === 31);
 check("flag count present", has("1 to check"));
 
+console.log("\n=== capture must not obscure the money column ===");
+check("capture control is in the nav bar", has('class="nav__cap"'));
+check("no floating button over the list", !has('class="fab"'));
+check("settings reachable from the header", has('data-act="open-settings"'));
+
 console.log("\n=== tabs ===");
 fire({ "data-tab": "budget" });
 check("budget renders", has("By category") && has("of "));
 check("budget bar has an unconfirmed segment", has('class="u"'));
 check("unconfirmed note names the rule", has("doesn't trigger the alert"));
-fire({ "data-tab": "settings" });
+fire({ "data-act": "open-settings" });
 check("settings renders", has("App lock") && has("Delete my account"));
 check("retention values shown", has("7 days") && has("180 days"));
 
@@ -141,14 +146,14 @@ fire({ "data-act": "draft-hue", "data-val": "green" });
 fire({ "data-act": "save-cat" });
 drain();
 check("new category created and applied to the row", has("Chā &amp; snacks") || has("Chā & snacks"));
-fire({ "data-tab": "settings" });
+fire({ "data-act": "open-settings" });
 fire({ "data-act": "open-categories" });
 check("category manager reachable from settings", has("Yours") && has("From SmartSpend"));
 check("manager states nothing is deleted", has("only archived or merged"));
 
 console.log("\n=== delete account ===");
-fire({ "data-tab": "settings" });
-fire({ "data-tab": "settings" });
+fire({ "data-act": "open-settings" });
+fire({ "data-act": "open-settings" });
 fire({ "data-sheet": "delete" });
 check("delete confirm warns there is no undo", has("can't be undone"));
 fire({ "data-act": "do-delete" });

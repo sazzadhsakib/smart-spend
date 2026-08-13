@@ -1061,12 +1061,41 @@ body {
 .bar--over .bar__confirmed { background: var(--color-state-review); }
 
 /* ── Nav — floats on the ground, no filled bar ─────────────────────────── */
+/* Two destinations and one action. Capture sits DEAD CENTRE, in the bar.
+   It used to float over the list as a FAB pinned to the right gutter, which
+   parked an opaque 58px circle exactly on the money column — the one alignment
+   this entire ledger is scanned by, and the thing the row rules already forbid
+   putting anything after. A ledger may never obscure an amount, and a floating
+   control obscures a different one at every scroll position.
+   Settings lost its tab to make the centre reachable; it is a gear in the
+   header, which is the right weight for a screen visited monthly. */
 .nav {
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  align-items: center;
   padding: var(--space-3) 0 var(--space-5);
   background: linear-gradient(to top, var(--color-surface-0) 62%, transparent);
   position: relative;
 }
+.nav__cap {
+  width: 56px; height: 56px; border-radius: var(--radius-full); border: 0; cursor: pointer;
+  justify-self: center; display: grid; place-items: center;
+  background: var(--color-brand-accent); color: var(--color-text-on-accent);
+  box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--color-brand-accent) 60%, transparent);
+  transition: transform var(--motion-fast) var(--motion-easing);
+}
+.nav__cap:active { transform: scale(0.93); }
+
+/* Header row: screen name on the left, at most one action on the right. */
+.head-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+.head-bar__action {
+  width: var(--size-touch-target); height: var(--size-touch-target); margin-inline-end: -10px;
+  border: 0; background: none; cursor: pointer; color: var(--color-text-subtle);
+  display: grid; place-items: center; border-radius: var(--radius-full);
+}
+.head-bar__action:active { background: color-mix(in srgb, var(--color-text-primary) 5%, transparent); }
 .nav::before { content: ""; position: absolute; top: 0; inset-inline: var(--space-6); height: 1px; background: var(--color-hairline); }
 .nav__item {
   display: grid; justify-items: center; gap: 4px; min-height: var(--size-touch-target);

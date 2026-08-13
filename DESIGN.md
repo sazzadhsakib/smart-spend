@@ -373,7 +373,14 @@ into the library and was found by accident — a renamed class left three previe
 unstyled, and the type foundation documented sizes the tokens no longer had. Reading a preview does
 not catch either.
 
-A screen has a seventh condition: **no control on it may be inert** — see Phase 4.
+Screens have two more conditions:
+
+7. **No control may be inert** — see Phase 4.
+8. **Nothing may obscure the money column.** No floating button, no sticky banner, no snackbar
+   parked over the right gutter. The ledger is scanned down that one alignment, and a control
+   floating on it hides a different amount at every scroll position. This is why capture lives in
+   the tab bar rather than as a FAB — see `components/nav.html`, which keeps the retired version
+   on the sheet so the defect is visible rather than described.
 
 The rest — greyscale, 200%, Bangla — still needs your eyes. Several previews carry a greyscale
 frame so that check is one glance rather than a screenshot round-trip.

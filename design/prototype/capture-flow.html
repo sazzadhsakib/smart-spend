@@ -281,12 +281,21 @@ body{
 .editnote{font-size:13px;color:var(--t-sub);margin:0 0 var(--sp4)}
 
 /* ── chrome ───────────────────────────────────────────────── */
-.fab{position:absolute;right:var(--sp6);bottom:96px;width:62px;height:62px;border-radius:var(--r-full);
-  background:var(--accent);color:var(--on-accent);border:0;cursor:pointer;display:grid;place-items:center;
-  box-shadow:0 14px 34px -8px rgba(183,162,255,.6);z-index:3;transition:transform .14s var(--ease)}
-.fab:active{transform:scale(.93)}
+/* Capture sits DEAD CENTRE, in the bar. It used to float over the list pinned
+   to the right gutter — an opaque circle parked exactly on the money column,
+   the one alignment this ledger is scanned by. A ledger may never obscure an
+   amount, and a floating control obscures a different one at every scroll
+   position. Settings gave up its tab to make the centre reachable. */
+.nav__cap{width:56px;height:56px;border-radius:var(--r-full);border:0;cursor:pointer;justify-self:center;
+  display:grid;place-items:center;background:var(--accent);color:var(--on-accent);
+  box-shadow:0 10px 28px -8px rgba(183,162,255,.6);transition:transform .14s var(--ease)}
+.nav__cap:active{transform:scale(.93)}
 
-.nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:var(--sp3) 0 var(--sp5);
+.headbar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp4)}
+.headbar button{width:44px;height:44px;margin-right:-10px;border:0;background:none;cursor:pointer;
+  color:var(--t-sub);display:grid;place-items:center;border-radius:var(--r-full)}
+
+.nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;padding:var(--sp3) 0 var(--sp5);
   background:linear-gradient(to top,var(--s0) 62%,transparent);position:relative}
 .nav::before{content:"";position:absolute;top:0;left:var(--sp6);right:var(--sp6);height:1px;background:var(--hair)}
 .nav button{display:grid;justify-items:center;gap:4px;min-height:44px;background:none;border:0;cursor:pointer;
@@ -471,7 +480,7 @@ body{
   const DEFAULTS = () => ({
     tab:"ledger", view:"ledger", mode:"voice", cap:"armed", online:true,
     rows:seed(), nextId:6, vi:0, pi:0, toast:null, sheet:null, secs:0, lastOk:null, pick:null, from:"ledger",
-    cats:CATS(), sub:null, edited:{}, draft:null,
+    cats:CATS(), sub:null, edited:{}, draft:null, prevTab:"ledger",
     budget:25000, lock:true, lang:"English", audioKeep:"7 days", photoKeep:"180 days"
   });
   let st = DEFAULTS();
@@ -563,12 +572,15 @@ body{
       `<button data-tab="${id}" ${active === id ? 'aria-current="page"' : ""}>${I(icon,21)}${label}${badge ? `<span class="badge">${badge}</span>` : ""}</button>`;
     return `<nav class="nav">
       ${item("ledger","list","Ledger", f)}
+      <button class="nav__cap" data-act="open-capture" aria-label="Capture a spend">${I("mic",26,2.2)}</button>
       ${item("budget","chart","Budget")}
-      ${item("settings","cog","Settings")}
     </nav>`;
   };
 
-  const fab = () => `<button class="fab" data-act="open-capture" aria-label="Capture a spend">${I("mic",27,2.2)}</button>`;
+  // One action per header, at most. The gear is subtle ink, not accent — it is
+  // a way out, not somewhere the app wants you to go.
+  const gear = () => `<button data-act="open-settings" aria-label="Settings">${I("cog",20)}</button>`;
+  const back = (act) => `<button data-act="${act}" aria-label="Back" style="margin-left:-10px;margin-right:0">${I("back",20,2.2)}</button>`;
 
   // ── ledger ──────────────────────────────────────────────────────────────
   function ledger() {
@@ -583,7 +595,7 @@ body{
     return `
       ${st.online ? "" : `<div class="banner"><i></i>Offline — saving to your phone</div>`}
       <div class="head">
-        <div class="eyebrow">August</div>
+        <div class="headbar"><div class="eyebrow">August</div>${gear()}</div>
         <div class="total n">${money(total())}</div>
         <div class="sub">
           <span class="sub-txt">spent this month</span>
@@ -592,7 +604,6 @@ body{
       </div>
       ${trend()}
       <div class="scroll">${empty ? emptyLedger() : body}</div>
-      ${fab()}
       ${nav("ledger")}`;
   }
 
@@ -606,13 +617,13 @@ body{
   // ── budget ──────────────────────────────────────────────────────────────
   function budget() {
     if (!st.budget) return `
-      <div class="head"><div class="eyebrow">Budget</div></div>
+      <div class="head"><div class="headbar"><div class="eyebrow">Budget</div>${gear()}</div></div>
       <div class="scroll"><div class="state">
         <div class="state-ic">${I("chart",26)}</div>
         <p style="margin:0;font-size:17px;font-weight:600">No budget yet</p>
         <p style="margin:0;color:var(--t-mut);max-width:28ch">Set one monthly number. You can change it whenever.</p>
         <button class="btn btn--pri" data-sheet="budget-set" style="margin-top:var(--sp3);padding:0 var(--sp5)">Set a budget</button>
-      </div></div>${fab()}${nav("budget")}`;
+      </div></div>${nav("budget")}`;
 
     const conf = confirmedSpend(), unc = unconfirmed(), spent = conf + unc;
     const cw = Math.min(100, (conf / st.budget) * 100);
@@ -636,7 +647,7 @@ body{
       </div>`).join("");
 
     return `
-      <div class="head" style="padding-bottom:var(--sp4)"><div class="eyebrow">Budget · August</div></div>
+      <div class="head" style="padding-bottom:var(--sp4)"><div class="headbar"><div class="eyebrow">Budget · August</div>${gear()}</div></div>
       <div class="scroll">
         <div class="meter">
           <div class="meter-head">
@@ -656,7 +667,7 @@ body{
         <p class="grouplab">By category</p>
         ${cats}
       </div>
-      ${fab()}${nav("budget")}`;
+      ${nav("budget")}`;
   }
 
   // ── settings ────────────────────────────────────────────────────────────
@@ -665,7 +676,7 @@ body{
       `<button class="srow" ${attrs}><span>${label}${sub ? `<small>${sub}</small>` : ""}</span>
         <span class="v">${value ?? ""}${I("chev",15,2)}</span></button>`;
     return `
-      <div class="head" style="padding-bottom:var(--sp4)"><div class="eyebrow">Settings</div></div>
+      <div class="head" style="padding-bottom:var(--sp4)"><div class="headbar">${back("close-settings")}<div class="eyebrow" style="flex:1">Settings</div></div></div>
       <div class="scroll">
         <p class="grouplab" style="margin-top:0">This phone</p>
         <div class="srow">
@@ -686,7 +697,7 @@ body{
 
         <p style="text-align:center;color:var(--t-sub);font-size:13px;margin-top:var(--sp12)">SmartSpend 1.0 · beta</p>
       </div>
-      ${nav("settings")}`;
+      ${nav(null)}`;
   }
 
   // ── categories (SCR-21) ─────────────────────────────────────────────────
@@ -709,7 +720,7 @@ body{
         <p class="grouplab">From SmartSpend</p>${list(false)}
         <p class="editnote" style="margin-top:var(--sp8);text-align:center">Ours can be renamed and recoloured too.<br />Nothing here is ever deleted — only archived or merged.</p>
       </div>
-      ${nav("settings")}`;
+      ${nav(null)}`;
   }
 
   // ── capture ─────────────────────────────────────────────────────────────
@@ -1023,6 +1034,8 @@ body{
     "use-shot": () => commit("photo"),
     "close-sheet": () => { st.sheet = null; st.draft = null; },
     "noop": () => {},
+    "open-settings": () => { st.prevTab = st.tab; st.tab = "settings"; st.sub = null; },
+    "close-settings": () => { st.tab = st.prevTab || "ledger"; st.sub = null; },
     "open-categories": () => { st.sub = "categories"; },
     "close-categories": () => { st.sub = null; },
     "lock": () => { st.lock = !st.lock; },

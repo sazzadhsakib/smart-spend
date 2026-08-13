@@ -12,9 +12,6 @@
   .cap { margin: var(--space-3) 0 0; text-align: center; color: var(--color-text-subtle); font-size: var(--text-caption-size); }
   .note { color: var(--color-text-subtle); font-size: var(--text-caption-size); max-width: 62ch; margin: var(--space-6) 0 0; }
   .mini { width: 100%; height: 660px; position: relative; }
-  .fab { position: absolute; inset-inline-end: var(--space-6); bottom: 88px; width: 58px; height: 58px; border-radius: var(--radius-full);
-    background: var(--color-brand-accent); color: var(--color-text-on-accent); border: 0; display: grid; place-items: center;
-    box-shadow: 0 14px 34px -8px color-mix(in srgb, var(--color-brand-accent) 60%, transparent); }
   .scrim { position: absolute; inset: 0; background: var(--color-scrim); }
 </style>
 </head>
@@ -30,7 +27,7 @@
       <div class="phone mini">
         <div class="phone__body">
           <div class="period">
-            <div class="period__label">August</div>
+            <div class="head-bar" style="padding-top:0"><div class="period__label">August</div><button class="head-bar__action" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>
             <div class="period__total n"><span class="cur">৳</span>12,847</div>
             <div class="period__sub">
               <span class="t-caption c-subtle">spent this month</span>
@@ -115,23 +112,10 @@
           </div>
         </div>
 
-        <button class="fab" aria-label="Capture">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-        </button>
-
         <nav class="nav">
-          <button class="nav__item" aria-current="page">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
-            Ledger<span class="nav__badge">3</span>
-          </button>
-          <button class="nav__item">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/></svg>
-            Budget
-          </button>
-          <button class="nav__item">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
-            Settings
-          </button>
+          <button class="nav__item"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>Ledger<span class="nav__badge">3</span></button>
+          <button class="nav__cap" aria-label="Capture a spend"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></button>
+          <button class="nav__item"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/></svg>Budget</button>
         </nav>
       </div>
       <p class="cap">Ideal</p>
@@ -142,7 +126,7 @@
       <div class="phone mini">
         <div class="phone__body">
           <div class="period">
-            <div class="period__label">August</div>
+            <div class="head-bar" style="padding-top:0"><div class="period__label">August</div><button class="head-bar__action" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>
             <div class="period__total n"><span class="cur">৳</span>12,847</div>
           </div>
           <div class="day-head"><span class="day-head__label">Today</span></div>
@@ -195,7 +179,7 @@
       <div class="phone mini">
         <div class="phone__body">
           <div class="period">
-            <div class="period__label">August</div>
+            <div class="head-bar" style="padding-top:0"><div class="period__label">August</div><button class="head-bar__action" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>
             <div class="period__total n c-subtle"><span class="cur">৳</span>0</div>
           </div>
           <div class="state-block">
@@ -208,9 +192,9 @@
           </div>
         </div>
         <nav class="nav">
-          <button class="nav__item" aria-current="page">Ledger</button>
-          <button class="nav__item">Budget</button>
-          <button class="nav__item">Settings</button>
+          <button class="nav__item"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>Ledger</button>
+          <button class="nav__cap" aria-label="Capture a spend"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></button>
+          <button class="nav__item" aria-current="page"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/></svg>Budget</button>
         </nav>
       </div>
       <p class="cap">Empty — carries the first-capture prompt</p>
@@ -222,7 +206,7 @@
         <div class="phone__body">
           <div class="banner" style="padding-top:var(--space-4)"><i></i>Offline — saving to your phone</div>
           <div class="period" style="padding-top:var(--space-3)">
-            <div class="period__label">August</div>
+            <div class="head-bar" style="padding-top:0"><div class="period__label">August</div><button class="head-bar__action" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>
             <div class="period__total n"><span class="cur">৳</span>12,847</div>
             <div class="period__sub"><span class="t-caption c-subtle">2 captures waiting to send</span></div>
           </div>
@@ -247,9 +231,9 @@
           </div>
         </div>
         <nav class="nav">
-          <button class="nav__item" aria-current="page">Ledger</button>
-          <button class="nav__item">Budget</button>
-          <button class="nav__item">Settings</button>
+          <button class="nav__item"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>Ledger</button>
+          <button class="nav__cap" aria-label="Capture a spend"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></button>
+          <button class="nav__item" aria-current="page"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-6"/><path d="M22 19H2"/></svg>Budget</button>
         </nav>
       </div>
       <p class="cap">Offline — a fact, not an error</p>
