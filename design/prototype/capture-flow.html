@@ -104,9 +104,20 @@ body{
 .cdot--coral{background:var(--cat-coral)}.cdot--sky{background:var(--cat-sky)}
 .cdot--ghost{background:var(--t-sub);opacity:.5}
 
-/* Fee child: indented and quieter, visually owned by the row above (PAR-8). */
-.txn--child .open{padding-left:var(--sp5)}
+/* Fee child (PAR-8). A real row — separately editable — that belongs to the one
+   above. The indent alone was the only cue, and an indent by itself reads as a
+   MISALIGNED row, not a nested one; worse with the name demoted to small muted
+   text while the amount stayed full size, so the row whispered on the left and
+   shouted on the right. Three cues now: pulled tight, a hairline elbow, and the
+   amount demoted to match its name. It still ends on the money column. */
+.txn--child{margin-top:-16px}
+.txn--child .open,.txn--child .money{padding-top:var(--sp2);padding-bottom:var(--sp2)}
+.txn--child .open{padding-left:var(--sp6)}
+.txn--child .open::before{content:"";position:absolute;left:7px;top:-10px;bottom:50%;width:10px;
+  pointer-events:none;border-left:1px solid var(--hair-2);border-bottom:1px solid var(--hair-2);
+  border-bottom-left-radius:5px}
 .txn--child .name{font-size:15px;font-weight:400;color:var(--t-mut)}
+.txn--child .val{font-size:15px;line-height:20px;font-weight:560;color:var(--t-mut)}
 
 /* Money cell: check mark sits BEFORE the number, inside the right-aligned cell,
    so the number's right edge never moves between states. */

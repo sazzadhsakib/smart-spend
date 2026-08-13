@@ -152,9 +152,32 @@ body {
 .tag--processing { color: var(--color-state-processing); }
 .tag--failed     { color: var(--color-state-failed); }
 
-/* Fee child: indented, quieter, visually owned by the row above. */
-.txn--child .txn__open { padding-inline-start: var(--space-5); }
+/* Fee child (PAR-8). It is a real row — separately editable and confirmable —
+   but it belongs to the row above and has to read that way.
+   The indent used to be the only cue, and an indent on its own reads as a
+   MISALIGNED row rather than a nested one. It was made worse by demoting the
+   name to small muted text while leaving the amount at full size and weight, so
+   the row whispered on the left and shouted on the right.
+   Fixed with three cues instead of one: pulled tight to its parent, a hairline
+   elbow that states the relationship, and the amount demoted to match its own
+   name. The amount still ends exactly on the money column — that never moves,
+   for any row, in any state. */
+.txn--child { margin-top: calc(var(--space-4) * -1); }
+.txn--child .txn__open,
+.txn--child .txn__money { padding-block: var(--space-2); }
+.txn--child .txn__open { padding-inline-start: var(--space-6); }
+.txn--child .txn__open::before {
+  content: ""; position: absolute; inset-inline-start: 7px; top: -10px; bottom: 50%;
+  width: 10px; pointer-events: none;
+  border-inline-start: 1px solid var(--color-hairline-strong);
+  border-block-end: 1px solid var(--color-hairline-strong);
+  border-end-start-radius: 5px;
+}
 .txn--child .txn__merchant { font-size: var(--text-body-size); font-weight: 400; color: var(--color-text-muted); }
+.txn--child .txn__amount {
+  font-size: var(--text-label-size); line-height: var(--text-label-line);
+  font-weight: 560; color: var(--color-text-muted);
+}
 
 /* ── Day grouping — a fading rule, not a boxed section ─────────────────── */
 .day-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding: var(--space-8) 0 var(--space-2); }
